@@ -25,10 +25,39 @@ The browser version is published from its own repository, [myTurtleLab/baiiplusp
 
 <p align="center"><img src="docs/images/praccalc-financial-web-phone.png" alt="PracCalc Financial web version on a phone" width="240"></p>
 
-- **Install it:** open the page and choose "Install app" or "Add to Home screen" in the browser's menu. After the first visit it works offline.
-- **Use it with no internet at all:** download [`praccalc-financial.html`](https://myturtlelab.github.io/baiipluspro-html/praccalc-financial.html) (one file) and open it in a browser.
 - **Menu:** on a phone or tablet, tap the menu button (three dots, top right); on a computer, right-click.
 - **Privacy:** settings and the calculator's memory stay in your browser's local storage on your device. GitHub Pages may log visitors' IP addresses.
+
+## Add it to your phone (Android and iPhone, with Chrome)
+Once added, PracCalc Financial opens from its own icon in its own window, like an app, and works without internet.
+
+**Android (Chrome)**
+1. Open **https://myturtlelab.github.io/baiipluspro-html/** in Chrome.
+2. Tap **⋮** (top right of Chrome) and choose **Add to home screen**. If Chrome shows an **Install app** bar at the bottom of the page, you can tap that instead.
+3. Choose **Install**, then tap **Install** again to confirm.
+4. The **PracCalc Fin** icon appears on your home screen and in your app list. Tap it to open the calculator.
+
+**iPhone or iPad (Chrome; iOS or iPadOS 16.4 or later)**
+1. Open **https://myturtlelab.github.io/baiipluspro-html/** in Chrome.
+2. Tap the **Share** icon (a square with an arrow) in the address bar, at the top right.
+3. Scroll down the list and tap **Add to Home Screen**.
+4. Keep the name **PracCalc Fin** or type your own. If an **Open as Web App** switch is shown, leave it on.
+5. Tap **Add** (top right). The icon appears on your home screen.
+
+In Safari on iPhone or iPad, the same works: tap **Share**, then **Add to Home Screen**.
+
+**Tips**
+- Open the new icon once while you are online, so the calculator saves its offline copy.
+- Your settings and memory stay on that phone, inside the app. Adding the app on another device starts it fresh.
+- **Update:** the app updates itself. After a new version is published, open it once while online, then close and reopen it.
+- **Remove:** touch and hold the icon, then choose **Uninstall** (Android) or **Remove App** (iPhone). This also removes its saved settings and memory.
+
+**Use it with no internet at all (computers and Android phones)**
+1. Download [`praccalc-financial.html`](https://myturtlelab.github.io/baiipluspro-html/praccalc-financial.html) and save it anywhere.
+2. Open it in your browser. On a computer, double-click it. On an Android phone, tap it in your Files or Downloads app and choose Chrome.
+3. Optional check that the file is genuine: compare its SHA-256 fingerprint with `praccalc-financial.html.sha256`.
+   - Windows (Command Prompt or PowerShell): `certutil -hashfile praccalc-financial.html SHA256`
+   - macOS or Linux: `shasum -a 256 praccalc-financial.html`
 
 ## Download and run (Windows desktop)
 1. Download `release/PracCalcFinancial-portable-win64-v0.1.3.zip`; right-click > Properties > Unblock.
