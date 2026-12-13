@@ -1,5 +1,13 @@
 # PracCalc Financial - version history
 
+## 0.1.2 (2026-12-13) - web version moved to its own repository
+- The web version is published from myTurtleLab/baiipluspro at https://myturtlelab.github.io/baiipluspro/
+  (GitHub Pages from that repository's main branch); its download link and README follow.
+- tools/build_web.py --out DIR writes the web files to any folder (the baiipluspro clone); the published
+  folder also carries LICENSE.md and THIRD-PARTY-NOTICES.txt.
+- This repository's Pages workflow now runs only by hand; web/ stays as the same build for the tests.
+- No change to the calculator.
+
 ## 0.1.1 (2026-12-13) - web version
 - New web version in web/, published on GitHub Pages (https://myturtlelab.github.io/baplusii-desktop/):
   installable page (manifest + service worker, works offline after the first visit) and one HTML file

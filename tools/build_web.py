@@ -1,13 +1,18 @@
 """Build the web version of PracCalc Financial into web/ (published on GitHub Pages).
 
-    python tools/build_web.py           writes web/
-    python tools/build_web.py --check   exits 1 if web/ differs from a fresh build (used by the tests)
+    python tools/build_web.py                  writes web/
+    python tools/build_web.py --out DIR        writes the same files to DIR (e.g. a clone of
+                                               myTurtleLab/baiipluspro, the repository GitHub Pages publishes)
+    python tools/build_web.py --check          exits 1 if web/ differs from a fresh build (used by the tests)
+
+From 0.1.2 the web version is published from its own repository, myTurtleLab/baiipluspro
+(https://myturtlelab.github.io/baiipluspro/); web/ here is the same build, kept for the tests.
 
 web/ holds, as the owner's scientific PracCalc web version does:
   index.html                       the hosted page (manifest + service worker: installable, works offline)
   praccalc-financial.html          the same calculator as one file to download (no manifest, no worker)
   praccalc-financial.html.sha256   its SHA-256
-  manifest.webmanifest, sw.js, icons/, .nojekyll, README.md
+  manifest.webmanifest, sw.js, icons/, .nojekyll, README.md, LICENSE.md, THIRD-PARTY-NOTICES.txt
 Both pages come from the same source as the desktop app (host.build_html), so the web version
 and the desktop version always have the same version number and calculator. Pillow is needed
 only for the icons (development only). (c) 2026 Law Sir.
@@ -87,14 +92,31 @@ def icons() -> dict:
 
 
 def readme() -> str:
-    return f"""# PracCalc Financial - web version {version.VERSION}
+    return f"""# PracCalc Financial - web version
 
-Open it at **{version.WEB_URL}**. It works in any modern browser on a computer, tablet or phone, and can be installed as an app from the browser's menu. After the first visit it works offline.
+**Practise the financial calculator before exam day.** PracCalc Financial is a free practice calculator for students preparing for professional exams such as the CFA\u00ae, FRM\u00ae and CMA\u00ae exams. Its keys and two-line prompted worksheets work the same way as mainstream financial calculators such as the TI BA II Plus\u2122 Professional, so students can learn the key sequences and get used to the calculator before they sit the exam with the real one.
 
-To use it with no internet at all, download [`praccalc-financial.html`](praccalc-financial.html) (one file, SHA-256 in `praccalc-financial.html.sha256`) and open it in a browser.
+## Open it
+**{version.WEB_URL}** - in any modern browser on a computer, tablet or phone.
 
-These files are built by `tools/build_web.py` from the same source as the Windows desktop app; do not edit them by hand.
-Settings and the calculator's memory stay in your browser's local storage on your device. GitHub Pages, which hosts the page, may log visitors' IP addresses.
+- **Install it:** choose "Install app" or "Add to Home screen" in the browser's menu. After the first visit it works offline.
+- **No internet at all:** download [`praccalc-financial.html`](praccalc-financial.html) (one file; SHA-256 in [`praccalc-financial.html.sha256`](praccalc-financial.html.sha256)) and open it in a browser.
+- **Menu:** tap the menu button (three dots, top right), or right-click on a computer. Every key also has a PC-keyboard key (F1 lists them).
+- **Windows desktop app:** {version.DESKTOP_URL}
+
+## What it does
+Time value of money (N, I/Y, PV, PMT, FV with CPT), cash flows with NPV, IRR and NFV, amortization, bonds, depreciation, statistics, interest conversion, breakeven, profit margin, percent change and dates, on a two-line display; ten memories; five colour themes.
+
+## Privacy
+The calculator runs in your browser. Its settings and memory stay in your browser's local storage on your device; nothing is sent anywhere. GitHub Pages, which hosts this page, may log visitors' IP addresses.
+
+## Version
+{version.VERSION} (web). These files are built from the source in https://github.com/myTurtleLab/baplusii-desktop (`tools/build_web.py`); please do not edit them by hand. Feedback: {version.FEEDBACK_URL}
+
+## Trademarks and disclaimer
+PracCalc Financial is an independent practice tool. It is not made, approved or endorsed by Texas Instruments, CFA Institute, the Global Association of Risk Professionals or the Institute of Certified Management Accountants, and it is not approved for use in any examination: candidates must use an authorised physical calculator in the exam. BA II Plus is a trademark of Texas Instruments Incorporated. CFA\u00ae is a trademark of CFA Institute. GARP\u00ae and FRM\u00ae are trademarks of the Global Association of Risk Professionals, Inc. CMA\u00ae is a trademark of the Institute of Certified Management Accountants. The app's faceplate, colours, icon and name are its own design.
+
+PracCalc is a brand of Neo Time Consulting, used under licence. \u00a9 2026 Law Sir. All rights reserved; portions MIT (see THIRD-PARTY-NOTICES.txt).
 """
 
 
@@ -110,6 +132,8 @@ def build() -> dict:
     files["sw.js"] = service_worker().encode("utf-8")
     files[".nojekyll"] = b""
     files["README.md"] = readme().encode("utf-8")
+    files["LICENSE.md"] = (ROOT / "LICENSE.txt").read_bytes()
+    files["THIRD-PARTY-NOTICES.txt"] = (ROOT / "THIRD-PARTY-NOTICES.txt").read_bytes()
     files.update(icons())
     return files
 
@@ -117,6 +141,7 @@ def build() -> dict:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--check", action="store_true", help="only check that web/ is up to date")
+    ap.add_argument("--out", default=str(WEB), help="output folder (default: web/)")
     a = ap.parse_args()
     files = build()
     if a.check:
@@ -126,11 +151,12 @@ def main() -> int:
             return 1
         print("web/ is up to date")
         return 0
+    out = Path(a.out)
     for name, data in files.items():
-        dest = WEB / name
+        dest = out / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_bytes(data)
-    print(f"wrote {len(files)} files to {WEB}  (version {version.VERSION})")
+    print(f"wrote {len(files)} files to {out}  (version {version.VERSION})")
     return 0
 
 

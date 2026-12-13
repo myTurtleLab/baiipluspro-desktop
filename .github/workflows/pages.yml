@@ -1,12 +1,10 @@
-# Publish the web version (the web/ folder) on GitHub Pages:
-# https://myturtlelab.github.io/baplusii-desktop/
-# One-time set-up by the owner: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# From 0.1.2 the web version is published from its own repository, myTurtleLab/baiipluspro
+# (https://myturtlelab.github.io/baiipluspro/). This workflow no longer runs on push; it is kept
+# only for a manual run (Actions > Publish web version > Run workflow) if this repository's own
+# Pages is ever switched on (Settings > Pages > Source: GitHub Actions).
 name: Publish web version
 
 on:
-  push:
-    branches: [main]
-    paths: ["web/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
