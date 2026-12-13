@@ -2,6 +2,13 @@
 
 A portable Windows desktop financial calculator with a two-line prompted display: TVM, cash flows (NPV, IRR, NFV), amortization, bonds, depreciation, statistics, interest conversion, breakeven, profit margin, percent change and dates. Offline, no account, no installer, no admin rights. PracCalc is a brand of Neo Time Consulting, used under licence.
 
+<p align="center"><img src="docs/images/praccalc-financial-original.png" alt="PracCalc Financial showing a monthly mortgage payment of -1,199.10" width="300"></p>
+
+<p align="center"><em>A 30-year, 6 % mortgage of 200,000: <code>2ND P/Y 12 ENTER 2ND QUIT 360 N 6 I/Y 200000 PV 0 FV CPT PMT</code> gives PMT = -1,199.10 a month.</em></p>
+
+<p align="center"><img src="docs/images/praccalc-financial-themes.png" alt="The five themes: Original Night, Graphite Teal, Mist Light, Powder Blue, Royal Blue" width="760"><br>
+<em>Five themes (right-click &gt; Theme): Original Night, Graphite Teal, Mist Light, Powder Blue, Royal Blue. Every text reaches 4.5:1 contrast.</em></p>
+
 ## Status
 Version 0.1.0 (2026-12-13): first build. 281 automated checks pass (see the test report in docs/). Not yet run on real Windows; see the known limitations in the spec.
 
@@ -11,7 +18,103 @@ Version 0.1.0 (2026-12-13): first build. 281 automated checks pass (see the test
 
 Needs Windows 10/11 64-bit with the Microsoft Edge WebView2 Runtime (built into Windows 11).
 
-## How it is built
+## How a calculation works
+
+The app is two parts: a small **Python host** that owns the window and the files, and a **web page** (shown by Microsoft Edge WebView2) that holds the whole calculator. The calculator itself is plain JavaScript with no screen, file or network code, so the same modules are tested in Node and shipped in the page.
+
+```mermaid
+flowchart TB
+    subgraph HOST["Python host  (praccalc_fin/)"]
+        MAIN["__main__.py<br/>window, drag, corner resize,<br/>keep on top, single instance,<br/>windows-on-screen guard"]
+        HOSTPY["host.py<br/>builds the page, API for the page,<br/>About / Help, safe links"]
+        ASM["assemble.py<br/>joins src/ modules<br/>into one script"]
+        STORE["store.py<br/>settings.json, state.json<br/>(atomic writes, validated)"]
+    end
+
+    subgraph PAGE["Page in WebView2  (praccalc_fin/ui/)"]
+        FACE["Faceplate + LCD<br/>faceplate.css, themes.json"]
+        APP["app.js<br/>press(code): every key goes here<br/>PC keys, copy / paste, themes, saving"]
+        BRIDGE["bridge.js<br/>right-click menu, drag, resize,<br/>calls to the host"]
+        GUARD["fieldguard.js<br/>click-to-change fields"]
+    end
+
+    subgraph ENGINE["Calculator engine  (src/, pure JavaScript)"]
+        DISP["dispatch.js<br/>2ND layer, key routing,<br/>CPT / STO / RCL rules"]
+        STATE["state.js  Calculator<br/>number entry, Chn / AOS arithmetic,<br/>memories, TVM registers, errors,<br/>getDisplay()"]
+        WS["worksheets.js<br/>prompts of every worksheet<br/>(fields, ENTER, CPT, SET)"]
+        MATH["engine/*.js<br/>tvm, cashflow, amort, bond,<br/>depreciation, statistics, dates,<br/>worksheet-math, sci, util"]
+        FMT["format.js<br/>10-digit display, decimals,<br/>separators"]
+        PERSIST["persist.js<br/>snapshot / restore<br/>(field-by-field checks)"]
+        LCD["display.js + keypad.js<br/>draw the LCD and the keys"]
+    end
+
+    HOSTPY --> ASM
+    ASM -- "one page" --> PAGE
+    FACE -- "click" --> APP
+    APP -- "key code" --> DISP
+    DISP --> STATE
+    STATE <--> WS
+    WS --> MATH
+    STATE --> MATH
+    STATE --> FMT
+    STATE -- "getDisplay()" --> LCD
+    LCD --> FACE
+    APP -- "snapshot" --> PERSIST
+    PERSIST -- "setState()" --> BRIDGE
+    BRIDGE -- "pywebview API" --> HOSTPY
+    HOSTPY --> STORE
+    HOSTPY --> MAIN
+```
+
+### One key press, step by step: `CPT` then `PMT`
+
+```mermaid
+sequenceDiagram
+    actor U as You
+    participant K as Faceplate / PC keyboard
+    participant A as app.js
+    participant D as dispatch.js
+    participant C as state.js (Calculator)
+    participant T as engine/tvm.js
+    participant L as display.js (LCD)
+    participant H as Python host
+
+    U->>K: click CPT (or press c)
+    K->>A: press('cpt')
+    A->>D: dispatch('cpt')
+    D->>C: compute()  → arms CPT, LCD shows the CPT indicator
+    U->>K: click PMT (or press F8)
+    K->>A: press('PMT')
+    A->>D: dispatch('PMT')
+    D->>C: tvmKey('PMT') → CPT is armed
+    C->>T: computeTVM('PMT', N, I/Y, PV, FV, P/Y, C/Y, BGN/END)
+    T-->>C: -1199.1010…  (closed form, N and I/Y by root finding)
+    C->>C: store in the PMT register, label "PMT"
+    C->>L: getDisplay() → "PMT =  -1,199.1011" (format.js, 4 decimals)
+    A-->>H: 0.5 s later: snapshot of the memory → state.json
+```
+
+The other worksheets work the same way: the key opens a worksheet in `worksheets.js`, ↑/↓ move between its fields, `ENTER` stores a value, and `CPT` calls the matching function in `engine/`, for example `npv()` / `irr()` in `cashflow.js`, `bondPriceDated()` in `bond.js` or `depreciationYear()` in `depreciation.js`.
+
+### Major modules
+
+| Module | Role |
+|---|---|
+| `src/engine/tvm.js` | Time value of money: PV, PMT and FV in closed form; N and I/Y by root finding; P/Y and C/Y conversion; BGN/END |
+| `src/engine/cashflow.js` | NPV, NFV, IRR (with a sign-change check, so no solution gives Error 5), payback |
+| `src/engine/amort.js` | Amortization: balance, principal and interest over payments P1 to P2 |
+| `src/engine/bond.js` | Bond price and yield with dates, ACT or 30/360, 1 or 2 coupons a year, accrued interest |
+| `src/engine/depreciation.js` | SL, SYD, DB, DBX, SLF, with a partial first year |
+| `src/engine/statistics.js` | One-variable statistics; LIN, Ln, EXP and PWR regression; X′ and Y′ prediction |
+| `src/engine/dates.js`, `worksheet-math.js`, `sci.js`, `util.js` | Day counts; interest conversion, breakeven, profit, percent change; trigonometry, factorials; root finders and rounding |
+| `src/state.js` | The calculator: entry, chain or algebraic order, parentheses, memories, worksheets, errors, what the display shows |
+| `src/worksheets.js` | The fields of every worksheet and what ENTER, CPT and SET do on each |
+| `src/dispatch.js` | Turns each key (and its 2ND layer) into a calculator action |
+| `src/persist.js` | Saves and restores the calculator's memory, checking every field |
+| `praccalc_fin/assemble.py` | Joins the `src/` modules into the page (no web server, no bundler) |
+| `praccalc_fin/host.py`, `__main__.py`, `store.py`, `screens.py` | Window, menu actions, files, keeping the window on screen |
+
+## Where the code comes from
 | Part | Where | Origin |
 |---|---|---|
 | Calculator engine, worksheets, LCD, keypad | `src/` | FinCalc 1.1.0 by He Ren (MIT), commit 26d7391; `dispatch.js`, `persist.js` added |
