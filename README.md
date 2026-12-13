@@ -1,6 +1,12 @@
 # PracCalc Financial (Law Sir)
 
-A portable Windows desktop financial calculator with a two-line prompted display: TVM, cash flows (NPV, IRR, NFV), amortization, bonds, depreciation, statistics, interest conversion, breakeven, profit margin, percent change and dates. Offline, no account, no installer, no admin rights. PracCalc is a brand of Neo Time Consulting, used under licence.
+**Practise the financial calculator before exam day.** PracCalc Financial is a free desktop calculator for students preparing for professional exams such as the CFA®, FRM® and CMA® exams. Its keys and two-line prompted worksheets work the same way as mainstream financial calculators such as the TI BA II Plus™ Professional, so students can learn the key sequences and get used to the calculator's operation on their own computer, before they sit the exam with the real one.
+
+- **Same way of working:** time value of money (N, I/Y, PV, PMT, FV with CPT), cash flows with NPV, IRR and NFV, amortization, bonds, depreciation, statistics, interest conversion, breakeven, profit margin, percent change and dates, all on the two-line display.
+- **Made for practice:** every key has a PC-keyboard shortcut, results copy with Ctrl+C, the memory and worksheet values are kept between sessions, and five colour themes are easy on the eyes.
+- **Private and simple:** works offline, no account, no ads, no installer and no admin rights. Unzip and run.
+
+PracCalc is a brand of Neo Time Consulting, used under licence.
 
 <p align="center"><img src="docs/images/praccalc-financial-original.png" alt="PracCalc Financial showing a monthly mortgage payment of -1,199.10" width="300"></p>
 
@@ -132,6 +138,10 @@ Needs Node.js 20+ and `pip install -r requirements-dev.txt` (+ `playwright insta
 
 ## Build the portable zip
 `python tools/build_portable.py` → `dist/PracCalcFinancial-portable-win64-v<version>.zip` (official python.org embeddable Python + pinned wheels).
+
+
+## Trademarks and disclaimer
+PracCalc Financial is an independent practice tool. It is not made, approved or endorsed by Texas Instruments, CFA Institute, the Global Association of Risk Professionals or the Institute of Certified Management Accountants, and it is not approved for use in any examination: candidates must use an authorised physical calculator in the exam. BA II Plus is a trademark of Texas Instruments Incorporated. CFA® is a trademark of CFA Institute. GARP® and FRM® are trademarks of the Global Association of Risk Professionals, Inc. CMA® is a trademark of the Institute of Certified Management Accountants. The app's faceplate, colours, icon and name are its own design.
 
 ## Feedback
 GitHub Issues: please put "PracCalc Financial <version>" in the title.
