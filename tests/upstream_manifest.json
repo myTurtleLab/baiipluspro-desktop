@@ -1,0 +1,35 @@
+{
+ "repo": "https://github.com/imrenhe/ba-ii-plus-emu",
+ "commit": "26d7391931156ca2d56d15e051152e95c5a6f647",
+ "licence": "MIT, (c) 2026 He Ren",
+ "tests": {
+  "cashflow.test.js": "288a74e4b7d39d2a39bb4ec512d0d855e0509f3fd2175fd8c4154339014d2b98",
+  "engine2.test.js": "cb3d054add95f70e4877d3b7e4d3c347a39f7e278e42d2c160c0f36580253f69",
+  "features2.test.js": "3387fd439b0c24b6cbb21d80626f6536f6214b7dfd17b6426a1f3d89723545ec",
+  "keys.test.js": "b5b0cc9e4a53225f699fe7cd8a97e04acbfbe875ea9fc8348a233623f1df7d03",
+  "regressions.test.js": "6fad31591deeacf27e6d9466f50e7119384df65c14111338fa14d0a2f4c3fe8d",
+  "state.test.js": "557104952515e9a6e565b66a16072c31331f65f96b08bf85aa7b827aaa0587ca",
+  "tvm.test.js": "c0f1e25a7d451c3c4f6ddbf5a8b16d0bdd98696a717e7f09b8bad92185bcc75b",
+  "worksheet-arith.test.js": "0b82078b03fa61c608bbe923e2bbf737cb8374439c782e6ed319c50b22a42a8e",
+  "worksheet-flow.test.js": "3bd3ab6b5ecef21d34730b9cf6dc77ccc4d229a7e65d6e41d60bd7109f5a24c4",
+  "worksheets.test.js": "8d18ed63f8d87dbadfce941574feac9b32f6355840f180d0a64b9f17d0f66bea"
+ },
+ "src": {
+  "display.js": "d629b4d56af46b580f89e8f89320ab52ad3c43081c97b312e604f2c66702c571",
+  "engine/amort.js": "4e158e98b52346838fcbd2b31194543945341c6a4d4bba700d9576ce6ed17eae",
+  "engine/bond.js": "8b7e40ab8ab9fb95dab44fb62a74602beb6533f4902089e48c3e99b2e93ca170",
+  "engine/cashflow.js": "890006f8867c1494b98773f5b84b01dd9f38595e4f57710af05affe9abec6d46",
+  "engine/dates.js": "78d4ed09cd0eed6410f59e1011232774b8be2c4a617de29ae911dd8b7d043be5",
+  "engine/depreciation.js": "348815791d03c0764dface59a440a91d88728a9b93d696cf63190adf4287dd3e",
+  "engine/sci.js": "9fc474698f7c806e40d2f41e694e4d7e7d4d8da01e22a82a93be21d1a51a95ca",
+  "engine/statistics.js": "fe3bffa21b99a97e30ca09d5e617b2df886ad9dccf9bf72b3bcbab7a57c6ae34",
+  "engine/tvm.js": "1a9354b60ca46a780666854601562576538a22a2baeef4d256386e0ef3840b11",
+  "engine/util.js": "da7aea959bf3956ae0ca8c57cd29bff98c4c79db3d874deb019154df29baa34d",
+  "engine/worksheet-math.js": "168c03f975c381189b76289ab4d369a70e63942637f8a4e6b14773b525e4c6b6",
+  "format.js": "f194918034bf4fec84e286fc5676e0274fd6e0e17d416de652c8698ba67ae045",
+  "keypad.js": "fde053fa143c9ad0e1821f16d83da9ae5d2cec3e5a8605342ad600eb9c9b5809",
+  "main.js": "94c81ae9b6423b5b17062e770ed2cb70c36f92653b4fa99d02c442991bd69671",
+  "state.js": "46d70699c2bd786b9bdf5d49188f87e8f7ff853fd6e24fab14b74a60ad2d0815",
+  "worksheets.js": "c531f7e5c41f839077f61e3916f1ecbac7b6a73d94597772f8b4499d69609739"
+ }
+}

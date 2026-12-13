@@ -1,0 +1,6 @@
+# Development and retest only (not shipped)
+pytest==9.1.1
+playwright==1.63.0
+coverage
+pyflakes
+Pillow  # tools/gen_icon.py and the drawn-outline check in tests/ui

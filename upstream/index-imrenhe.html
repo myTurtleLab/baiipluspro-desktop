@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="A free, browser-based financial calculator for finance students — TVM, cash flow, amortization, bonds, depreciation, statistics and more, all on a two-line prompt display.">
+  <meta name="theme-color" content="#14151f">
+  <title>FinCalc — Financial Calculator</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%237c5cff'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='sans-serif'>ƒ</text></svg>">
+</head>
+<body>
+  <main class="app">
+    <header class="app-head">
+      <h1><span class="brand-mark">ƒ</span> FinCalc</h1>
+      <span class="app-sub">Financial Calculator <span class="app-version">v1.1.0</span></span>
+    </header>
+
+    <div class="calculator" role="application" aria-label="Financial calculator">
+      <div id="display"></div>
+      <div id="keypad"></div>
+    </div>
+
+    <footer class="app-foot">
+      <p>An independent educational tool for finance students. Not affiliated
+        with, authorized, or endorsed by any calculator manufacturer.</p>
+    </footer>
+  </main>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

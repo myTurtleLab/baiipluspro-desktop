@@ -1,0 +1,236 @@
+/* styles.css — original visual design (not TI trade dress). Mobile-first.
+   Layout matches the reference device's key matrix; colors/type are our own. */
+
+:root {
+  --bg: #12131c;
+  --bg-2: #1a1c2b;
+  --body: #23263a;
+  --body-edge: #33375a;
+  --lcd-bg: #0e211d;
+  --lcd-ink: #8ff0c0;
+  --lcd-dim: #4d7a6b;
+  --gold: #f4b740;      /* 2ND + 2nd-function labels */
+  --accent: #7c5cff;    /* TVM */
+  --teal: #2dd4bf;      /* cash-flow worksheet keys */
+  --op: #f5a524;        /* arithmetic operators */
+  --num: #2b3049;
+  --num-hi: #343a58;
+  --fn: #3a3f5f;        /* math-function keys */
+  --control: #363b58;
+  --mem: #414765;
+  --clear: #7d3b4a;
+  --text: #eef0f8;
+  --muted: #9aa0bd;
+  --danger: #ff6b6b;
+  --gap: clamp(4px, 1.3vw, 7px);
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  overflow-x: hidden;
+  background: radial-gradient(120% 100% at 50% 0%, var(--bg-2), var(--bg));
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  max-width: 440px;
+  margin: 0 auto;
+  padding: max(8px, env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; /* fill the visible viewport on mobile (excludes browser chrome) */
+}
+
+.app-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 6px 2px 10px;
+}
+.app-head h1 {
+  font-size: 1.2rem; font-weight: 700; letter-spacing: 0.4px; margin: 0;
+  display: flex; align-items: center; gap: 8px;
+}
+.app-sub { color: var(--muted); font-size: 0.78rem; font-weight: 500; }
+.app-version { opacity: 0.7; font-size: 0.72rem; margin-left: 4px; }
+.brand-mark {
+  display: inline-grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 8px; background: linear-gradient(145deg, var(--accent), #a78bff);
+  font-style: italic; font-weight: 800; color: #fff;
+  box-shadow: 0 3px 10px rgba(124, 92, 255, 0.4);
+}
+
+/* Calculator shell ---------------------------------------------------------- */
+.calculator {
+  background: linear-gradient(180deg, var(--body), #1d2032);
+  border: 1px solid var(--body-edge);
+  border-radius: 20px;
+  padding: clamp(10px, 3vw, 16px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  flex: 1 1 auto;          /* grow to fill the screen on mobile */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#keypad { flex: 1 1 auto; display: flex; min-height: 0; }
+
+/* LCD ----------------------------------------------------------------------- */
+.lcd {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lcd-bg) 78%, #000), var(--lcd-bg));
+  border-radius: 10px;
+  border: 1px solid rgba(0, 0, 0, 0.5);
+  padding: 8px 14px 12px;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.55);
+  font-family: "DM Mono", "SF Mono", "Consolas", ui-monospace, monospace;
+  transition: filter 0.3s ease, background 0.3s ease;
+}
+/* ON/OFF "sleep": fade to black without changing the LCD's size. */
+.lcd.lcd-off { background: #04060a; }
+.lcd.lcd-off .lcd-value,
+.lcd.lcd-off .lcd-label { color: transparent; text-shadow: none; }
+.lcd.lcd-off .flag { opacity: 0; }
+
+/* Hidden LCD themes (cycled by pressing ON/OFF seven times quickly). */
+:root[data-lcd="amber"] { --lcd-bg: #1f1403; --lcd-ink: #f5b642; --lcd-dim: #7a5a1f; }
+:root[data-lcd="blue"]  { --lcd-bg: #081826; --lcd-ink: #79cdff; --lcd-dim: #3f6a8a; }
+.lcd-flags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 15px;
+  font-size: 0.6rem;
+  letter-spacing: 0.5px;
+  color: var(--lcd-dim);
+}
+.flag { opacity: 0.22; transition: opacity 0.12s; white-space: nowrap; }
+.flag.on { opacity: 1; color: var(--lcd-ink); text-shadow: 0 0 6px color-mix(in srgb, var(--lcd-ink) 55%, transparent); }
+.flag-spacer { flex: 1; }
+.flag-ws { color: var(--gold); font-weight: 700; }
+.flag-ws.on { color: var(--gold); text-shadow: 0 0 6px rgba(244, 183, 64, 0.6); }
+
+.lcd-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 4px;
+}
+.lcd-label {
+  font-size: clamp(1rem, 4.5vw, 1.3rem);
+  color: var(--lcd-dim);
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.lcd-value {
+  flex: 1;
+  font-size: clamp(1.7rem, 8vw, 2.3rem);
+  font-weight: 500;
+  text-align: right;
+  color: var(--lcd-ink);
+  text-shadow: 0 0 10px color-mix(in srgb, var(--lcd-ink) 38%, transparent);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  transition: color 0.3s ease, text-shadow 0.3s ease;
+}
+.lcd-value.is-error { color: var(--danger); text-shadow: 0 0 10px rgba(255, 107, 107, 0.4); }
+
+/* Keypad -------------------------------------------------------------------- */
+.keypad {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 1fr;      /* rows share the keypad height equally → keys fill it */
+  gap: var(--gap);
+  margin-top: 12px;
+  flex: 1 1 auto;
+}
+.key {
+  position: relative;
+  border: none;
+  border-radius: 11px;
+  padding: 14px 0 6px;
+  min-height: clamp(44px, 10.5vw, 54px);
+  color: var(--text);
+  font-family: inherit;
+  font-size: clamp(0.85rem, 3.4vw, 1.02rem);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+  background: var(--num);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: transform 0.04s, filter 0.1s, box-shadow 0.04s;
+  user-select: none;
+}
+.key:hover { filter: brightness(1.12); }
+.key.pressed, .key:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 rgba(0, 0, 0, 0.35);
+  filter: brightness(1.25);
+}
+.key-main { line-height: 1; }
+.key-2nd-label {
+  position: absolute;
+  top: 3px; left: 0; right: 0;
+  font-size: 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: var(--gold);
+  text-align: center;
+  line-height: 1;
+  opacity: 0.92;
+  pointer-events: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.key-control { background: var(--control); }
+
+.key.key-second { /* the 2ND key itself */
+  background: linear-gradient(180deg, var(--gold), #d99a20);
+  color: #2a1e05;
+}
+.key-tvm { background: linear-gradient(180deg, var(--accent), #6a4de0); color: #fff; }
+.key-ws { background: linear-gradient(180deg, #2b8f83, #237a70); color: #eafffb; }
+.key-fn { background: var(--fn); }
+.key-mem { background: var(--mem); }
+.key-op { background: linear-gradient(180deg, var(--op), #e0921a); color: #241a06; }
+.key-op .key-2nd-label { color: #6b4d08; }
+.key-equals {
+  background: linear-gradient(180deg, #6a4de0, #533bc0);
+  color: #fff;
+  grid-row: span 2; /* tall = key filling the empty bottom-right cell */
+}
+.key-num { background: var(--num); }
+.key-num:hover { background: var(--num-hi); }
+.key-clear { background: linear-gradient(180deg, var(--clear), #6a3140); color: #ffe9ee; }
+
+/* Footer -------------------------------------------------------------------- */
+.app-foot {
+  padding: 14px 6px 6px;
+  color: var(--muted);
+  font-size: 0.66rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (min-width: 560px) {
+  /* On desktop, don't stretch the keys to fill a tall window — use natural
+     height and center the calculator vertically. */
+  .app { max-width: 440px; padding-top: 22px; justify-content: center; }
+  .calculator { flex: 0 0 auto; }
+  .keypad { grid-auto-rows: minmax(52px, auto); }
+}
+@media (hover: none) {
+  .key:hover { filter: none; }
+}

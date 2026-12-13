@@ -1,0 +1,13 @@
+"""Single source of the app's name and version (shown in About and the title bar)."""
+
+APP_NAME = "PracCalc Financial"
+SHORT_NAME = "PracCalcFinancial"
+VERSION = "0.1.0"
+DEVELOPER = "Law Sir"
+COPYRIGHT = "© 2026 Law Sir. All rights reserved."
+BRAND_NOTE = "PracCalc is a brand of Neo Time Consulting, used under licence."
+APP_USER_MODEL_ID = "LawSir.PracCalcFinancial"
+WINDOW_TITLE = f"{APP_NAME} ({VERSION})"
+WEBSITE = "https://pwc.hk/"
+FEEDBACK_URL = "https://github.com/myTurtleLab/baplusii-desktop/issues"
+UPSTREAM = "FinCalc 1.1.0 by He Ren (MIT), commit 26d7391"

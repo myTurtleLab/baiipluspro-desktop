@@ -1,0 +1,94 @@
+/* PracCalc Financial faceplate (FR-UI-01..08). Own design: the key matrix follows the
+   classic two-line financial calculator; colours come from themes.json (CSS variables set
+   by app.js). Drawn with HTML/CSS at the window size (CSS zoom), so it stays sharp at any
+   size. Base size 390 x 760 px. (c) 2026 Law Sir. Key styles adapted from FinCalc
+   (imrenhe/ba-ii-plus-emu, MIT). */
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden;
+  user-select: none; -webkit-user-select: none; }
+#scale-root { width: 390px; height: 760px; transform-origin: 0 0; }
+.case {
+  position: relative; width: 390px; height: 760px; box-sizing: border-box; border-radius: 26px;
+  background: var(--case); border: 3px solid var(--rim); overflow: hidden;
+  font-family: "Segoe UI", "Inter", system-ui, Arial, sans-serif; color: var(--brand);
+}
+.brand { position: absolute; left: 24px; top: 14px; right: 24px; height: 38px; pointer-events: none; }
+.brand-name { position: absolute; left: 0; top: 0; font: 800 21px "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0.3px; color: var(--brand); }
+.brand-sub { position: absolute; left: 1px; top: 27px; font: 700 9px "Segoe UI", Arial, sans-serif;
+  letter-spacing: 3.2px; color: var(--brand2); }
+
+/* LCD: bezel + glass. Monochrome like the real two-line display: errors use the same ink. */
+.bezel { position: absolute; left: 15px; top: 58px; width: 354px; height: 108px; box-sizing: border-box;
+  border-radius: 12px; background: var(--bezel); padding: 8px; }
+#display { width: 100%; height: 100%; }
+.lcd { position: relative; width: 100%; height: 100%; box-sizing: border-box; border-radius: 6px;
+  background: var(--lcd-bg); padding: 6px 12px 8px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  font-family: "Consolas", "DM Mono", ui-monospace, monospace; }
+.lcd.lcd-off { background: #05070a; }
+.lcd.lcd-off .lcd-value, .lcd.lcd-off .lcd-label { color: transparent; }
+.lcd.lcd-off .flag { visibility: hidden; }
+.lcd-flags { display: flex; align-items: center; gap: 7px; height: 14px; font-size: 9.5px;
+  letter-spacing: 0.4px; font-weight: 700; color: var(--lcd-ink); white-space: nowrap; }
+/* Like LCD segments: an indicator that is off is not drawn (no faint text below 4.5:1). */
+.flag { color: var(--lcd-ink); visibility: hidden; }
+.flag.on { visibility: visible; }
+.flag-spacer { flex: 1; }
+.lcd-line { position: absolute; left: 12px; right: 12px; bottom: 6px; display: flex;
+  align-items: baseline; gap: 8px; }
+.lcd-label { font-size: 19px; color: var(--lcd-label); letter-spacing: 1px; white-space: nowrap; }
+.lcd-value { flex: 1; font-size: 36px; font-weight: 500; text-align: right; color: var(--lcd-ink);
+  line-height: 1.1; overflow: hidden; white-space: nowrap; min-width: 0; }
+.lcd-value.is-error { color: var(--lcd-ink); }
+
+/* Keypad: 9 rows x 5 columns, the bottom-right cell taken by a tall "=" (as FinCalc). */
+#keypad { position: absolute; left: 15px; top: 178px; width: 354px; height: 566px; }
+.keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(0, 1fr));
+  gap: 7px; width: 100%; height: 100%; }
+.key { position: relative; border: none; border-radius: 10px; margin: 0; padding: 0 0 7px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0;
+  font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  background: var(--k-bg); color: var(--k-fg);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.key:focus { outline: none; }
+.key:focus-visible { outline: 2px solid var(--k-fg); outline-offset: -4px; }
+.key:hover { filter: brightness(1.08); }
+.key.pressed, .key:active { transform: translateY(2px); box-shadow: none; filter: brightness(0.86); }
+.key-main { line-height: 1; pointer-events: none; }
+/* Small punctuation is drawn as a shape, not font text (project UI rule). */
+.key-main svg.glyph { display: block; width: 22px; height: 22px; overflow: visible; }
+.key-main svg.glyph * { stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.key-main svg.glyph .fill { fill: currentColor; stroke: none; }
+.key-num .key-main { font-size: 19px; font-weight: 600; }
+.key-2nd-label { position: absolute; top: 5px; left: 0; right: 0; text-align: center; font-size: 9px;
+  font-weight: 700; letter-spacing: 0.2px; line-height: 1; color: var(--k-lg); white-space: nowrap;
+  overflow: hidden; pointer-events: none; }
+.key-equals { grid-row: span 2; }
+.pckey { position: absolute; right: 5px; bottom: 3px; font: 600 8px "Segoe UI", Arial, sans-serif;
+  color: var(--k-fg); opacity: 0.85; display: none; pointer-events: none; }
+body.showpc .pckey { display: block; }
+body.showpc .key { padding-bottom: 10px; }
+
+.key-control { --k-bg: var(--control-bg); --k-fg: var(--control-fg); --k-lg: var(--control-lg); }
+.key-second  { --k-bg: var(--second-bg);  --k-fg: var(--second-fg);  --k-lg: var(--second-lg); }
+.key-ws      { --k-bg: var(--ws-bg);      --k-fg: var(--ws-fg);      --k-lg: var(--ws-lg); }
+.key-tvm     { --k-bg: var(--tvm-bg);     --k-fg: var(--tvm-fg);     --k-lg: var(--tvm-lg); }
+.key-fn      { --k-bg: var(--fn-bg);      --k-fg: var(--fn-fg);      --k-lg: var(--fn-lg); }
+.key-op      { --k-bg: var(--op-bg);      --k-fg: var(--op-fg);      --k-lg: var(--op-lg); }
+.key-mem     { --k-bg: var(--mem-bg);     --k-fg: var(--mem-fg);     --k-lg: var(--mem-lg); }
+.key-equals  { --k-bg: var(--equals-bg);  --k-fg: var(--equals-fg);  --k-lg: var(--equals-lg); }
+.key-num     { --k-bg: var(--num-bg);     --k-fg: var(--num-fg);     --k-lg: var(--num-lg); }
+.key-clear   { --k-bg: var(--clear-bg);   --k-fg: var(--clear-fg);   --k-lg: var(--clear-lg); }
+
+/* Small messages (copy, paste, errors of the app itself). */
+#toast { position: absolute; left: 50%; top: 140px; transform: translateX(-50%); max-width: 330px;
+  background: #202326; color: #F2F2F2; border: 1px solid #5A5F66; border-radius: 6px;
+  font: 600 12px "Segoe UI", Arial, sans-serif; padding: 6px 12px; opacity: 0;
+  transition: opacity 0.2s; pointer-events: none; text-align: center; z-index: 50; }
+#toast.show { opacity: 1; }
+
+/* Click-to-change fields (Common/Click-to-change fields requirements v2, D3): the armed
+   field shows bold text and a 2 px blue outline; colour is only an extra cue. */
+.armed { outline: 2px solid #7FB0FF !important; outline-offset: 2px; font-weight: 700 !important;
+  border-radius: 4px; }
+.armed-value { font-weight: 800 !important; }
