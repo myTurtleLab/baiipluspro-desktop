@@ -41,15 +41,18 @@ def manifest() -> str:
         "name": "PracCalc Financial",
         "short_name": "PracCalc Fin",
         "description": "Practice financial calculator with a two-line display.",
+        "id": "./",
         "start_url": "./",
         "scope": "./",
-        "display": "standalone",
+        "display": "fullscreen",
+        "display_override": ["fullscreen", "standalone"],
         "orientation": "portrait",
         "background_color": "#23263A",
         "theme_color": "#23263A",
         "icons": [
             {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-            {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"},
+            {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+            {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
         ],
     }, indent=2) + "\n"
 
@@ -100,7 +103,7 @@ def readme() -> str:
 **{version.WEB_URL}** - in any modern browser on a computer, tablet or phone. Tap the menu button (three dots, top right), or right-click on a computer; every key also has a PC-keyboard key (F1 lists them). Windows desktop app: {version.DESKTOP_URL}
 
 ## Add it to your phone (Android and iPhone, with Chrome)
-Once added, PracCalc Financial opens from its own icon in its own window, like an app, and works without internet.
+Once added, PracCalc Financial opens from its own icon, like an app, and works without internet. On Android it fills the whole screen: the phone's status and navigation bars are hidden (swipe up from the bottom edge to show them for a moment).
 
 **Android (Chrome)**
 1. Open **https://myturtlelab.github.io/baiipluspro-html/** in Chrome.
@@ -119,6 +122,8 @@ In Safari on iPhone or iPad, the same works: tap **Share**, then **Add to Home S
 
 **Tips**
 - Open the new icon once while you are online, so the calculator saves its offline copy.
+- **Full screen without installing:** in Chrome on Android, tap the calculator's own menu button (three dots on the case) and choose **Full screen**. On iPhone, the Home Screen icon gives the most room; that menu item shows the steps.
+- Added before version 0.1.4 and still showing the phone's bars? Remove the icon and add it again.
 - Your settings and memory stay on that phone, inside the app. Adding the app on another device starts it fresh.
 - **Update:** the app updates itself. After a new version is published, open it once while online, then close and reopen it.
 - **Remove:** touch and hold the icon, then choose **Uninstall** (Android) or **Remove App** (iPhone). This also removes its saved settings and memory.

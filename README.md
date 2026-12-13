@@ -18,7 +18,7 @@ PracCalc is a brand of Neo Time Consulting, used under licence.
 <em>Five themes (right-click &gt; Theme): Original Night, Graphite Teal, Mist Light, Powder Blue, Royal Blue. Every text reaches 4.5:1 contrast.</em></p>
 
 ## Status
-Version 0.1.3 (2026-12-13): desktop app and web version. 289 automated checks pass (see the test report in docs/). Not yet run on real Windows; see the known limitations in the spec.
+Version 0.1.4 (2026-12-13): desktop app and web version. 298 automated checks pass (see the test report in docs/). Not yet run on real Windows; see the known limitations in the spec.
 
 ## Web version
 The browser version is published from its own repository, [myTurtleLab/baiipluspro-html](https://github.com/myTurtleLab/baiipluspro-html), at **https://myturtlelab.github.io/baiipluspro-html/**. It is built by `tools/build_web.py` from the same source as the desktop app, so both have the same calculator and version number; the [`web/`](web/) folder here is the same build, kept for the tests.
@@ -29,7 +29,7 @@ The browser version is published from its own repository, [myTurtleLab/baiiplusp
 - **Privacy:** settings and the calculator's memory stay in your browser's local storage on your device. GitHub Pages may log visitors' IP addresses.
 
 ## Add it to your phone (Android and iPhone, with Chrome)
-Once added, PracCalc Financial opens from its own icon in its own window, like an app, and works without internet.
+Once added, PracCalc Financial opens from its own icon, like an app, and works without internet. On Android it fills the whole screen: the phone's status and navigation bars are hidden (swipe up from the bottom edge to show them for a moment).
 
 **Android (Chrome)**
 1. Open **https://myturtlelab.github.io/baiipluspro-html/** in Chrome.
@@ -48,6 +48,8 @@ In Safari on iPhone or iPad, the same works: tap **Share**, then **Add to Home S
 
 **Tips**
 - Open the new icon once while you are online, so the calculator saves its offline copy.
+- **Full screen without installing:** in Chrome on Android, tap the calculator's own menu button (three dots on the case) and choose **Full screen**. On iPhone, the Home Screen icon gives the most room; that menu item shows the steps.
+- Added before version 0.1.4 and still showing the phone's bars? Remove the icon and add it again.
 - Your settings and memory stay on that phone, inside the app. Adding the app on another device starts it fresh.
 - **Update:** the app updates itself. After a new version is published, open it once while online, then close and reopen it.
 - **Remove:** touch and hold the icon, then choose **Uninstall** (Android) or **Remove App** (iPhone). This also removes its saved settings and memory.
@@ -60,7 +62,7 @@ In Safari on iPhone or iPad, the same works: tap **Share**, then **Add to Home S
    - macOS or Linux: `shasum -a 256 praccalc-financial.html`
 
 ## Download and run (Windows desktop)
-1. Download `release/PracCalcFinancial-portable-win64-v0.1.3.zip`; right-click > Properties > Unblock.
+1. Download `release/PracCalcFinancial-portable-win64-v0.1.4.zip`; right-click > Properties > Unblock.
 2. Unzip, open `PracCalcFinancial`, double-click `run.bat`.
 
 Needs Windows 10/11 64-bit with the Microsoft Edge WebView2 Runtime (built into Windows 11).

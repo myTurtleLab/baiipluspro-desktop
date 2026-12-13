@@ -1,5 +1,16 @@
 # PracCalc Financial - version history
 
+## 0.1.4 (2026-12-13) - full screen on phones (web version)
+- Changed: installed from the web page, the app opens full screen, without the phone's status and
+  navigation bars (swipe from the edge to show them), as in PracCalc scientific.
+- New: menu item Full screen / Leave full screen where the browser allows it (Android Chrome, Samsung
+  Internet, computers, the downloaded file); on iPhone it shows the Add to Home Screen steps instead.
+- Changed: on a tall phone screen the case grows taller (by up to 30 %) and the keys share the extra
+  height. Computers and the desktop app keep the same shape.
+- New: Android and iPhone (Chrome) install steps in both README files.
+- Checked: full retest; web tests 7 -> 16 (full screen, installed modes, iPhone tip, four screen sizes).
+  No change to the calculator or the desktop window.
+
 ## 0.1.3 (2026-12-13) - repositories renamed
 - Desktop repository renamed to myTurtleLab/baiipluspro-desktop (feedback: its GitHub Issues); web
   version published from myTurtleLab/baiipluspro-html at https://myturtlelab.github.io/baiipluspro-html/.

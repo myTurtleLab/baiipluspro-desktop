@@ -2,7 +2,7 @@
 
 APP_NAME = "PracCalc Financial"
 SHORT_NAME = "PracCalcFinancial"
-VERSION = "0.1.3"
+VERSION = "0.1.4"
 DEVELOPER = "Law Sir"
 COPYRIGHT = "© 2026 Law Sir. All rights reserved."
 BRAND_NOTE = "PracCalc is a brand of Neo Time Consulting, used under licence."

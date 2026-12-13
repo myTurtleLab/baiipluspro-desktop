@@ -1,6 +1,6 @@
 # PracCalc Financial – tests
 
-Every automated test of PracCalc Financial lives in this folder. Results below are from version 0.1.3, run on 13 December 2026 (Linux, Node 22, Python 3.13, headless Chromium for the page).
+Every automated test of PracCalc Financial lives in this folder. Results below are from version 0.1.4, run on 13 December 2026 (Linux, Node 22, Python 3.13, headless Chromium for the page).
 
 ## Results summary
 
@@ -11,8 +11,8 @@ Every automated test of PracCalc Financial lives in this folder. Results below a
 | T-OWN | `own/` | Saving and restoring the calculator's memory (every field checked), the key dispatcher, every key with and without 2ND | This app's specification | 10 | 10 | 0 | 0 |
 | T-HOST | `host/` | Desktop host: settings and memory files (atomic, Unicode and bracket folder names), page assembly (desktop and web pages), links allowed to open, launcher, windows-on-screen rule, theme colours, upstream files unchanged | This app's specification; owner's common requirements | 49 | 49 | 0 | 0 |
 | T-UI | `ui/` | The real page in headless Chromium: drawn LCD, mouse clicks, every PC key, typing, punctuation drawn as shapes, drawn colours in all 5 themes, right-click menu, Size slider click-to-change rule, copy/paste, saving and restoring, drag, resize, zoom | This app's specification | 23 | 23 | 0 | 0 |
-| T-WEB | `web/` | The web version (the same build as myTurtleLab/baiipluspro-html), served over http://localhost: built from the current source, starts without errors, computes, menu without window-only items, Help/About dialogs, memory and theme kept in local storage across a reload (bad stored values refused), service worker installs and caches, fits and works by touch on a phone screen, the download file is the same calculator | This app's specification | 7 | 7 | 0 | 0 |
-| **Total** | | | | **302** | **289** | **0** | **13** |
+| T-WEB | `web/` | The web version (the same build as myTurtleLab/baiipluspro-html), served over http://localhost: built from the current source, starts without errors, computes, menu without window-only items, Help/About dialogs, memory and theme kept in local storage across a reload (bad stored values refused), service worker installs and caches, fits and works by touch on a phone screen, the download file is the same calculator; full screen (Android menu item and back, installed full-screen and standalone modes, iPhone Add to Home Screen tip, iPhone Home Screen app, download file); the case grows taller on phone screens (369 × 721, 369 × 800, 412 × 915) and keeps its shape on a computer (1280 × 900) | This app's specification; PracCalc scientific 0.3.55 for the full-screen rule | 16 | 16 | 0 | 0 |
+| **Total** | | | | **311** | **298** | **0** | **13** |
 
 **Code coverage**
 
@@ -109,4 +109,4 @@ python tools/retest.py --coverage   # needs Node.js 20 or later
 ```
 This writes `build/retest-<version>-<date-time>/retest_report.md`, with one log per suite.
 
-The full 0.1.3 run, including logs, scripts and data, is in `release/PracCalc Financial 0.1.3 testing records_test data_v1.zip` (earlier versions' are kept beside it).
+The full 0.1.4 run, including logs, scripts and data, is in `release/PracCalc Financial 0.1.4 testing records_test data_v1.zip` (earlier versions' are kept beside it).

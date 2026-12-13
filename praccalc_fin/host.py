@@ -160,7 +160,9 @@ def help_text(web: bool = False) -> str:
         mouse = ("Mouse or touch\n"
                  "  Click or tap a key. The menu button (three dots, top right) or a right-click opens\n"
                  "  Help, About, Website, Report a problem, Theme, key click sound, PC key labels,\n"
-                 "  Copy, Paste, Download for offline use and the Windows desktop app.\n\n")
+                 "  Copy, Paste, Full screen, Download for offline use and the Windows desktop app.\n"
+                 "  Full screen hides the browser and phone bars; installed on a phone, the app opens\n"
+                 "  full screen by itself (swipe from the edge to show the phone's bars).\n\n")
     else:
         mouse = ("Mouse\n"
                  "  Click a key. Drag the case to move the window; drag a corner to resize.\n"

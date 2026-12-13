@@ -156,6 +156,28 @@
   function app() { return window.__calc || null; }
   function settings() { var a = app(); return a ? a.settings() : {}; }
 
+  // Full screen (web only, 0.1.4; same rule as PracCalc scientific, FR-WEB-13..15). Installed from the
+  // hosted page, the app already opens full screen (manifest display "fullscreen"): no item. Where the
+  // browser has the Fullscreen API (Android Chrome, Samsung Internet, computers), the item hides the
+  // browser and system bars; it is also offered in an app installed before 0.1.4, which still opens
+  // with the bars ("standalone"). iPhone and iPad browsers without the API get a tip instead.
+  var IOS_FULL = 'iPhone browsers cannot hide their own bars for a web page. Added to the Home Screen, ' +
+    'PracCalc Financial opens like an app, without the browser bars, and works offline.\n\n' +
+    '1. In Chrome or Safari, tap Share (the square with an arrow).\n' +
+    '2. Choose "Add to Home Screen", then Add.\n' +
+    '3. Open PracCalc Financial from its new Home Screen icon.\n\n' +
+    'A Home Screen app keeps its own settings and memory, apart from the browser.';
+  function fullScreenMode() {
+    function dm(m) { return !!(window.matchMedia && window.matchMedia('(display-mode: ' + m + ')').matches); }
+    if (window.navigator.standalone === true) return null;            // iPhone/iPad Home Screen app
+    if (dm('fullscreen') && !document.fullscreenElement) return null; // installed, opened full screen
+    if (document.fullscreenEnabled) return 'api';
+    var apple = /iPhone|iPad|iPod/.test(navigator.userAgent || '') ||
+      (navigator.platform === 'MacIntel' && Number(navigator.maxTouchPoints) > 1);
+    return apple && /^https?:$/.test(location.protocol) ? 'ios-tip' : null;
+  }
+  window.__fullScreenMode = fullScreenMode;
+
   function closeMenu() {
     if (!menu) return;
     menu.remove();
@@ -217,6 +239,19 @@
     menu.appendChild(item('Paste a number (Ctrl+V)', function () { if (app()) app().pasteFromMenu(); }));
     menu.appendChild(document.createElement('hr'));
     if (WEB) {
+      var fs = fullScreenMode();
+      if (fs === 'api') {
+        var on = !!document.fullscreenElement;
+        menu.appendChild(item(on ? 'Leave full screen' : 'Full screen', function () {
+          if (on) document.exitFullscreen().catch(function () {});
+          else document.documentElement.requestFullscreen({ navigationUI: 'hide' })
+            .catch(function () { if (app()) app().toast('This browser did not allow full screen.'); });
+        }));
+      } else if (fs === 'ios-tip') {
+        menu.appendChild(item('Full screen', function () {
+          if (window.__webDialog) window.__webDialog.show('Full screen on iPhone', IOS_FULL);
+        }));
+      }
       if (info.download) menu.appendChild(item('Download for offline use (one HTML file)', function () { window.hostWindow.openLink(info.download); }));
       if (info.desktop) menu.appendChild(item('Windows desktop app', function () { window.hostWindow.openLink(info.desktop); }));
       placeMenu(x, y);

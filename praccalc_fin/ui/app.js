@@ -206,9 +206,20 @@
   function log(msg) { try { window.pywebview.api.log(String(msg)); } catch (e) { /* no host */ } }
 
   // ---- scale -------------------------------------------------------------------------------------
+  // Web on a tall screen (a phone, more so in full screen): the case grows taller, up to 30 %, and the
+  // keypad rows share the extra height, so the space the bars gave up goes to the keys (FR-WEB-10).
+  var FACE_MAX_H = Math.round(FACE_H * 1.3), KEYPAD_GAP = FACE_H - 566;   // keypad top 178 + bottom 16
   function fitZoom() {
     var z = Math.min(window.innerWidth / FACE_W, window.innerHeight / FACE_H) || 1;
-    if (window.__web) z = Math.min(z * 0.97, 1.6);           // web: a small margin, not huge on big screens
+    var h = FACE_H;
+    if (window.__web) {
+      z = Math.min(z * 0.97, 1.6);                           // web: a small margin, not huge on big screens
+      var room = Math.floor(window.innerHeight * 0.985 / z);
+      if (room > FACE_H * 1.03) h = Math.min(room, FACE_MAX_H);
+      document.getElementById('scale-root').style.height = h + 'px';
+      document.getElementById('case').style.height = h + 'px';
+      document.getElementById('keypad').style.height = (h - KEYPAD_GAP) + 'px';
+    }
     document.getElementById('scale-root').style.zoom = z;
   }
   window.addEventListener('resize', fitZoom);
@@ -234,6 +245,7 @@
   // API used by bridge.js (right-click menu) and the tests
   window.__calc = {
     settings: function () { return Object.assign({}, hostSettings); },
+    toast: function (msg) { toast(String(msg)); },
     set: function (k, v) {
       hostSettings[k] = v;
       if (k === 'pckeys') document.body.classList.toggle('showpc', !!v);
