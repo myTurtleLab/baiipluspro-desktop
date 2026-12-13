@@ -45,6 +45,6 @@ data\state.json       calculator memory
 data\praccalc_fin.log messages (for troubleshooting)
 Delete the data folder to start fresh.
 
-Feedback: GitHub Issues, https://github.com/myTurtleLab/baplusii-desktop/issues
+Feedback: GitHub Issues, https://github.com/myTurtleLab/baiipluspro-desktop/issues
 Privacy: works offline; no account, analytics, ads or network calls.
 (c) 2026 Law Sir. All rights reserved. See THIRD-PARTY-NOTICES.txt.

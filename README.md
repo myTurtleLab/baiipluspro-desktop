@@ -6,7 +6,7 @@
 - **Made for practice:** every key has a PC-keyboard shortcut, results copy with Ctrl+C, the memory and worksheet values are kept between sessions, and five colour themes are easy on the eyes.
 - **Private and simple:** works offline, no account, no ads, no installer and no admin rights. Unzip and run.
 
-**Try it now in your browser: https://myturtlelab.github.io/baiipluspro/** (computer, tablet or phone; installable, works offline after the first visit). Or download the Windows desktop app from [`release/`](release/).
+**Try it now in your browser: https://myturtlelab.github.io/baiipluspro-html/** (computer, tablet or phone; installable, works offline after the first visit). Or download the Windows desktop app from [`release/`](release/).
 
 PracCalc is a brand of Neo Time Consulting, used under licence.
 
@@ -18,20 +18,20 @@ PracCalc is a brand of Neo Time Consulting, used under licence.
 <em>Five themes (right-click &gt; Theme): Original Night, Graphite Teal, Mist Light, Powder Blue, Royal Blue. Every text reaches 4.5:1 contrast.</em></p>
 
 ## Status
-Version 0.1.2 (2026-12-13): desktop app and web version. 289 automated checks pass (see the test report in docs/). Not yet run on real Windows; see the known limitations in the spec.
+Version 0.1.3 (2026-12-13): desktop app and web version. 289 automated checks pass (see the test report in docs/). Not yet run on real Windows; see the known limitations in the spec.
 
 ## Web version
-The browser version is published from its own repository, [myTurtleLab/baiipluspro](https://github.com/myTurtleLab/baiipluspro), at **https://myturtlelab.github.io/baiipluspro/**. It is built by `tools/build_web.py` from the same source as the desktop app, so both have the same calculator and version number; the [`web/`](web/) folder here is the same build, kept for the tests.
+The browser version is published from its own repository, [myTurtleLab/baiipluspro-html](https://github.com/myTurtleLab/baiipluspro-html), at **https://myturtlelab.github.io/baiipluspro-html/**. It is built by `tools/build_web.py` from the same source as the desktop app, so both have the same calculator and version number; the [`web/`](web/) folder here is the same build, kept for the tests.
 
 <p align="center"><img src="docs/images/praccalc-financial-web-phone.png" alt="PracCalc Financial web version on a phone" width="240"></p>
 
 - **Install it:** open the page and choose "Install app" or "Add to Home screen" in the browser's menu. After the first visit it works offline.
-- **Use it with no internet at all:** download [`praccalc-financial.html`](https://myturtlelab.github.io/baiipluspro/praccalc-financial.html) (one file) and open it in a browser.
+- **Use it with no internet at all:** download [`praccalc-financial.html`](https://myturtlelab.github.io/baiipluspro-html/praccalc-financial.html) (one file) and open it in a browser.
 - **Menu:** on a phone or tablet, tap the menu button (three dots, top right); on a computer, right-click.
 - **Privacy:** settings and the calculator's memory stay in your browser's local storage on your device. GitHub Pages may log visitors' IP addresses.
 
 ## Download and run (Windows desktop)
-1. Download `release/PracCalcFinancial-portable-win64-v0.1.2.zip`; right-click > Properties > Unblock.
+1. Download `release/PracCalcFinancial-portable-win64-v0.1.3.zip`; right-click > Properties > Unblock.
 2. Unzip, open `PracCalcFinancial`, double-click `run.bat`.
 
 Needs Windows 10/11 64-bit with the Microsoft Edge WebView2 Runtime (built into Windows 11).

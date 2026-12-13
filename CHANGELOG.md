@@ -1,5 +1,10 @@
 # PracCalc Financial - version history
 
+## 0.1.3 (2026-12-13) - repositories renamed
+- Desktop repository renamed to myTurtleLab/baiipluspro-desktop (feedback: its GitHub Issues); web
+  version published from myTurtleLab/baiipluspro-html at https://myturtlelab.github.io/baiipluspro-html/.
+  Links in About, the menu, the README files and the web pages follow. No change to the calculator.
+
 ## 0.1.2 (2026-12-13) - web version moved to its own repository
 - The web version is published from myTurtleLab/baiipluspro at https://myturtlelab.github.io/baiipluspro/
   (GitHub Pages from that repository's main branch); its download link and README follow.

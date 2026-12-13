@@ -179,7 +179,7 @@ def test_right_click_menu_items_and_theme_change(browser, tmp_path):
     page.click("#case", button="right", position={"x": 200, "y": 30})
     page.click("#sci-menu button:has-text('Report a problem')")
     page.wait_for_timeout(50)
-    assert calls(page, "openLink")[-1] == ["https://github.com/myTurtleLab/baplusii-desktop/issues"]
+    assert calls(page, "openLink")[-1] == ["https://github.com/myTurtleLab/baiipluspro-desktop/issues"]
 
 
 def test_size_slider_follows_click_to_change_rule(browser, tmp_path):
