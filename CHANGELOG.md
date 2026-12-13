@@ -1,5 +1,15 @@
 # PracCalc Financial - version history
 
+## 0.1.1 (2026-12-13) - web version
+- New web version in web/, published on GitHub Pages (https://myturtlelab.github.io/baplusii-desktop/):
+  installable page (manifest + service worker, works offline after the first visit) and one HTML file
+  to download (praccalc-financial.html, with its SHA-256). Built by tools/build_web.py from the same
+  source as the desktop app; workflow .github/workflows/pages.yml publishes it.
+- Web page: settings and memory in the browser's local storage (checked field by field), Help and About
+  in an in-page dialog, a menu button for touch screens, no window-only menu items.
+- Both versions: o is now also ON/OFF (browsers keep F12).
+- Tests: T-WEB (7) added; host tests for the web pages (1 more).
+
 ## 0.1.0 (2026-12-13) - first build
 - Forked from FinCalc 1.1.0 by He Ren (imrenhe/ba-ii-plus-emu, commit 26d7391, MIT): the calculator
   engine, worksheets, LCD and keypad modules (src/), with its 130 tests kept byte-identical (tests/*.test.js).

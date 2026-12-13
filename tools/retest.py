@@ -32,6 +32,7 @@ SUITES = [
     ("T-OWN", "own engine tests: save/restore, dispatcher", "node", ["tests/own/*.test.js"]),
     ("T-HOST", "desktop host: storage, page assembly, links, screens, themes, upstream identity", "pytest", ["tests/host"]),
     ("T-UI", "the page in headless Chromium: drawn LCD, keys, keyboard, menu, themes, slider, copy/paste, saving", "pytest", ["tests/ui"]),
+    ("T-WEB", "web version in web/: up to date, runs over http, menu, dialogs, local storage, service worker, phone screen, download file", "pytest", ["tests/web"]),
 ]
 
 
@@ -116,7 +117,7 @@ def main() -> int:
         import importlib.util
         if importlib.util.find_spec("coverage"):
             p = subprocess.run([sys.executable, "-m", "coverage", "run", "--branch", "--source=praccalc_fin",
-                                "-m", "pytest", "-q", "tests/host", "tests/ui"], cwd=ROOT, capture_output=True,
+                                "-m", "pytest", "-q", "tests/host", "tests/ui", "tests/web"], cwd=ROOT, capture_output=True,
                                text=True, encoding="utf-8", errors="replace")
             r2 = subprocess.run([sys.executable, "-m", "coverage", "report", "-m"], cwd=ROOT, capture_output=True,
                                 text=True, encoding="utf-8", errors="replace")

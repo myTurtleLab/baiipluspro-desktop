@@ -1,0 +1,24 @@
+{
+  "name": "PracCalc Financial",
+  "short_name": "PracCalc Fin",
+  "description": "Practice financial calculator with a two-line display.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#23263A",
+  "theme_color": "#23263A",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

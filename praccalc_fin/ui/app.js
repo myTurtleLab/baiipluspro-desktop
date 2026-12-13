@@ -50,7 +50,7 @@
     '%': 'pct', r: 'sqrt', t: 'square', i: 'inv', '/': 'div',
     v: 'INV', '(': 'lparen', ')': 'rparen', '^': 'pow', '*': 'mul',
     l: 'ln', '-': 'sub', m: 'sto', '+': 'add', k: 'rcl', '=': 'eq',
-    Escape: 'onc', '.': 'dot', n: 'neg'
+    Escape: 'onc', '.': 'dot', n: 'neg', o: 'onoff'          // o: ON/OFF where the browser keeps F12
   };
   for (var d = 0; d <= 9; d++) KEY_TO_CODE[String(d)] = String(d);
 
@@ -208,11 +208,26 @@
   // ---- scale -------------------------------------------------------------------------------------
   function fitZoom() {
     var z = Math.min(window.innerWidth / FACE_W, window.innerHeight / FACE_H) || 1;
+    if (window.__web) z = Math.min(z * 0.97, 1.6);           // web: a small margin, not huge on big screens
     document.getElementById('scale-root').style.zoom = z;
   }
   window.addEventListener('resize', fitZoom);
   fitZoom();
 
+  if (window.__web) {                                       // web: a menu button for touch screens
+    var mb = document.createElement('button');
+    mb.id = 'web-menu-btn';
+    mb.type = 'button';
+    mb.title = 'Menu';
+    mb.setAttribute('aria-label', 'Menu');
+    mb.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4.5" r="2.2"/><circle cx="11" cy="11" r="2.2"/><circle cx="11" cy="17.5" r="2.2"/></svg>';
+    mb.addEventListener('click', function (e) {
+      var r = mb.getBoundingClientRect();
+      if (window.__openMenu) window.__openMenu(Math.max(8, r.right - 260), r.bottom + 4);
+      e.stopPropagation();
+    });
+    document.getElementById('case').appendChild(mb);
+  }
   applyTheme(hostSettings.theme);
   document.body.classList.toggle('showpc', !!hostSettings.pckeys);
 

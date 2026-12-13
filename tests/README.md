@@ -1,6 +1,6 @@
 # PracCalc Financial – tests
 
-Every automated test of PracCalc Financial lives in this folder. Results below are from version 0.1.0, run on 13 December 2026 (Linux, Node 22, Python 3.13, headless Chromium for the page).
+Every automated test of PracCalc Financial lives in this folder. Results below are from version 0.1.1, run on 13 December 2026 (Linux, Node 22, Python 3.13, headless Chromium for the page).
 
 ## Results summary
 
@@ -9,16 +9,17 @@ Every automated test of PracCalc Financial lives in this folder. Results below a
 | T-UP | `*.test.js` (10 files) | Calculator engine and worksheets: TVM, NPV/IRR, amortization, dated bonds, depreciation, statistics, interest conversion, breakeven, profit, percent change, dates, scientific keys, key routing, worksheet flows, regressions | FinCalc 1.1.0's own tests (imrenhe/ba-ii-plus-emu, commit 26d7391), files unchanged | 130 | 130 | 0 | 0 |
 | T-FRESH | `fresh/` | The 82 tests of freshtemp-labs/ba2plus-calculator, rewritten as key sequences on this app | freshtemp-labs/ba2plus-calculator, commit 1c77578 | 83 | 70 | 0 | 13 |
 | T-OWN | `own/` | Saving and restoring the calculator's memory (every field checked), the key dispatcher, every key with and without 2ND | This app's specification | 10 | 10 | 0 | 0 |
-| T-HOST | `host/` | Desktop host: settings and memory files (atomic, Unicode and bracket folder names), page assembly, links allowed to open, launcher, windows-on-screen rule, theme colours, upstream files unchanged | This app's specification; owner's common requirements | 48 | 48 | 0 | 0 |
+| T-HOST | `host/` | Desktop host: settings and memory files (atomic, Unicode and bracket folder names), page assembly (desktop and web pages), links allowed to open, launcher, windows-on-screen rule, theme colours, upstream files unchanged | This app's specification; owner's common requirements | 49 | 49 | 0 | 0 |
 | T-UI | `ui/` | The real page in headless Chromium: drawn LCD, mouse clicks, every PC key, typing, punctuation drawn as shapes, drawn colours in all 5 themes, right-click menu, Size slider click-to-change rule, copy/paste, saving and restoring, drag, resize, zoom | This app's specification | 23 | 23 | 0 | 0 |
-| **Total** | | | | **294** | **281** | **0** | **13** |
+| T-WEB | `web/` | The web version in `web/`, served over http://localhost: built from the current source, starts without errors, computes, menu without window-only items, Help/About dialogs, memory and theme kept in local storage across a reload (bad stored values refused), service worker installs and caches, fits and works by touch on a phone screen, the download file is the same calculator | This app's specification | 7 | 7 | 0 | 0 |
+| **Total** | | | | **302** | **289** | **0** | **13** |
 
 **Code coverage**
 
 | Code | Lines | Branches |
 |---|---|---|
 | JavaScript `src/` (all Node suites) | 94.6 % | 86.2 % |
-| Python `praccalc_fin/` | 59 % overall; 90 % without the Windows-only launcher | – |
+| Python `praccalc_fin/` | 61 % overall; 90 % without the Windows-only launcher | – |
 
 ## What each suite does
 
@@ -83,6 +84,18 @@ One error in the source is logged: Date3 is named "366 days" but expects 365. 36
 - memory saved and restored;
 - drag, corner resize and zoom.
 
+### T-WEB – the web version (pytest + Playwright)
+`web/test_web.py` serves `web/` on localhost and checks:
+- that `web/` matches a fresh `tools/build_web.py` build;
+- the files: manifest, service worker, icons, and the checksum of the download file;
+- a TVM calculation by keyboard;
+- that the menu has no desktop-only items;
+- the About and Help dialogs;
+- that memory and theme are kept across a reload, and bad stored values are refused;
+- that the service worker installs and caches the page;
+- a phone-sized screen with taps;
+- that the single download file works on its own.
+
 ## Not covered by these tests
 - **Real Windows:** the WebView2 window, drag, corner resize, keep on top, display scaling, taskbar icon, single instance and the windows-on-screen guard on real monitors. These are checked by hand on a Windows PC.
 - **The calculator's guidebook examples:** planned for phase 2 (T-GUIDE).
@@ -96,4 +109,4 @@ python tools/retest.py --coverage   # needs Node.js 20 or later
 ```
 This writes `build/retest-<version>-<date-time>/retest_report.md`, with one log per suite.
 
-The full 0.1.0 run, including logs, scripts and data, is in `release/PracCalc Financial 0.1.0 testing records_test data_v1.zip`.
+The full 0.1.1 run, including logs, scripts and data, is in `release/PracCalc Financial 0.1.1 testing records_test data_v1.zip` (0.1.0's is kept beside it).

@@ -33,6 +33,11 @@ PLACEHOLDERS = ("/*__STATE__*/", "/*__STYLES__*/", "/*__BRIDGE__*/", "/*__ENGINE
 ENGINE_ENTRIES = ("state.js", "dispatch.js", "persist.js", "display.js", "keypad.js")
 APP_FILES = ("fieldguard.js", "app.js")
 
+WEB_CSP = ("default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; "
+           "manifest-src 'self'; worker-src 'self'")
+SW_REGISTER = ("if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) "
+               "{ window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }")
+
 
 def safe_link(url) -> str | None:
     """Return url if it is exactly one of the app's own links, else None."""
@@ -58,7 +63,10 @@ def load_themes(ui_dir: Path) -> dict:
     return data
 
 
-def build_html(ui_dir: Path, src_dir: Path, settings: dict, calc_state=None) -> str:
+def build_html(ui_dir: Path, src_dir: Path, settings: dict, calc_state=None, web: str | None = None) -> str:
+    """The page. web=None: the desktop page. web="hosted": the GitHub Pages page (manifest,
+    service worker). web="download": the single offline HTML file. The web pages take their
+    settings and memory from the browser's local storage (webhost.js), not from the host."""
     ui_dir, src_dir = Path(ui_dir), Path(src_dir)
 
     def read(name: str) -> str:
@@ -70,16 +78,33 @@ def build_html(ui_dir: Path, src_dir: Path, settings: dict, calc_state=None) -> 
             raise ValueError(f"index.html must contain {ph} exactly once")
     info = {"name": version.APP_NAME, "version": version.VERSION, "face": [FACE_W, FACE_H],
             "website": version.WEBSITE, "feedback": version.FEEDBACK_URL}
-    state = (f"window.__hostSettings={_safe_json_for_script(settings)}; "
-             f"window.__savedState={_safe_json_for_script(calc_state)}; "
-             f"window.__themes={_safe_json_for_script(load_themes(ui_dir))}; "
-             f"window.__appInfo={_safe_json_for_script(info)};")
+    if web:
+        if web not in ("hosted", "download"):
+            raise ValueError("web must be None, 'hosted' or 'download'")
+        info.update({"version": version.VERSION + " (web)", "download": version.DOWNLOAD_URL,
+                     "desktop": version.DESKTOP_URL})
+        links = [version.WEBSITE, version.FEEDBACK_URL, version.DOWNLOAD_URL, version.DESKTOP_URL]
+        state = (f"window.__web=true; "
+                 f"window.__themes={_safe_json_for_script(load_themes(ui_dir))}; "
+                 f"window.__appInfo={_safe_json_for_script(info)}; "
+                 f"window.__webTexts={_safe_json_for_script({'help': help_text(web=True), 'about': about_text(web=True)})}; "
+                 f"window.__webLinks={_safe_json_for_script(links)};\n" + read("webhost.js"))
+        styles = read("faceplate.css") + "\n" + read("web.css")
+    else:
+        state = (f"window.__hostSettings={_safe_json_for_script(settings)}; "
+                 f"window.__savedState={_safe_json_for_script(calc_state)}; "
+                 f"window.__themes={_safe_json_for_script(load_themes(ui_dir))}; "
+                 f"window.__appInfo={_safe_json_for_script(info)};")
+        styles = read("faceplate.css")
+    app = "\n".join(read(f) for f in APP_FILES)
+    if web == "hosted":
+        app += "\n" + SW_REGISTER
     parts = {
         "/*__STATE__*/": state,
-        "/*__STYLES__*/": read("faceplate.css"),
+        "/*__STYLES__*/": styles,
         "/*__BRIDGE__*/": read("bridge.js"),
         "/*__ENGINE__*/": bundle(src_dir, ENGINE_ENTRIES),
-        "/*__APP__*/": "\n".join(read(f) for f in APP_FILES),
+        "/*__APP__*/": app,
     }
     out, rest = [], page
     while True:
@@ -91,7 +116,22 @@ def build_html(ui_dir: Path, src_dir: Path, settings: dict, calc_state=None) -> 
         out.append(rest[:idx])
         out.append(parts.pop(ph))
         rest = rest[idx + len(ph):]
-    return "".join(out)
+    html = "".join(out)
+    if web:
+        old_csp = "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:"
+        if old_csp not in html:
+            raise ValueError("index.html CSP changed; update host.WEB_CSP")
+        html = html.replace(old_csp, WEB_CSP if web == "hosted" else old_csp)
+        head = ['<meta name="viewport" content="width=device-width, initial-scale=1">',
+                '<meta name="description" content="PracCalc Financial: free practice financial calculator with a two-line '
+                'display - TVM, cash flows, NPV, IRR, amortization, bonds, depreciation, statistics.">',
+                '<meta name="theme-color" content="#23263A">']
+        if web == "hosted":
+            head += ['<link rel="manifest" href="manifest.webmanifest">',
+                     '<link rel="icon" href="icons/icon-192.png">',
+                     '<link rel="apple-touch-icon" href="icons/icon-180.png">']
+        html = html.replace("<title>", "\n".join(head) + "\n<title>", 1)
+    return html
 
 
 def max_scale_for(work_area) -> float:
@@ -115,50 +155,71 @@ def window_size(scale: float):
     return (round(FACE_W * scale), round(FACE_H * scale))
 
 
-def help_text() -> str:
+def help_text(web: bool = False) -> str:
+    if web:
+        mouse = ("Mouse or touch\n"
+                 "  Click or tap a key. The menu button (three dots, top right) or a right-click opens\n"
+                 "  Help, About, Website, Report a problem, Theme, key click sound, PC key labels,\n"
+                 "  Copy, Paste, Download for offline use and the Windows desktop app.\n\n")
+    else:
+        mouse = ("Mouse\n"
+                 "  Click a key. Drag the case to move the window; drag a corner to resize.\n"
+                 "  Right-click: Help, About, Website, Report a problem, Theme, Keep on top,\n"
+                 "  key click sound, PC key labels, Copy, Paste, Size, Minimise, Exit.\n\n")
+    note = ("  Some browsers keep an F-key for themselves (F12 opens developer tools):\n"
+            "  use o for ON/OFF, or the mouse.\n\n") if web else ""
     return (
-        f"{version.APP_NAME} {version.VERSION} - Help\n\n"
+        f"{version.APP_NAME} {version.VERSION}{' (web)' if web else ''} - Help\n\n"
         "A two-line financial calculator: time value of money, cash flows (NPV, IRR),\n"
         "amortization, bonds, depreciation, statistics, interest conversion, breakeven,\n"
         "profit margin, percent change and dates. Worksheets are shown on the display:\n"
         "up/down arrows move between fields, ENTER stores a value, CPT computes,\n"
         "2ND SET changes a setting, 2ND QUIT leaves the worksheet.\n\n"
-        "Mouse\n"
-        "  Click a key. Drag the case to move the window; drag a corner to resize.\n"
-        "  Right-click: Help, About, Website, Report a problem, Theme, Keep on top,\n"
-        "  key click sound, PC key labels, Copy, Paste, Size, Minimise, Exit.\n\n"
+        + mouse +
         "PC keyboard (every key has one)\n"
         "  0-9 .   + - * /   ( )   ^ (y to the x)   = (equals)   %\n"
         "  Enter: ENTER   c: CPT   Up/Down: arrows   Backspace or Right: the right arrow\n"
-        "  s: 2ND   q: 2ND QUIT   Esc: CE/C   n: +/-   F12: ON/OFF\n"
+        "  s: 2ND   q: 2ND QUIT   Esc: CE/C   n: +/-   F12 or o: ON/OFF\n"
         "  F2 CF   F3 NPV   F4 IRR   F5 N   F6 I/Y   F7 PV   F8 PMT   F9 FV\n"
         "  r: square root   t: x squared   i: 1/x   v: INV   l: LN   m: STO   k: RCL\n"
         "  Ctrl+C copy the display   Ctrl+V paste a number   F1 this help\n"
         "  Shift+F10 or the Menu key: the right-click menu\n\n"
-        "Exit from the right-click menu or Alt+F4; the calculator's memory is kept."
+        + note
+        + ("The calculator's memory is kept in this browser between visits." if web else
+           "Exit from the right-click menu or Alt+F4; the calculator's memory is kept.")
     )
 
 
-def about_text() -> str:
+def about_text(web: bool = False) -> str:
     v = version
+    if web:
+        privacy = ("Privacy: the calculator runs in your browser. It keeps its settings and memory in\n"
+                   "this browser's local storage on this device and sends nothing anywhere. GitHub\n"
+                   "Pages, which hosts this page, may log visitors' IP addresses. Website, Report a\n"
+                   "problem and Download open a page only when you choose them.\n\n")
+        third = ("Third-party: none in the page. Hosted on GitHub Pages.\n"
+                 "See THIRD-PARTY-NOTICES.txt in the repository.")
+    else:
+        privacy = ("Privacy: PracCalc Financial works offline. It stores its settings and calculator\n"
+                   "memory only in its data folder on this PC and sends nothing anywhere. The\n"
+                   "Website and Report a problem menu items open your browser only when you choose them.\n\n")
+        third = ("Third-party: pywebview (BSD-3-Clause), pythonnet (MIT), clr_loader (MIT),\n"
+                 "cffi (MIT), pycparser (BSD-3-Clause), bottle (MIT), proxy_tools (MIT),\n"
+                 "typing_extensions (PSF-2.0), Microsoft WebView2, Python (PSF).\n"
+                 "See THIRD-PARTY-NOTICES.txt.")
     return (
-        f"{v.APP_NAME}  version {v.VERSION}\n"
-        f"Desktop financial calculator by {v.DEVELOPER}.\n"
+        f"{v.APP_NAME}  version {v.VERSION}{' (web)' if web else ''}\n"
+        f"{'Financial calculator for the browser' if web else 'Desktop financial calculator'} by {v.DEVELOPER}.\n"
         f"{v.BRAND_NOTE}\n\n"
         f"Website: {v.WEBSITE}\n"
         f"Feedback: GitHub Issues, {v.FEEDBACK_URL}\n"
         f"(please put \"{v.APP_NAME} {v.VERSION}\" in the title)\n\n"
         "Provided \"as is\", without warranty of any kind. Not approved for any\n"
         "examination. Not made by, approved by or affiliated with any calculator maker.\n\n"
-        "Privacy: PracCalc Financial works offline. It stores its settings and calculator\n"
-        "memory only in its data folder on this PC and sends nothing anywhere. The\n"
-        "Website and Report a problem menu items open your browser only when you choose them.\n\n"
+        + privacy +
         f"{v.COPYRIGHT}\n"
         "Calculator engine adapted from FinCalc by He Ren (MIT licence).\n"
-        "Third-party: pywebview (BSD-3-Clause), pythonnet (MIT), clr_loader (MIT),\n"
-        "cffi (MIT), pycparser (BSD-3-Clause), bottle (MIT), proxy_tools (MIT),\n"
-        "typing_extensions (PSF-2.0), Microsoft WebView2, Python (PSF).\n"
-        "See THIRD-PARTY-NOTICES.txt."
+        + third
     )
 
 

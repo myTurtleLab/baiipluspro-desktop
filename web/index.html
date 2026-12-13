@@ -1,0 +1,3629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="PracCalc Financial: free practice financial calculator with a two-line display - TVM, cash flows, NPV, IRR, amortization, bonds, depreciation, statistics.">
+<meta name="theme-color" content="#23263A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>PracCalc Financial</title>
+<style>/* PracCalc Financial faceplate (FR-UI-01..08). Own design: the key matrix follows the
+   classic two-line financial calculator; colours come from themes.json (CSS variables set
+   by app.js). Drawn with HTML/CSS at the window size (CSS zoom), so it stays sharp at any
+   size. Base size 390 x 760 px. (c) 2026 Law Sir. Key styles adapted from FinCalc
+   (imrenhe/ba-ii-plus-emu, MIT). */
+html, body { margin: 0; padding: 0; background: transparent; overflow: hidden;
+  user-select: none; -webkit-user-select: none; }
+#scale-root { width: 390px; height: 760px; transform-origin: 0 0; }
+.case {
+  position: relative; width: 390px; height: 760px; box-sizing: border-box; border-radius: 26px;
+  background: var(--case); border: 3px solid var(--rim); overflow: hidden;
+  font-family: "Segoe UI", "Inter", system-ui, Arial, sans-serif; color: var(--brand);
+}
+.brand { position: absolute; left: 24px; top: 14px; right: 24px; height: 38px; pointer-events: none; }
+.brand-name { position: absolute; left: 0; top: 0; font: 800 21px "Segoe UI", Arial, sans-serif;
+  letter-spacing: 0.3px; color: var(--brand); }
+.brand-sub { position: absolute; left: 1px; top: 27px; font: 700 9px "Segoe UI", Arial, sans-serif;
+  letter-spacing: 3.2px; color: var(--brand2); }
+
+/* LCD: bezel + glass. Monochrome like the real two-line display: errors use the same ink. */
+.bezel { position: absolute; left: 15px; top: 58px; width: 354px; height: 108px; box-sizing: border-box;
+  border-radius: 12px; background: var(--bezel); padding: 8px; }
+#display { width: 100%; height: 100%; }
+.lcd { position: relative; width: 100%; height: 100%; box-sizing: border-box; border-radius: 6px;
+  background: var(--lcd-bg); padding: 6px 12px 8px;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  font-family: "Consolas", "DM Mono", ui-monospace, monospace; }
+.lcd.lcd-off { background: #05070a; }
+.lcd.lcd-off .lcd-value, .lcd.lcd-off .lcd-label { color: transparent; }
+.lcd.lcd-off .flag { visibility: hidden; }
+.lcd-flags { display: flex; align-items: center; gap: 7px; height: 14px; font-size: 9.5px;
+  letter-spacing: 0.4px; font-weight: 700; color: var(--lcd-ink); white-space: nowrap; }
+/* Like LCD segments: an indicator that is off is not drawn (no faint text below 4.5:1). */
+.flag { color: var(--lcd-ink); visibility: hidden; }
+.flag.on { visibility: visible; }
+.flag-spacer { flex: 1; }
+.lcd-line { position: absolute; left: 12px; right: 12px; bottom: 6px; display: flex;
+  align-items: baseline; gap: 8px; }
+.lcd-label { font-size: 19px; color: var(--lcd-label); letter-spacing: 1px; white-space: nowrap; }
+.lcd-value { flex: 1; font-size: 36px; font-weight: 500; text-align: right; color: var(--lcd-ink);
+  line-height: 1.1; overflow: hidden; white-space: nowrap; min-width: 0; }
+.lcd-value.is-error { color: var(--lcd-ink); }
+
+/* Keypad: 9 rows x 5 columns, the bottom-right cell taken by a tall "=" (as FinCalc). */
+#keypad { position: absolute; left: 15px; top: 178px; width: 354px; height: 566px; }
+.keypad { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(9, minmax(0, 1fr));
+  gap: 7px; width: 100%; height: 100%; }
+.key { position: relative; border: none; border-radius: 10px; margin: 0; padding: 0 0 7px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 0;
+  font-family: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  background: var(--k-bg); color: var(--k-fg);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.key:focus { outline: none; }
+.key:focus-visible { outline: 2px solid var(--k-fg); outline-offset: -4px; }
+.key:hover { filter: brightness(1.08); }
+.key.pressed, .key:active { transform: translateY(2px); box-shadow: none; filter: brightness(0.86); }
+.key-main { line-height: 1; pointer-events: none; }
+/* Small punctuation is drawn as a shape, not font text (project UI rule). */
+.key-main svg.glyph { display: block; width: 22px; height: 22px; overflow: visible; }
+.key-main svg.glyph * { stroke: currentColor; fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.key-main svg.glyph .fill { fill: currentColor; stroke: none; }
+.key-num .key-main { font-size: 19px; font-weight: 600; }
+.key-2nd-label { position: absolute; top: 5px; left: 0; right: 0; text-align: center; font-size: 9px;
+  font-weight: 700; letter-spacing: 0.2px; line-height: 1; color: var(--k-lg); white-space: nowrap;
+  overflow: hidden; pointer-events: none; }
+.key-equals { grid-row: span 2; }
+.pckey { position: absolute; right: 5px; bottom: 3px; font: 600 8px "Segoe UI", Arial, sans-serif;
+  color: var(--k-fg); opacity: 0.85; display: none; pointer-events: none; }
+body.showpc .pckey { display: block; }
+body.showpc .key { padding-bottom: 10px; }
+
+.key-control { --k-bg: var(--control-bg); --k-fg: var(--control-fg); --k-lg: var(--control-lg); }
+.key-second  { --k-bg: var(--second-bg);  --k-fg: var(--second-fg);  --k-lg: var(--second-lg); }
+.key-ws      { --k-bg: var(--ws-bg);      --k-fg: var(--ws-fg);      --k-lg: var(--ws-lg); }
+.key-tvm     { --k-bg: var(--tvm-bg);     --k-fg: var(--tvm-fg);     --k-lg: var(--tvm-lg); }
+.key-fn      { --k-bg: var(--fn-bg);      --k-fg: var(--fn-fg);      --k-lg: var(--fn-lg); }
+.key-op      { --k-bg: var(--op-bg);      --k-fg: var(--op-fg);      --k-lg: var(--op-lg); }
+.key-mem     { --k-bg: var(--mem-bg);     --k-fg: var(--mem-fg);     --k-lg: var(--mem-lg); }
+.key-equals  { --k-bg: var(--equals-bg);  --k-fg: var(--equals-fg);  --k-lg: var(--equals-lg); }
+.key-num     { --k-bg: var(--num-bg);     --k-fg: var(--num-fg);     --k-lg: var(--num-lg); }
+.key-clear   { --k-bg: var(--clear-bg);   --k-fg: var(--clear-fg);   --k-lg: var(--clear-lg); }
+
+/* Small messages (copy, paste, errors of the app itself). */
+#toast { position: absolute; left: 50%; top: 140px; transform: translateX(-50%); max-width: 330px;
+  background: #202326; color: #F2F2F2; border: 1px solid #5A5F66; border-radius: 6px;
+  font: 600 12px "Segoe UI", Arial, sans-serif; padding: 6px 12px; opacity: 0;
+  transition: opacity 0.2s; pointer-events: none; text-align: center; z-index: 50; }
+#toast.show { opacity: 1; }
+
+/* Click-to-change fields (Common/Click-to-change fields requirements v2, D3): the armed
+   field shows bold text and a 2 px blue outline; colour is only an extra cue. */
+.armed { outline: 2px solid #7FB0FF !important; outline-offset: 2px; font-weight: 700 !important;
+  border-radius: 4px; }
+.armed-value { font-weight: 800 !important; }
+
+/* PracCalc Financial - web version only (0.1.1): the case centred in the browser window, the
+   page behind it a darker shade of the case, and the menu button (three dots) for touch screens.
+   (c) 2026 Law Sir. */
+html, body { width: 100%; height: 100%; }
+body { display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: color-mix(in srgb, var(--case) 55%, #000); overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+#web-menu-btn { position: absolute; right: 18px; top: 14px; width: 40px; height: 36px; border: 0;
+  border-radius: 8px; background: transparent; color: var(--brand); cursor: pointer; padding: 0;
+  display: flex; align-items: center; justify-content: center; }
+#web-menu-btn:hover { background: rgba(127, 127, 127, 0.18); }
+#web-menu-btn:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+#web-menu-btn svg { width: 22px; height: 22px; }
+#web-menu-btn svg circle { fill: currentColor; }
+</style>
+</head>
+<body>
+<div id="scale-root">
+  <div id="case" class="case">
+    <div class="brand"><span class="brand-name">PracCalc</span><span class="brand-sub">FINANCIAL</span></div>
+    <div class="bezel"><div id="display"></div></div>
+    <div id="keypad"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </div>
+</div>
+<script>window.__web=true; window.__themes={"_about": "PracCalc Financial colour themes (own designs). One source for the page (CSS variables) and the colour tests (tests/host/test_themes.py). Key groups: bg = key cap, fg = main label, lg = 2ND legend printed on the cap. Every text colour must reach WCAG 4.5:1 on its background; the 2ND legend is told apart from the main label by its place and size, not by colour alone, so its colour only has to echo the 2ND key. 'original' adapts imrenhe/ba-ii-plus-emu's palette (MIT); the other four follow the owner's Sci-82 themes.", "order": ["original", "teal", "mist", "powder", "royal"], "themes": {"original": {"name": "Original Night", "kind": "dark", "case": "#23263A", "rim": "#3A3F64", "brand": "#EEF0F8", "brand2": "#B3B8D3", "bezel": "#121423", "lcdBg": "#0E211D", "lcdInk": "#8FF0C0", "lcdLabel": "#7FD3AD", "lcdOff": "#3E6357", "keys": {"control": {"bg": "#363B58", "fg": "#FFFFFF", "lg": "#F7C04A"}, "second": {"bg": "#F4B740", "fg": "#2A1E05", "lg": "#2A1E05"}, "ws": {"bg": "#1F6F66", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "tvm": {"bg": "#5B40D6", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "fn": {"bg": "#3A3F5F", "fg": "#FFFFFF", "lg": "#F7C04A"}, "op": {"bg": "#F0A22A", "fg": "#1E1504", "lg": "#3A2903"}, "mem": {"bg": "#414765", "fg": "#FFFFFF", "lg": "#F7C04A"}, "equals": {"bg": "#4E37B8", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "num": {"bg": "#2B3049", "fg": "#FFFFFF", "lg": "#F7C04A"}, "clear": {"bg": "#6A3140", "fg": "#FFFFFF", "lg": "#FFE7A6"}}}, "teal": {"name": "Graphite Teal", "kind": "dark", "case": "#24292D", "rim": "#59636A", "brand": "#DDE3E6", "brand2": "#A9B5BC", "bezel": "#0F1214", "lcdBg": "#CAD6CF", "lcdInk": "#132029", "lcdLabel": "#34433C", "lcdOff": "#A4B4AB", "keys": {"control": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "second": {"bg": "#FFDD00", "fg": "#1F2328", "lg": "#1F2328"}, "ws": {"bg": "#13756F", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#0F5F5A", "fg": "#FFFFFF", "lg": "#FFE97A"}, "fn": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "op": {"bg": "#27ADA3", "fg": "#08302D", "lg": "#08302D"}, "mem": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "equals": {"bg": "#27ADA3", "fg": "#08302D", "lg": "#08302D"}, "num": {"bg": "#2E3439", "fg": "#FFFFFF", "lg": "#FFDD00"}, "clear": {"bg": "#59636A", "fg": "#FFFFFF", "lg": "#FFE97A"}}}, "mist": {"name": "Mist Light", "kind": "light", "case": "#EEF1F0", "rim": "#B3BCB8", "brand": "#1F2328", "brand2": "#56616B", "bezel": "#C3CCC8", "lcdBg": "#DCE6E1", "lcdInk": "#132029", "lcdLabel": "#3B4943", "lcdOff": "#B3C2BA", "keys": {"control": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "second": {"bg": "#7A5D00", "fg": "#FFFFFF", "lg": "#FFFFFF"}, "ws": {"bg": "#0C7268", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#1F5F8F", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "fn": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "op": {"bg": "#DDE3E1", "fg": "#1F2328", "lg": "#5E4700"}, "mem": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "equals": {"bg": "#B23A17", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "num": {"bg": "#FFFFFF", "fg": "#111418", "lg": "#7A5D00"}, "clear": {"bg": "#B23A17", "fg": "#FFFFFF", "lg": "#FFF0A0"}}}, "powder": {"name": "Powder Blue", "kind": "light", "case": "#B9CBD9", "rim": "#7F94A6", "brand": "#1B2A37", "brand2": "#2E4254", "bezel": "#8FA4B5", "lcdBg": "#DDE8EE", "lcdInk": "#14222E", "lcdLabel": "#3A4D5E", "lcdOff": "#B4C4CF", "keys": {"control": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "second": {"bg": "#5C4600", "fg": "#FFFFFF", "lg": "#FFFFFF"}, "ws": {"bg": "#176862", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#34495B", "fg": "#FFFFFF", "lg": "#FFE97A"}, "fn": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "op": {"bg": "#4A6073", "fg": "#FFFFFF", "lg": "#FFE97A"}, "mem": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "equals": {"bg": "#176862", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "num": {"bg": "#4A6073", "fg": "#FFFFFF", "lg": "#FFE97A"}, "clear": {"bg": "#34495B", "fg": "#FFFFFF", "lg": "#FFE97A"}}}, "royal": {"name": "Royal Blue", "kind": "dark", "case": "#2F3B96", "rim": "#5A68C8", "brand": "#FFFFFF", "brand2": "#C9CFF2", "bezel": "#151A4A", "lcdBg": "#D3E0D8", "lcdInk": "#132029", "lcdLabel": "#34433C", "lcdOff": "#AFC0B6", "keys": {"control": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "second": {"bg": "#FFD54A", "fg": "#1A2260", "lg": "#1A2260"}, "ws": {"bg": "#232B78", "fg": "#FFFFFF", "lg": "#FFE27A"}, "tvm": {"bg": "#1E2566", "fg": "#FFFFFF", "lg": "#FFE27A"}, "fn": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "op": {"bg": "#A3CF3C", "fg": "#1C2A06", "lg": "#1C2A06"}, "mem": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "equals": {"bg": "#A3CF3C", "fg": "#1C2A06", "lg": "#1C2A06"}, "num": {"bg": "#ECEEF5", "fg": "#1A2260", "lg": "#6A4E00"}, "clear": {"bg": "#1E2566", "fg": "#FFFFFF", "lg": "#FFE27A"}}}}}; window.__appInfo={"name": "PracCalc Financial", "version": "0.1.1 (web)", "face": [390, 760], "website": "https://pwc.hk/", "feedback": "https://github.com/myTurtleLab/baplusii-desktop/issues", "download": "https://myturtlelab.github.io/baplusii-desktop/praccalc-financial.html", "desktop": "https://github.com/myTurtleLab/baplusii-desktop/tree/main/release"}; window.__webTexts={"help": "PracCalc Financial 0.1.1 (web) - Help\n\nA two-line financial calculator: time value of money, cash flows (NPV, IRR),\namortization, bonds, depreciation, statistics, interest conversion, breakeven,\nprofit margin, percent change and dates. Worksheets are shown on the display:\nup/down arrows move between fields, ENTER stores a value, CPT computes,\n2ND SET changes a setting, 2ND QUIT leaves the worksheet.\n\nMouse or touch\n  Click or tap a key. The menu button (three dots, top right) or a right-click opens\n  Help, About, Website, Report a problem, Theme, key click sound, PC key labels,\n  Copy, Paste, Download for offline use and the Windows desktop app.\n\nPC keyboard (every key has one)\n  0-9 .   + - * /   ( )   ^ (y to the x)   = (equals)   %\n  Enter: ENTER   c: CPT   Up/Down: arrows   Backspace or Right: the right arrow\n  s: 2ND   q: 2ND QUIT   Esc: CE/C   n: +/-   F12 or o: ON/OFF\n  F2 CF   F3 NPV   F4 IRR   F5 N   F6 I/Y   F7 PV   F8 PMT   F9 FV\n  r: square root   t: x squared   i: 1/x   v: INV   l: LN   m: STO   k: RCL\n  Ctrl+C copy the display   Ctrl+V paste a number   F1 this help\n  Shift+F10 or the Menu key: the right-click menu\n\n  Some browsers keep an F-key for themselves (F12 opens developer tools):\n  use o for ON/OFF, or the mouse.\n\nThe calculator's memory is kept in this browser between visits.", "about": "PracCalc Financial  version 0.1.1 (web)\nFinancial calculator for the browser by Law Sir.\nPracCalc is a brand of Neo Time Consulting, used under licence.\n\nWebsite: https://pwc.hk/\nFeedback: GitHub Issues, https://github.com/myTurtleLab/baplusii-desktop/issues\n(please put \"PracCalc Financial 0.1.1\" in the title)\n\nProvided \"as is\", without warranty of any kind. Not approved for any\nexamination. Not made by, approved by or affiliated with any calculator maker.\n\nPrivacy: the calculator runs in your browser. It keeps its settings and memory in\nthis browser's local storage on this device and sends nothing anywhere. GitHub\nPages, which hosts this page, may log visitors' IP addresses. Website, Report a\nproblem and Download open a page only when you choose them.\n\n© 2026 Law Sir. All rights reserved.\nCalculator engine adapted from FinCalc by He Ren (MIT licence).\nThird-party: none in the page. Hosted on GitHub Pages.\nSee THIRD-PARTY-NOTICES.txt in the repository."}; window.__webLinks=["https://pwc.hk/", "https://github.com/myTurtleLab/baplusii-desktop/issues", "https://myturtlelab.github.io/baplusii-desktop/praccalc-financial.html", "https://github.com/myTurtleLab/baplusii-desktop/tree/main/release"];
+/* PracCalc Financial - web version host (0.1.1). Stands in for the desktop host in a browser:
+ * the same window.pywebview.api calls, answered in the page. Settings and the calculator's
+ * memory go to this browser's local storage (validated again on load: settings here, the
+ * memory field by field in persist.restore). Help and About open an in-page dialog; links open
+ * only the app's own addresses. Window calls (drag, size, keep on top, exit) do nothing.
+ * (c) 2026 Law Sir. */
+(function () {
+  'use strict';
+  var KEY_SET = 'praccalc-financial.settings.v1', KEY_STATE = 'praccalc-financial.state.v1';
+  var THEMES = ['original', 'teal', 'mist', 'powder', 'royal'];
+  var DEF = { scale: 1, sound: false, onTop: false, pckeys: false, theme: 'original' };
+  var TEXTS = window.__webTexts || { help: '', about: '' };
+  var LINKS = window.__webLinks || [];
+
+  function read(key) {
+    try {
+      var t = window.localStorage.getItem(key);
+      if (!t || t.length > 1024 * 1024) return null;
+      return JSON.parse(t);
+    } catch (e) { return null; }
+  }
+  function write(key, value) {
+    try { window.localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+  function cleanSettings(raw) {
+    var out = Object.assign({}, DEF);
+    if (!raw || typeof raw !== 'object') return out;
+    ['sound', 'pckeys'].forEach(function (k) { if (typeof raw[k] === 'boolean') out[k] = raw[k]; });
+    if (THEMES.indexOf(raw.theme) >= 0) out.theme = raw.theme;
+    return out;
+  }
+
+  window.__hostSettings = cleanSettings(read(KEY_SET));
+  var st = read(KEY_STATE);
+  window.__savedState = st && typeof st === 'object' && st.schema === 1 ? st : null;
+
+  // ---- in-page dialog for Help and About ---------------------------------------------------
+  var dlg = null;
+  function closeDialog() { if (dlg) { dlg.remove(); dlg = null; } }
+  function showDialog(title, text) {
+    closeDialog();
+    dlg = document.createElement('div');
+    dlg.id = 'web-dialog';
+    dlg.setAttribute('role', 'dialog');
+    dlg.setAttribute('aria-modal', 'true');
+    dlg.setAttribute('aria-label', title);
+    var box = document.createElement('div');
+    box.className = 'web-dialog-box';
+    var h = document.createElement('h2');
+    h.textContent = title;
+    var pre = document.createElement('div');
+    pre.className = 'web-dialog-text';
+    pre.textContent = text;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = 'Close';
+    btn.addEventListener('click', closeDialog);
+    box.appendChild(h); box.appendChild(pre); box.appendChild(btn);
+    dlg.appendChild(box);
+    dlg.addEventListener('mousedown', function (e) { if (e.target === dlg) closeDialog(); });
+    dlg.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); closeDialog(); }
+      e.stopPropagation();
+    });
+    document.body.appendChild(dlg);
+    btn.focus();
+  }
+  var css = document.createElement('style');
+  css.textContent = [
+    '#web-dialog{position:fixed;inset:0;z-index:30000;background:rgba(0,0,0,.55);display:flex;',
+    'align-items:center;justify-content:center;padding:12px}',
+    '.web-dialog-box{background:#202326;color:#f2f2f2;border:1px solid #5a5f66;border-radius:8px;',
+    'max-width:560px;width:100%;max-height:calc(100vh - 24px);display:flex;flex-direction:column;',
+    'font:13px "Segoe UI",Arial,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.6)}',
+    '.web-dialog-box h2{font-size:16px;margin:14px 16px 8px}',
+    '.web-dialog-text{white-space:pre-wrap;overflow:auto;padding:0 16px;line-height:1.45;flex:1}',
+    '.web-dialog-box button{align-self:flex-end;margin:12px 16px 14px;background:#3d6fb6;color:#fff;',
+    'border:0;border-radius:5px;padding:7px 18px;font:600 13px "Segoe UI",Arial,sans-serif;cursor:pointer}',
+    '.web-dialog-box button:focus-visible{outline:2px solid #fff;outline-offset:2px}'
+  ].join('');
+  document.head.appendChild(css);
+
+  function ok(v) { return Promise.resolve(v === undefined ? { ok: true } : v); }
+  window.pywebview = {
+    api: {
+      ready: function () { return ok(); },
+      minimize: function () { return ok(); },
+      close: function () { return ok(); },
+      beginDrag: function () { return ok({ ok: false }); },
+      beginResize: function () { return ok({ ok: false }); },
+      setOnTop: function () { return ok({ onTop: false }); },
+      help: function () { showDialog('PracCalc Financial Help', TEXTS.help); return ok(); },
+      about: function () { showDialog('About PracCalc Financial', TEXTS.about); return ok(); },
+      openLink: function (url) {
+        if (LINKS.indexOf(url) < 0) return ok({ ok: false });
+        try { window.open(url, '_blank', 'noopener'); } catch (e) { return ok({ ok: false }); }
+        return ok({ ok: true });
+      },
+      getSettings: function () { return ok({ settings: cleanSettings(read(KEY_SET)) }); },
+      setSettings: function (s) { var c = cleanSettings(s); write(KEY_SET, c); return ok({ ok: true, settings: c }); },
+      getState: function () { return ok({ state: read(KEY_STATE) }); },
+      setState: function (s) {
+        if (!s || typeof s !== 'object' || s.schema !== 1) return ok({ ok: false });
+        return ok({ ok: write(KEY_STATE, s) });
+      },
+      getLimits: function () { return ok({ min: 1, max: 1, fit: 1 }); },
+      setScale: function () { return ok({ scale: 1, min: 1, max: 1 }); },
+      log: function () { return ok(); }
+    }
+  };
+  window.__webDialog = { show: showDialog, close: closeDialog };
+})();
+</script>
+<script>/* PracCalc Financial - page <-> desktop host bridge. Reused from the owner's Sci-991CWUK 0.5.3
+ * (myTurtleLab/fx911cwuk, Law Sir): window.hostWindow wraps window.pywebview.api; drag, corner
+ * resize, size label and the right-click menu (FR-HOST-06, -18, -19, -20). Menu items changed
+ * for this app (themes, website, feedback, paste); the Size slider follows the Click-to-change
+ * fields rule through fieldguard.js. */
+(function () {
+  'use strict';
+  // Web version (0.1.1): window.__web is set by the web build; there the page has no desktop
+  // window, so drag, corner resize, keep on top, size, minimise and exit are left out.
+  var WEB = !!window.__web;
+
+  var apiReady = new Promise(function (resolve) {
+    if (window.pywebview && window.pywebview.api) { resolve(window.pywebview.api); return; }
+    window.addEventListener('pywebviewready', function () { resolve(window.pywebview.api); });
+  });
+
+  function withTimeout(promise, ms, fallback) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; resolve(fallback); } }, ms);
+      promise.then(function (v) {
+        if (!done) { done = true; clearTimeout(t); resolve(v == null ? fallback : v); }
+      }, function () {
+        if (!done) { done = true; clearTimeout(t); resolve(fallback); }
+      });
+    });
+  }
+
+  function call(name, args, timeoutMs, fallback) {
+    var p = apiReady.then(function (api) {
+      api = (window.pywebview && window.pywebview.api) || api;
+      if (!api || typeof api[name] !== 'function') return fallback;
+      return api[name].apply(api, args || []);
+    });
+    return withTimeout(p, timeoutMs || 3000, fallback === undefined ? {} : fallback);
+  }
+
+  function fire(name, args) { call(name, args, 3000, {}); }
+
+  window.hostWindow = {
+    minimize: function () { fire('minimize'); },
+    close: function () { fire('close'); },
+    beginResize: function (corner) { return call('beginResize', [corner], 2000, { ok: false }); },
+    setOnTop: function (on) { return call('setOnTop', [!!on], 2000, { onTop: !!on }); },
+    help: function () { fire('help'); },
+    openLink: function (url) { fire('openLink', [url]); },
+    about: function () { fire('about'); },
+    getState: function () { return call('getState', [], 2000, {}); },
+    setState: function (state) { fire('setState', [state]); },
+    getSettings: function () {
+      return call('getSettings').then(function (r) {
+        return r && r.settings && typeof r.settings === 'object' ? r.settings : {};
+      });
+    },
+    setSettings: function (settings) { return call('setSettings', [settings]); },
+    setScale: function (scale) {
+      return call('setScale', [scale]).then(function (r) {
+        if (r && typeof r.scale === 'number') return r;
+        return { scale: Math.max(0.45, Math.min(1.4, scale)), min: 0.45, max: 1.4 };
+      });
+    },
+    getLimits: function () {
+      return call('getLimits').then(function (r) {
+        if (r && typeof r.min === 'number') return r;
+        return { min: 0.45, max: 1.4 };
+      });
+    }
+  };
+
+  // Drag the frameless window from any part of the body that is not a key (FR-HOST-06).
+  // The host moves the window natively (cursor polling in screen pixels) until the
+  // button is released; pywebview's own move callback is the fallback.
+  var dragFrom = null;
+  function onMove(e) {
+    if (!dragFrom) return;
+    var pv = window.pywebview;
+    if (pv && typeof pv._jsApiCallback === 'function') {
+      pv._jsApiCallback('pywebviewMoveWindow', [e.screenX - dragFrom.x, e.screenY - dragFrom.y], 'move');
+    }
+  }
+  function onUp() {
+    dragFrom = null;
+    window.removeEventListener('mousemove', onMove);
+    window.removeEventListener('mouseup', onUp);
+  }
+  if (!WEB) document.addEventListener('mousedown', function (e) {
+    if (e.button !== 0) return;
+    if (e.target.closest('.key') || e.target.closest('.sci-grip') || e.target.closest('#sci-menu')) return;
+    e.preventDefault();
+    call('beginDrag', [], 2000, { ok: false }).then(function (r) {
+      if (r && r.ok) return;
+      dragFrom = { x: e.clientX, y: e.clientY };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+  });
+  document.addEventListener('dragstart', function (e) { e.preventDefault(); });
+
+  // ---- Sci-991 1.0.6 (reused): corner resize, size label, right-click menu --------------------
+  // (FR-HOST-18, FR-HOST-19, FR-UI-02). Drawn outside #scale-root, so they keep their
+  // size whatever the calculator's size.
+  var css = document.createElement('style');
+  css.textContent = [
+    '.sci-grip{position:fixed;width:22px;height:22px;z-index:20000;background:transparent}',
+    '.sci-grip.nw{left:7px;top:7px;cursor:nwse-resize}.sci-grip.se{right:9px;bottom:9px;cursor:nwse-resize}',
+    '.sci-grip.ne{right:7px;top:7px;cursor:nesw-resize}.sci-grip.sw{left:9px;bottom:9px;cursor:nesw-resize}',
+    '#sci-size{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);z-index:20001;',
+    'background:#202326;color:#f2f2f2;font:600 14px Segoe UI,Arial,sans-serif;padding:6px 12px;',
+    'border-radius:6px;border:1px solid #5a5f66;opacity:0;transition:opacity .25s;pointer-events:none}',
+    '#sci-size.show{opacity:1}',
+    '#sci-menu{position:fixed;z-index:20002;min-width:150px;max-width:calc(100vw - 16px);',
+    'max-height:calc(100vh - 16px);overflow:auto;background:#202326;color:#f2f2f2;',
+    'font:12px Segoe UI,Arial,sans-serif;border:1px solid #5a5f66;border-radius:6px;padding:4px 0;',
+    'box-shadow:0 4px 14px rgba(0,0,0,.55)}',
+    '#sci-menu button{display:flex;width:100%;align-items:center;gap:6px;background:none;border:0;',
+    'color:#f2f2f2;font:inherit;text-align:left;padding:5px 12px;cursor:pointer}',
+    '#sci-menu button:hover,#sci-menu button:focus{background:#3d6fb6;color:#ffffff;outline:none}',
+    '#sci-menu button:focus-visible{outline:2px solid #ffffff;outline-offset:-2px}',
+    '#sci-menu .tick{display:inline-block;width:12px}',
+    '#sci-menu hr{border:0;border-top:1px solid #4a4f56;margin:4px 0}',
+    '#sci-menu .lbl{padding:3px 12px 1px;color:#c4c8cc}',
+    '#sci-menu .size-row{display:flex;align-items:center;gap:8px;padding:2px 12px 6px}',
+    '#sci-menu .size-row input{flex:1;min-width:120px;accent-color:#7fb0ff;cursor:pointer;margin:0}',
+    '#sci-menu .size-row input:focus-visible{outline:2px solid #ffffff;outline-offset:2px}',
+    '#sci-menu .size-row span{min-width:40px;text-align:right;font-weight:700}'
+  ].join('');
+  document.head.appendChild(css);
+
+  if (!WEB) ['nw', 'ne', 'sw', 'se'].forEach(function (c) {
+    var g = document.createElement('div');
+    g.className = 'sci-grip ' + c;
+    g.title = 'Drag to change the size';
+    g.addEventListener('mousedown', function (e) {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+      window.hostWindow.beginResize(c);
+    });
+    document.body.appendChild(g);
+  });
+
+  var sizeLabel = document.createElement('div');
+  sizeLabel.id = 'sci-size';
+  document.body.appendChild(sizeLabel);
+  var sizeTimer = null, quietUntil = Date.now() + 1500;   // no label for the start-up resize
+  window.addEventListener('resize', function () {
+    if (Date.now() < quietUntil) return;
+    sizeLabel.textContent = 'Size ' + Math.round(window.innerWidth / 390 * 100) + ' %';
+    sizeLabel.classList.add('show');
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(function () { sizeLabel.classList.remove('show'); }, 900);
+  });
+
+  var SIZE_MIN = 45, SIZE_MAX = 250, SIZE_STEP = 5;   // % (host clamps to 0.45-2.5 and the screen)
+  var menu = null;
+  function app() { return window.__calc || null; }
+  function settings() { var a = app(); return a ? a.settings() : {}; }
+
+  function closeMenu() {
+    if (!menu) return;
+    menu.remove();
+    menu = null;
+    document.removeEventListener('keydown', menuKeys, true);
+  }
+
+  function item(label, action, checked, role) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    if (checked !== undefined) {
+      b.setAttribute('role', role || 'menuitemcheckbox');
+      b.setAttribute('aria-checked', checked ? 'true' : 'false');
+    } else {
+      b.setAttribute('role', 'menuitem');
+    }
+    var t = document.createElement('span');
+    t.className = 'tick';
+    t.textContent = checked ? '✓' : '';
+    b.appendChild(t);
+    b.appendChild(document.createTextNode(label));
+    b.addEventListener('click', function () { closeMenu(); action(); });
+    return b;
+  }
+
+  function openMenu(x, y) {
+    closeMenu();
+    var st = settings();
+    menu = document.createElement('div');
+    menu.id = 'sci-menu';
+    menu.setAttribute('role', 'menu');
+    var info = window.__appInfo || {};
+    menu.appendChild(item('Help (F1)', function () { window.hostWindow.help(); }));
+    menu.appendChild(item('About', function () { window.hostWindow.about(); }));
+    menu.appendChild(item('Website (pwc.hk)', function () { window.hostWindow.openLink(info.website || 'https://pwc.hk/'); }));
+    menu.appendChild(item('Report a problem (GitHub Issues)', function () { window.hostWindow.openLink(info.feedback || ''); }));
+    menu.appendChild(document.createElement('hr'));
+    var themeLbl = document.createElement('div');
+    themeLbl.className = 'lbl';
+    themeLbl.textContent = 'Theme';
+    menu.appendChild(themeLbl);
+    var TH = window.__themes || { order: [], themes: {} };
+    TH.order.forEach(function (id) {
+      menu.appendChild(item(TH.themes[id].name, function () { if (app()) app().setTheme(id); }, st.theme === id, 'menuitemradio'));
+    });
+    menu.appendChild(document.createElement('hr'));
+    if (!WEB) menu.appendChild(item('Keep on top', function () {
+      var on = !settings().onTop;
+      if (app()) app().set('onTop', on);
+      window.hostWindow.setOnTop(on);
+    }, !!st.onTop));
+    menu.appendChild(item('Key click sound', function () {
+      var on = !settings().sound;
+      if (app()) { app().set('sound', on); if (on) app().click(); }
+    }, !!st.sound));
+    menu.appendChild(item('Show PC keys', function () { if (app()) app().set('pckeys', !settings().pckeys); }, !!st.pckeys));
+    menu.appendChild(document.createElement('hr'));
+    menu.appendChild(item('Copy display (Ctrl+C)', function () { if (app()) app().copyResult(); }));
+    menu.appendChild(item('Paste a number (Ctrl+V)', function () { if (app()) app().pasteFromMenu(); }));
+    menu.appendChild(document.createElement('hr'));
+    if (WEB) {
+      if (info.download) menu.appendChild(item('Download for offline use (one HTML file)', function () { window.hostWindow.openLink(info.download); }));
+      if (info.desktop) menu.appendChild(item('Windows desktop app', function () { window.hostWindow.openLink(info.desktop); }));
+      placeMenu(x, y);
+      return;
+    }
+    // Size: a horizontal slider (0.1.1). The window changes size when the slider is released
+    // (mouse) or at each arrow-key step; the number beside it follows while dragging.
+    var cur = Math.round((st.scale || 1) * 100);
+    var lbl = document.createElement('div');
+    lbl.className = 'lbl';
+    lbl.id = 'sci-size-lbl';
+    lbl.textContent = 'Size';
+    menu.appendChild(lbl);
+    var row = document.createElement('div');
+    row.className = 'size-row';
+    var rng = document.createElement('input');
+    rng.type = 'range';
+    rng.id = 'sci-size-range';
+    rng.min = SIZE_MIN; rng.max = SIZE_MAX; rng.step = SIZE_STEP;
+    rng.value = Math.max(SIZE_MIN, Math.min(SIZE_MAX, cur));
+    rng.setAttribute('aria-labelledby', 'sci-size-lbl');
+    var val = document.createElement('span');
+    val.className = 'size-val';
+    val.textContent = cur + ' %';
+    rng.setAttribute('aria-valuetext', cur + ' %');
+    rng.addEventListener('input', function () {
+      val.textContent = rng.value + ' %';
+      rng.setAttribute('aria-valuetext', rng.value + ' %');
+    });
+    rng.addEventListener('change', function () {
+      if (app()) app().applyScale(Number(rng.value) / 100);
+    });
+    window.hostWindow.getLimits().then(function (r) {
+      if (!r || typeof r.fit !== 'number') return;
+      var mx = Math.floor(Math.min(SIZE_MAX, r.fit * 100) / SIZE_STEP) * SIZE_STEP;
+      if (mx >= SIZE_MIN) rng.max = mx;
+    });
+    row.appendChild(rng);
+    row.appendChild(val);
+    menu.appendChild(row);
+    menu.appendChild(item('Reset size (100 %)', function () { if (app()) app().applyScale(1); }));
+    menu.appendChild(document.createElement('hr'));
+    menu.appendChild(item('Minimise', function () { window.hostWindow.minimize(); }));
+    menu.appendChild(item('Exit', function () { window.hostWindow.close(); }));
+    placeMenu(x, y);
+  }
+
+  function placeMenu(x, y) {
+    document.body.appendChild(menu);
+    var w = menu.offsetWidth, h = menu.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    menu.style.left = Math.max(8, Math.min(x, vw - w - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(y, vh - h - 8)) + 'px';
+    document.addEventListener('keydown', menuKeys, true);
+    var first = menu.querySelector('button');
+    if (first) first.focus();
+  }
+
+  function menuKeys(e) {
+    if (!menu) return;
+    var items = Array.prototype.slice.call(menu.querySelectorAll('button, input'));
+    var i = items.indexOf(document.activeElement);
+    var onRange = document.activeElement && document.activeElement.type === 'range';
+    if (onRange && /^(ArrowLeft|ArrowRight|Home|End|PageUp|PageDown)$/.test(e.key)) {
+      e.stopImmediatePropagation();               // the slider handles these keys itself
+      return;
+    }
+    if (e.key === 'Escape') { closeMenu(); }
+    else if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || (e.key === 'Tab' && !e.shiftKey)) {
+      items[(i + 1) % items.length].focus();
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || (e.key === 'Tab' && e.shiftKey)) {
+      items[(i - 1 + items.length) % items.length].focus();
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (i >= 0 && !onRange) items[i].click();
+    }                  // other keys: the menu stays open and no calculator key is pressed
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  }
+
+  document.addEventListener('contextmenu', function (e) {
+    e.preventDefault();
+    openMenu(e.clientX, e.clientY);
+  });
+  document.addEventListener('mousedown', function (e) {
+    if (menu && !e.target.closest('#sci-menu')) closeMenu();
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (menu) return;
+    if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      openMenu(window.innerWidth / 2 - 75, window.innerHeight / 3);
+    }
+  }, true);
+  window.addEventListener('blur', closeMenu);
+  // Keep an open menu inside the window when the size slider changes the window size.
+  window.addEventListener('resize', function () {
+    if (!menu) return;
+    var w = menu.offsetWidth, h = menu.offsetHeight;
+    menu.style.left = Math.max(8, Math.min(parseFloat(menu.style.left) || 8, window.innerWidth - w - 8)) + 'px';
+    menu.style.top = Math.max(8, Math.min(parseFloat(menu.style.top) || 8, window.innerHeight - h - 8)) + 'px';
+  });
+
+  window.__openMenu = openMenu;
+  window.addEventListener('load', function () {
+    if (WEB) return;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { fire('ready'); });
+    });
+  });
+})();
+</script>
+<script>(function () {
+'use strict';
+var __m = {};
+__m['engine/util.js'] = (function () {
+'use strict';
+// util.js — shared numeric helpers for the finance engine.
+// Pure functions only; no DOM, no side effects.
+
+/** Round to a fixed number of decimal places, avoiding binary-float artifacts. */
+function round(value, decimals = 10) {
+  if (!isFinite(value)) return value;
+  const f = Math.pow(10, decimals);
+  return Math.round((value + Number.EPSILON) * f) / f;
+}
+
+/** True when two numbers are within `eps` of each other. */
+function approxEqual(a, b, eps = 1e-7) {
+  return Math.abs(a - b) <= eps;
+}
+
+/**
+ * Find a root of f in [lo, hi] by bisection. Assumes f(lo) and f(hi)
+ * bracket a sign change. Returns null if they don't or it fails to converge.
+ */
+function bisection(f, lo, hi, { tol = 1e-10, maxIter = 200 } = {}) {
+  let flo = f(lo);
+  let fhi = f(hi);
+  if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) return null;
+  for (let i = 0; i < maxIter; i++) {
+    const mid = (lo + hi) / 2;
+    const fmid = f(mid);
+    if (!isFinite(fmid)) return null;
+    if (Math.abs(fmid) < tol || (hi - lo) / 2 < tol) return mid;
+    if (flo * fmid < 0) {
+      hi = mid;
+      fhi = fmid;
+    } else {
+      lo = mid;
+      flo = fmid;
+    }
+  }
+  return (lo + hi) / 2;
+}
+
+/**
+ * Newton–Raphson root finder with a numerically-estimated derivative and a
+ * guard against divergence. Returns null on failure.
+ */
+function newton(f, guess, { tol = 1e-10, maxIter = 100, h = 1e-6 } = {}) {
+  let x = guess;
+  for (let i = 0; i < maxIter; i++) {
+    const fx = f(x);
+    if (!isFinite(fx)) return null;
+    if (Math.abs(fx) < tol) return x;
+    const dfx = (f(x + h) - f(x - h)) / (2 * h);
+    if (!isFinite(dfx) || dfx === 0) return null;
+    const next = x - fx / dfx;
+    if (!isFinite(next)) return null;
+    if (Math.abs(next - x) < tol) return next;
+    x = next;
+  }
+  return null;
+}
+
+return Object.freeze({ round: round, approxEqual: approxEqual, bisection: bisection, newton: newton });
+})();
+__m['engine/tvm.js'] = (function () {
+'use strict';
+// tvm.js — Time Value of Money solver.
+//
+// Sign convention matches the TI BA II Plus (and most finance textbooks):
+// cash inflows are positive, outflows negative. The governing equation, for a
+// per-period rate i, number of periods N, and payment-timing flag g
+// (g = 1 for BEGIN / annuity-due, g = 0 for END / ordinary annuity):
+//
+//   0 = PV + (1 + i·g)·PMT·[(1 − (1+i)^−N) / i] + FV·(1+i)^−N
+//
+// When i = 0 this degenerates to  0 = PV + PMT·N + FV.
+//
+// The solver works entirely in the *per-period* rate i. Conversion between the
+// nominal annual rate I/Y (with P/Y payments and C/Y compoundings per year)
+// and i lives in periodicRate()/nominalRate() so the UI layer can stay simple.
+
+const { newton, bisection } = __m['engine/util.js'];
+
+/**
+ * Convert a nominal annual rate I/Y (percent) into the effective per-period
+ * rate used by the TVM equation, honoring payments/year and compoundings/year.
+ *
+ *   i = (1 + (I/Y/100)/C/Y) ^ (C/Y / P/Y) − 1
+ *
+ * When P/Y === C/Y this simplifies to (I/Y/100)/P/Y.
+ */
+function periodicRate(iy, py = 1, cy = py) {
+  const nominal = iy / 100;
+  if (nominal === 0) return 0;
+  return Math.pow(1 + nominal / cy, cy / py) - 1;
+}
+
+/** Inverse of periodicRate(): per-period rate i back to nominal annual I/Y (%). */
+function nominalRate(i, py = 1, cy = py) {
+  if (i === 0) return 0;
+  return cy * (Math.pow(1 + i, py / cy) - 1) * 100;
+}
+
+/** Present-value-of-annuity factor  a = (1 − (1+i)^−N) / i  (N for i = 0). */
+function annuityFactor(i, n) {
+  if (i === 0) return n;
+  return (1 - Math.pow(1 + i, -n)) / i;
+}
+
+/**
+ * Evaluate the TVM equation residual. Zero means the five values are
+ * consistent. All arguments are in per-period terms (rate i, not I/Y).
+ */
+function tvmResidual({ n, i, pv, pmt, fv, begin = false }) {
+  const g = begin ? 1 : 0;
+  const disc = Math.pow(1 + i, -n);
+  return pv + (1 + i * g) * pmt * annuityFactor(i, n) + fv * disc;
+}
+
+function solveFV({ n, i, pv, pmt, begin = false }) {
+  const g = begin ? 1 : 0;
+  if (i === 0) return -(pv + pmt * n);
+  const disc = Math.pow(1 + i, -n);
+  return -(pv + (1 + i * g) * pmt * annuityFactor(i, n)) / disc;
+}
+
+function solvePV({ n, i, pmt, fv, begin = false }) {
+  const g = begin ? 1 : 0;
+  if (i === 0) return -(pmt * n + fv);
+  const disc = Math.pow(1 + i, -n);
+  return -((1 + i * g) * pmt * annuityFactor(i, n) + fv * disc);
+}
+
+function solvePMT({ n, i, pv, fv, begin = false }) {
+  const g = begin ? 1 : 0;
+  if (i === 0) {
+    if (n === 0) return NaN;
+    return -(pv + fv) / n;
+  }
+  const disc = Math.pow(1 + i, -n);
+  return -(pv + fv * disc) / ((1 + i * g) * annuityFactor(i, n));
+}
+
+function solveN({ i, pv, pmt, fv, begin = false }) {
+  const g = begin ? 1 : 0;
+  if (i === 0) {
+    if (pmt === 0) return NaN;
+    return -(pv + fv) / pmt;
+  }
+  if (pmt === 0) {
+    // 0 = pv + fv·(1+i)^−N  →  (1+i)^N = −fv/pv
+    if (pv === 0 || -fv / pv <= 0) return NaN;
+    return Math.log(-fv / pv) / Math.log(1 + i);
+  }
+  // Rearranged: (PV + k) + (FV − k)·(1+i)^−N = 0, with k = PMT·(1+i·g)/i.
+  const k = (pmt * (1 + i * g)) / i;
+  const ratio = -(pv + k) / (fv - k);
+  if (ratio <= 0) return NaN;
+  return -Math.log(ratio) / Math.log(1 + i);
+}
+
+/**
+ * Solve for the per-period rate i given the other four values. Returns the
+ * per-period rate (not I/Y). Uses Newton from a sensible guess and falls back
+ * to bracketed bisection over a wide plausible range.
+ */
+function solvePeriodicRate({ n, pv, pmt, fv, begin = false }) {
+  const f = (i) => tvmResidual({ n, i, pv, pmt, fv, begin });
+
+  // Guess: for a pure annuity, PMT·N/(−(PV+FV)) approximates the rate scale.
+  const total = pv + pmt * n + fv;
+  let guess = 0.05;
+  if (pmt !== 0 && n > 0) {
+    const approx = -total / (pmt * n);
+    if (isFinite(approx) && approx > -0.9) guess = Math.max(approx, 0.0001);
+  }
+
+  const viaNewton = newton(f, guess);
+  if (viaNewton !== null && isFinite(viaNewton) && viaNewton > -1) {
+    return viaNewton;
+  }
+  // Fallback: scan for a sign change, then bisect.
+  const lo = -0.9999;
+  const hi = 100; // 10000% per period upper bound — extremely generous
+  let prev = lo;
+  let fprev = f(prev);
+  const steps = 400;
+  for (let s = 1; s <= steps; s++) {
+    const cur = lo + ((hi - lo) * s) / steps;
+    const fcur = f(cur);
+    if (isFinite(fprev) && isFinite(fcur) && fprev * fcur <= 0) {
+      const r = bisection(f, prev, cur);
+      if (r !== null) return r;
+    }
+    prev = cur;
+    fprev = fcur;
+  }
+  return NaN;
+}
+
+/**
+ * High-level dispatch: given four of the five TVM variables plus P/Y and C/Y,
+ * solve for the requested one. `iy` is the nominal annual rate in percent.
+ *
+ * @param {'N'|'IY'|'PV'|'PMT'|'FV'} solveFor
+ * @returns {number} the solved value in the same units as the corresponding input
+ */
+function computeTVM(solveFor, { n, iy, pv, pmt, fv, py = 1, cy = py, begin = false }) {
+  const i = periodicRate(iy, py, cy);
+  switch (solveFor) {
+    case 'N':
+      return solveN({ i, pv, pmt, fv, begin });
+    case 'PV':
+      return solvePV({ n, i, pmt, fv, begin });
+    case 'PMT':
+      return solvePMT({ n, i, pv, fv, begin });
+    case 'FV':
+      return solveFV({ n, i, pv, pmt, begin });
+    case 'IY': {
+      const per = solvePeriodicRate({ n, pv, pmt, fv, begin });
+      return nominalRate(per, py, cy);
+    }
+    default:
+      throw new Error(`Unknown TVM variable: ${solveFor}`);
+  }
+}
+
+return Object.freeze({ periodicRate: periodicRate, nominalRate: nominalRate, tvmResidual: tvmResidual, solveFV: solveFV, solvePV: solvePV, solvePMT: solvePMT, solveN: solveN, solvePeriodicRate: solvePeriodicRate, computeTVM: computeTVM });
+})();
+__m['engine/sci.js'] = (function () {
+'use strict';
+// sci.js — scientific functions for the non-finance keys. Pure and stateless;
+// the controller decides angle mode and INV/HYP modifiers and calls in here.
+
+const DEG = 'DEG';
+const RAD = 'RAD';
+
+const toRad = (x, mode) => (mode === DEG ? (x * Math.PI) / 180 : x);
+const fromRad = (x, mode) => (mode === DEG ? (x * 180) / Math.PI : x);
+
+/**
+ * Trigonometric evaluation with optional inverse and hyperbolic modifiers.
+ * @param {'sin'|'cos'|'tan'} fn
+ * @param {number} x
+ * @param {{ mode?: string, inverse?: boolean, hyp?: boolean }} opts
+ */
+function trig(fn, x, { mode = DEG, inverse = false, hyp = false } = {}) {
+  if (hyp) {
+    if (inverse) {
+      const r = { sin: Math.asinh, cos: Math.acosh, tan: Math.atanh }[fn](x);
+      return r;
+    }
+    return { sin: Math.sinh, cos: Math.cosh, tan: Math.tanh }[fn](x);
+  }
+  if (inverse) {
+    const r = { sin: Math.asin, cos: Math.acos, tan: Math.atan }[fn](x);
+    return fromRad(r, mode);
+  }
+  const rad = toRad(x, mode);
+  return { sin: Math.sin, cos: Math.cos, tan: Math.tan }[fn](rad);
+}
+
+/** Factorial n! for non-negative integers (via gamma for tolerance of rounding). */
+function factorial(n) {
+  if (n < 0) return NaN;
+  const k = Math.round(n);
+  if (Math.abs(n - k) > 1e-9) return gamma(n + 1); // non-integer → gamma
+  let acc = 1;
+  for (let i = 2; i <= k; i++) acc *= i;
+  return acc;
+}
+
+/** Permutations nPr = n! / (n−r)!. */
+function nPr(n, r) {
+  if (r < 0 || r > n) return NaN;
+  let acc = 1;
+  for (let i = 0; i < r; i++) acc *= n - i;
+  return acc;
+}
+
+/** Combinations nCr = n! / (r!·(n−r)!). */
+function nCr(n, r) {
+  if (r < 0 || r > n) return NaN;
+  r = Math.min(r, n - r);
+  let acc = 1;
+  for (let i = 0; i < r; i++) acc = (acc * (n - i)) / (i + 1);
+  return Math.round(acc);
+}
+
+// Lanczos approximation of the gamma function (for non-integer factorials).
+function gamma(z) {
+  const g = 7;
+  const c = [
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7,
+  ];
+  if (z < 0.5) return Math.PI / (Math.sin(Math.PI * z) * gamma(1 - z));
+  z -= 1;
+  let x = c[0];
+  for (let i = 1; i < g + 2; i++) x += c[i] / (z + i);
+  const t = z + g + 0.5;
+  return Math.sqrt(2 * Math.PI) * Math.pow(t, z + 0.5) * Math.exp(-t) * x;
+}
+
+return Object.freeze({ DEG: DEG, RAD: RAD, trig: trig, factorial: factorial, nPr: nPr, nCr: nCr });
+})();
+__m['engine/dates.js'] = (function () {
+'use strict';
+// dates.js — calendar math for the Bond and Date worksheets.
+//
+// Dates are entered the way the physical device accepts them: as a number
+// MM.DDYYYY (month, then a two-digit day, then the year) — e.g. 12.312024 is
+// 31 Dec 2024. They are held internally as { m, d, y } and shown as MM-DD-YYYY.
+// Two day-count conventions are supported: ACT (actual days) and 360 (30/360 US).
+
+/** Parse a device-format date. Accepts the raw entry string "MM.DDYYYY". */
+function parseDeviceDate(str) {
+  if (str === null || str === undefined) return null;
+  const s = String(str).trim();
+  const m = s.match(/^(\d{1,2})(?:\.(\d{2})(\d{2}|\d{4})?)?$/);
+  if (!m) return null;
+  const month = parseInt(m[1], 10);
+  const day = m[2] ? parseInt(m[2], 10) : 1;
+  let year = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
+  if (m[3] && m[3].length === 2) year += year < 50 ? 2000 : 1900; // 2-digit year window
+  if (month < 1 || month > 12 || day < 1) return null;
+  // Reject days the month doesn't have (Feb 30, Apr 31, Feb 29 off leap years).
+  if (day > new Date(Date.UTC(year, month, 0)).getUTCDate()) return null;
+  return { m: month, d: day, y: year };
+}
+
+/** Format { m, d, y } as MM-DD-YYYY. */
+function formatDate(date) {
+  if (!date) return '';
+  const mm = String(date.m).padStart(2, '0');
+  const dd = String(date.d).padStart(2, '0');
+  return `${mm}-${dd}-${date.y}`;
+}
+
+/** Convert to a JS Date at UTC noon (avoids timezone/DST drift). */
+function toJS(date) {
+  return new Date(Date.UTC(date.y, date.m - 1, date.d, 12));
+}
+
+/** Convert a JS Date back to { m, d, y }. */
+function fromJS(js) {
+  return { m: js.getUTCMonth() + 1, d: js.getUTCDate(), y: js.getUTCFullYear() };
+}
+
+const MS_PER_DAY = 86400000;
+
+/** Actual number of days from a to b (b − a). */
+function daysBetweenACT(a, b) {
+  return Math.round((toJS(b) - toJS(a)) / MS_PER_DAY);
+}
+
+/** 30/360 (US/NASD) day count from a to b. */
+function daysBetween360(a, b) {
+  let d1 = a.d;
+  let d2 = b.d;
+  if (d1 === 31) d1 = 30;
+  if (d2 === 31 && d1 === 30) d2 = 30;
+  return 360 * (b.y - a.y) + 30 * (b.m - a.m) + (d2 - d1);
+}
+
+/** Days between two dates under the chosen method ('ACT' or '360'). */
+function daysBetween(a, b, method = 'ACT') {
+  return method === '360' ? daysBetween360(a, b) : daysBetweenACT(a, b);
+}
+
+/** Add n actual days to a date. */
+function addDays(date, n) {
+  return fromJS(new Date(toJS(date).getTime() + n * MS_PER_DAY));
+}
+
+/** Add n months to a date, clamping the day to the month's length. */
+function addMonths(date, n) {
+  const total = (date.y * 12 + (date.m - 1)) + n;
+  const y = Math.floor(total / 12);
+  const m = (total % 12) + 1;
+  const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  return { m, d: Math.min(date.d, lastDay), y };
+}
+
+/** True if the date's year is a leap year. */
+function isLeapYear(y) {
+  return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+
+return Object.freeze({ parseDeviceDate: parseDeviceDate, formatDate: formatDate, toJS: toJS, fromJS: fromJS, daysBetweenACT: daysBetweenACT, daysBetween360: daysBetween360, daysBetween: daysBetween, addDays: addDays, addMonths: addMonths, isLeapYear: isLeapYear });
+})();
+__m['format.js'] = (function () {
+'use strict';
+// format.js — number formatting for the LCD display.
+
+/** Format a number for the LCD with a fixed decimal count and thousands groups. */
+function formatDisplay(value, decimals = 2) {
+  if (value === null || value === undefined || Number.isNaN(value)) return 'Error';
+  if (!isFinite(value)) return value > 0 ? '9.9e99' : '-9.9e99';
+
+  const abs = Math.abs(value);
+  // Fall back to scientific notation when the magnitude won't fit an LCD field.
+  if (abs !== 0 && (abs >= 1e10 || abs < 1e-9)) {
+    return value.toExponential(Math.min(decimals, 6));
+  }
+
+  // The LCD holds 10 digits: big integer parts leave room for fewer decimals.
+  const intDigits = Math.max(1, Math.floor(Math.log10(Math.max(abs, 1))) + 1);
+  const shown = Math.max(0, Math.min(decimals, 10 - intDigits));
+  const fixed = value.toFixed(shown);
+  const [intPart, decPart] = fixed.split('.');
+  // No sign on a value that rounds to zero ("-0.00" → "0.00").
+  const sign = intPart.startsWith('-') && /[1-9]/.test(fixed) ? '-' : '';
+  const digits = intPart.replace('-', '');
+  const grouped = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return decPart !== undefined ? `${sign}${grouped}.${decPart}` : `${sign}${grouped}`;
+}
+
+/** Format an in-progress entry string with thousands separators (keeps a
+ *  trailing '.' and the digits typed after it exactly as entered). */
+function formatEntry(str) {
+  if (str === null || str === undefined) return '';
+  let s = String(str);
+  const neg = s.startsWith('-');
+  if (neg) s = s.slice(1);
+  const dot = s.indexOf('.');
+  const intPart = dot === -1 ? s : s.slice(0, dot);
+  const rest = dot === -1 ? '' : s.slice(dot); // includes the '.'
+  const grouped = (intPart || '0').replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + grouped + rest;
+}
+
+/** Parse a user/entry string back to a number, tolerating grouping commas. */
+function parseEntry(str) {
+  if (str === '' || str === '-' || str === '.') return 0;
+  return parseFloat(String(str).replace(/,/g, ''));
+}
+
+return Object.freeze({ formatDisplay: formatDisplay, formatEntry: formatEntry, parseEntry: parseEntry });
+})();
+__m['engine/cashflow.js'] = (function () {
+'use strict';
+// cashflow.js — discounted-cash-flow analysis: NPV, IRR, NFV, payback.
+//
+// Cash flows follow the BA II Plus CF worksheet model: an initial flow CF0 at
+// time 0, followed by a list of grouped flows. Each group is { amount, count }
+// meaning `amount` repeated `count` consecutive periods. This mirrors the
+// device's "CFj / Fj" (frequency) entry so students can enter, e.g., a level
+// stream compactly.
+
+/**
+ * Expand grouped flows into a flat per-period array, index 0 = CF0.
+ * @param {number} cf0
+ * @param {{amount:number,count:number}[]} groups
+ * @returns {number[]}
+ */
+function flatten(cf0, groups = []) {
+  const flows = [cf0];
+  for (const g of groups) {
+    const count = Math.max(0, Math.round(g.count ?? 1));
+    for (let k = 0; k < count; k++) flows.push(g.amount);
+  }
+  return flows;
+}
+
+/**
+ * Net present value at a per-period rate expressed as a percent.
+ * NPV = Σ CF_t / (1 + rate/100)^t, t = 0..T.
+ */
+function npv(ratePercent, flows) {
+  const r = ratePercent / 100;
+  let acc = 0;
+  for (let t = 0; t < flows.length; t++) {
+    acc += flows[t] / Math.pow(1 + r, t);
+  }
+  return acc;
+}
+
+/** Net future value: NPV compounded forward to the final period. */
+function nfv(ratePercent, flows) {
+  const r = ratePercent / 100;
+  return npv(ratePercent, flows) * Math.pow(1 + r, flows.length - 1);
+}
+
+/** True when the flows contain at least one positive and one negative amount. */
+function hasSignChange(flows) {
+  return flows.some((v) => v > 0) && flows.some((v) => v < 0);
+}
+
+/**
+ * Internal rate of return (percent) — the rate where NPV = 0. Combines a
+ * Newton step from a good guess with a robust bracketed scan so it converges
+ * on textbook problems and reports NaN when no real IRR exists in range.
+ * @returns {number} IRR in percent, or NaN
+ */
+function irr(flows, { guess = 0.1 } = {}) {
+  if (!hasSignChange(flows)) return NaN; // no inflow/outflow pair → no IRR
+  const f = (r) => {
+    let acc = 0;
+    for (let t = 0; t < flows.length; t++) acc += flows[t] / Math.pow(1 + r, t);
+    return acc;
+  };
+  const df = (r) => {
+    let acc = 0;
+    for (let t = 1; t < flows.length; t++) {
+      acc += (-t * flows[t]) / Math.pow(1 + r, t + 1);
+    }
+    return acc;
+  };
+
+  // Newton–Raphson.
+  let r = guess;
+  for (let i = 0; i < 100; i++) {
+    const fr = f(r);
+    if (!isFinite(fr)) break;
+    if (Math.abs(fr) < 1e-9) return r * 100;
+    const dfr = df(r);
+    if (!isFinite(dfr) || dfr === 0) break;
+    const next = r - fr / dfr;
+    if (next <= -1) break; // keep 1+r positive
+    if (Math.abs(next - r) < 1e-12) return next * 100;
+    r = next;
+  }
+
+  // Fallback: scan [-99%, +1000%] for a sign change, then bisect.
+  const lo = -0.9999;
+  const hi = 10;
+  const steps = 1000;
+  let prev = lo;
+  let fprev = f(prev);
+  for (let s = 1; s <= steps; s++) {
+    const cur = lo + ((hi - lo) * s) / steps;
+    const fcur = f(cur);
+    if (isFinite(fprev) && isFinite(fcur) && fprev * fcur <= 0) {
+      let a = prev;
+      let b = cur;
+      for (let k = 0; k < 200; k++) {
+        const m = (a + b) / 2;
+        const fm = f(m);
+        if (Math.abs(fm) < 1e-10) return m * 100;
+        if (fprev * fm < 0) b = m;
+        else {
+          a = m;
+          fprev = fm;
+        }
+      }
+      return ((a + b) / 2) * 100;
+    }
+    prev = cur;
+    fprev = fcur;
+  }
+  return NaN;
+}
+
+/**
+ * Discounted payback period (in periods) at a given rate, using linear
+ * interpolation within the period where cumulative discounted CF turns
+ * non-negative. Returns NaN if it never recovers. Pass rate 0 for plain payback.
+ */
+function payback(flows, ratePercent = 0) {
+  const r = ratePercent / 100;
+  let cum = 0;
+  let prevCum = 0;
+  for (let t = 0; t < flows.length; t++) {
+    prevCum = cum;
+    cum += flows[t] / Math.pow(1 + r, t);
+    if (cum >= 0 && t > 0) {
+      const thisFlow = cum - prevCum;
+      if (thisFlow === 0) return t;
+      return t - 1 + -prevCum / thisFlow;
+    }
+  }
+  return NaN;
+}
+
+return Object.freeze({ flatten: flatten, npv: npv, nfv: nfv, hasSignChange: hasSignChange, irr: irr, payback: payback });
+})();
+__m['engine/amort.js'] = (function () {
+'use strict';
+// amort.js — amortization schedule derived from a solved TVM loan.
+//
+// Mirrors the BA II Plus AMORT worksheet: given a loan (PV), a periodic
+// payment (PMT), and the per-period rate (i), report principal paid, interest
+// paid, and remaining balance over a range of payments P1..P2.
+
+const { periodicRate } = __m['engine/tvm.js'];
+
+/**
+ * Remaining balance after `period` payments.
+ * @param {number} balance0  starting principal (positive)
+ * @param {number} pmt       payment per period (positive magnitude)
+ * @param {number} i         per-period rate (decimal)
+ * @param {number} period    number of payments made
+ */
+function balanceAfter(balance0, pmt, i, period) {
+  let bal = balance0;
+  for (let k = 0; k < period; k++) {
+    const interest = bal * i;
+    bal = bal + interest - pmt;
+  }
+  return bal;
+}
+
+/**
+ * Full per-payment amortization schedule.
+ * @returns {{period:number, payment:number, interest:number, principal:number, balance:number}[]}
+ */
+function schedule({ loan, pmt, iy, py = 1, cy = py, periods }) {
+  const i = periodicRate(iy, py, cy);
+  const rows = [];
+  let bal = loan;
+  const n = periods ?? 0;
+  for (let p = 1; p <= n; p++) {
+    const interest = bal * i;
+    let principal = pmt - interest;
+    // Final payment: clear any residual so the balance lands exactly on zero.
+    if (p === n && Math.abs(bal - principal) < pmt) principal = bal;
+    bal = bal - principal;
+    rows.push({
+      period: p,
+      payment: interest + principal,
+      interest,
+      principal,
+      balance: bal,
+    });
+  }
+  return rows;
+}
+
+/**
+ * Aggregate interest, principal, and ending balance for the payment range
+ * P1..P2 inclusive — the numbers the AMORT worksheet displays.
+ */
+function amortRange({ loan, pmt, iy, py = 1, cy = py, p1, p2, begin = false }) {
+  // Like the device, the schedule depends only on PV, PMT, I/Y and the range —
+  // not on N — so it simply runs through payment P2.
+  const i = periodicRate(iy, py, cy);
+  let interest = 0;
+  let principal = 0;
+  let bal = loan;
+  for (let p = 1; p <= p2; p++) {
+    // BGN (annuity due): the first payment is made at time 0, before any
+    // interest has accrued.
+    const int = begin && p === 1 ? 0 : bal * i;
+    const prn = pmt - int;
+    bal -= prn;
+    if (p >= p1) { interest += int; principal += prn; }
+  }
+  return { p1, p2, principal, interest, balance: bal };
+}
+
+return Object.freeze({ balanceAfter: balanceAfter, schedule: schedule, amortRange: amortRange });
+})();
+__m['engine/bond.js'] = (function () {
+'use strict';
+// bond.js — bond price, yield and accrued interest.
+//
+// Two entry points:
+//   • bondPrice / bondYield — simple, coupon-date settlement measured in whole
+//     coupon periods (used by teaching problems and unit tests).
+//   • bondPriceDated / bondYieldDated — full device fidelity: real settlement
+//     and redemption dates, a day-count convention (ACT or 30/360) and accrued
+//     interest for settlement between coupon dates.
+
+const { toJS, daysBetween, addMonths } = __m['engine/dates.js'];
+
+// ── Simple, periods-based (settlement on a coupon date) ─────────────────────
+function bondPrice({ couponRate, yieldRate, periods, freq = 2, redemption = 100 }) {
+  const c = (couponRate / freq); // coupon per period per 100 face
+  const y = yieldRate / 100 / freq;
+  if (y === 0) return c * periods + redemption;
+  const disc = Math.pow(1 + y, -periods);
+  return c * (1 - disc) / y + redemption * disc;
+}
+
+function bondYield({ couponRate, price, periods, freq = 2, redemption = 100 }) {
+  const f = (yPct) => bondPrice({ couponRate, yieldRate: yPct, periods, freq, redemption }) - price;
+  return bisect(f, 1e-9, 200);
+}
+
+// ── Full, date-based ─────────────────────────────────────────────────────────
+function compareDate(a, b) {
+  return toJS(a) - toJS(b);
+}
+
+/** Coupon dates ascending; first is the coupon on/before settlement, last is redemption. */
+function couponSchedule(settlement, redemption, freq) {
+  const stepMonths = 12 / freq;
+  const dates = [redemption];
+  // Step back from the redemption date itself each time (not from the previous
+  // coupon) so an end-of-month maturity keeps its day: 8/31 → 2/28 → 8/31.
+  for (let k = 1; k < 4000; k++) {
+    const prev = addMonths(redemption, -stepMonths * k);
+    dates.unshift(prev);
+    if (compareDate(prev, settlement) <= 0) break;
+  }
+  return dates;
+}
+
+/**
+ * Given the schedule and settlement, return the current period's boundaries and
+ * the number of coupons still to be received.
+ */
+function periodInfo(settlement, redemption, freq) {
+  const sched = couponSchedule(settlement, redemption, freq);
+  let prevCoupon = sched[0];
+  let nextCoupon = sched[1] ?? redemption;
+  for (let i = 0; i < sched.length - 1; i++) {
+    if (compareDate(sched[i], settlement) <= 0 && compareDate(sched[i + 1], settlement) > 0) {
+      prevCoupon = sched[i];
+      nextCoupon = sched[i + 1];
+      break;
+    }
+  }
+  const remaining = sched.filter((d) => compareDate(d, settlement) > 0).length;
+  return { prevCoupon, nextCoupon, remaining };
+}
+
+/**
+ * Dirty price, clean price and accrued interest per 100 face for a given yield.
+ * @returns {{ price:number, accrued:number, dirty:number, n:number }}
+ */
+function bondPriceDated({
+  settlement, redemption, couponRate, yieldRate, redemptionValue = 100, freq = 2, method = 'ACT',
+}) {
+  // A bond can't settle on or after the day it is redeemed.
+  if (compareDate(settlement, redemption) >= 0) return { price: NaN, accrued: NaN, dirty: NaN, n: 0 };
+  const c = couponRate / freq; // coupon per period per 100 face
+  const y = yieldRate / 100 / freq;
+  const { prevCoupon, nextCoupon, remaining } = periodInfo(settlement, redemption, freq);
+
+  const E = daysBetween(prevCoupon, nextCoupon, method); // days in current period
+  const A = daysBetween(prevCoupon, settlement, method); // accrued days
+  const t = E === 0 ? 1 : (E - A) / E; // fraction of a period until next coupon
+  const N = remaining;
+
+  let dirty = 0;
+  for (let k = 0; k < N; k++) {
+    const exp = t + k;
+    dirty += c / Math.pow(1 + y, exp);
+  }
+  dirty += redemptionValue / Math.pow(1 + y, t + (N - 1));
+
+  const accrued = c * (E === 0 ? 0 : A / E);
+  return { price: dirty - accrued, accrued, dirty, n: N };
+}
+
+/** Yield to maturity (annual %) from a clean price, with dates. */
+function bondYieldDated({
+  settlement, redemption, couponRate, price, redemptionValue = 100, freq = 2, method = 'ACT',
+}) {
+  const f = (yPct) =>
+    bondPriceDated({
+      settlement, redemption, couponRate, yieldRate: yPct, redemptionValue, freq, method,
+    }).price - price;
+  return bisect(f, 1e-9, 200);
+}
+
+/** Accrued interest per 100 face at settlement. */
+function accruedInterest({ settlement, redemption, couponRate, freq = 2, method = 'ACT' }) {
+  if (compareDate(settlement, redemption) >= 0) return NaN;
+  const c = couponRate / freq;
+  const { prevCoupon, nextCoupon } = periodInfo(settlement, redemption, freq);
+  const E = daysBetween(prevCoupon, nextCoupon, method);
+  const A = daysBetween(prevCoupon, settlement, method);
+  return E === 0 ? 0 : c * (A / E);
+}
+
+// Shared bisection root finder over [lo, hi].
+function bisect(f, lo, hi) {
+  let flo = f(lo);
+  let fhi = f(hi);
+  if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) return NaN;
+  for (let k = 0; k < 200; k++) {
+    const mid = (lo + hi) / 2;
+    const fmid = f(mid);
+    if (Math.abs(fmid) < 1e-9) return mid;
+    if (flo * fmid < 0) { hi = mid; fhi = fmid; } else { lo = mid; flo = fmid; }
+  }
+  return (lo + hi) / 2;
+}
+
+return Object.freeze({ bondPrice: bondPrice, bondYield: bondYield, bondPriceDated: bondPriceDated, bondYieldDated: bondYieldDated, accruedInterest: accruedInterest });
+})();
+__m['engine/depreciation.js'] = (function () {
+'use strict';
+// depreciation.js — depreciation schedules for the DEPR worksheet.
+//
+// Methods: SL (straight line), SYD (sum-of-years'-digits), DB (declining
+// balance), DBX (declining balance with automatic crossover to straight line),
+// SLF (straight line, French — treated as SL here). Supports a partial first
+// year via M01, the month placed in service (1 = full first year).
+//
+// The per-life-year amounts are computed as if the asset were placed in service
+// at the start of a year, then prorated across calendar years by the first-year
+// fraction f1 = (13 − M01)/12. This conserves the total depreciable base and
+// matches the device's behavior for the common cases.
+
+/** Depreciation amount for each full life-year (index 0 = year 1), before proration. */
+function lifeYearAmounts({ method, cost, salvage, life, factor = 200 }) {
+  const base = cost - salvage;
+  const out = [];
+  // A fractional life (e.g. 2.5 years) has a short final life-year.
+  const years = Math.ceil(life - 1e-9);
+  if (method === 'SL' || method === 'SLF') {
+    let left = base;
+    for (let i = 0; i < years; i++) {
+      const dep = i === years - 1 ? left : base / life;
+      out.push(dep);
+      left -= dep;
+    }
+    return out;
+  }
+  if (method === 'SYD') {
+    const sum = (life * (life + 1)) / 2;
+    let left = base;
+    for (let i = 1; i <= years; i++) {
+      const dep = i === years ? left : (base * (life - i + 1)) / sum;
+      out.push(dep);
+      left -= dep;
+    }
+    return out;
+  }
+  if (method === 'DB' || method === 'DBX') {
+    const rate = factor / 100 / life;
+    let book = cost;
+    for (let i = 1; i <= years; i++) {
+      const remainingLife = life - i + 1;
+      let dep = book * rate;
+      if (method === 'DBX') {
+        const slDep = (book - salvage) / remainingLife; // crossover candidate
+        if (slDep > dep) dep = slDep;
+      }
+      if (book - dep < salvage) dep = book - salvage; // never below salvage
+      if (dep < 0) dep = 0;
+      out.push(dep);
+      book -= dep;
+    }
+    return out;
+  }
+  throw new Error(`Unknown depreciation method: ${method}`);
+}
+
+/**
+ * Full calendar-year schedule.
+ * @returns {{year:number, depreciation:number, rbv:number, rdv:number}[]}
+ */
+function depreciate({ method, cost, salvage, life, factor = 200, m01 = 1 }) {
+  if (!(life > 0) || !isFinite(life)) return []; // invalid life → no schedule
+  const amounts = lifeYearAmounts({ method, cost, salvage, life, factor });
+  const f1 = Math.min(1, Math.max(0, (13 - m01) / 12));
+
+  // Prorate life-year amounts across calendar years.
+  const calYears = f1 >= 1 ? amounts.length : amounts.length + 1;
+  const cal = new Array(calYears).fill(0);
+  for (let i = 0; i < amounts.length; i++) {
+    cal[i] += amounts[i] * f1;
+    if (i + 1 < calYears) cal[i + 1] += amounts[i] * (1 - f1);
+  }
+
+  const rows = [];
+  let book = cost;
+  for (let y = 1; y <= calYears; y++) {
+    const dep = cal[y - 1];
+    book -= dep;
+    rows.push({
+      year: y,
+      depreciation: dep,
+      rbv: book,
+      rdv: Math.max(0, book - salvage),
+    });
+  }
+  return rows;
+}
+
+/** DEP / RBV / RDV for a single calendar year (what the worksheet shows). */
+function depreciationYear(args, year) {
+  const rows = depreciate(args);
+  if (rows.length === 0) return { year, depreciation: NaN, rbv: NaN, rdv: NaN };
+  const row = rows.find((r) => r.year === year);
+  if (row) return row;
+  // Before the first year nothing has been written off; after the last year
+  // the asset sits at whatever book value the schedule ended on.
+  if (year < 1) return { year, depreciation: 0, rbv: args.cost, rdv: args.cost - args.salvage };
+  const last = rows[rows.length - 1];
+  return { year, depreciation: 0, rbv: last.rbv, rdv: last.rdv };
+}
+
+return Object.freeze({ depreciate: depreciate, depreciationYear: depreciationYear });
+})();
+__m['engine/worksheet-math.js'] = (function () {
+'use strict';
+// worksheet-math.js — the smaller BA II-style worksheets: interest conversion,
+// breakeven, profit margin, and percent change. Each solves for one variable
+// given the others, mirroring how CPT works on the corresponding prompt.
+
+// ── Interest conversion (ICONV): NOM ↔ EFF given compoundings/year C ──────────
+function nomToEff(nom, c) {
+  return (Math.pow(1 + nom / 100 / c, c) - 1) * 100;
+}
+function effToNom(eff, c) {
+  return (Math.pow(1 + eff / 100, 1 / c) - 1) * c * 100;
+}
+
+// ── Breakeven (BRKEVN): PFT = Q·(P − VC) − FC ────────────────────────────────
+const breakeven = {
+  FC: ({ Q, P, VC, PFT }) => Q * (P - VC) - PFT,
+  VC: ({ FC, Q, P, PFT }) => P - (PFT + FC) / Q,
+  P: ({ FC, Q, VC, PFT }) => VC + (PFT + FC) / Q,
+  Q: ({ FC, P, VC, PFT }) => (PFT + FC) / (P - VC),
+  PFT: ({ FC, Q, P, VC }) => Q * (P - VC) - FC,
+};
+
+// ── Profit margin (PROFIT): MAR% = (SEL − CST)/SEL · 100 ─────────────────────
+const profit = {
+  CST: ({ SEL, MAR }) => SEL * (1 - MAR / 100),
+  SEL: ({ CST, MAR }) => CST / (1 - MAR / 100),
+  MAR: ({ CST, SEL }) => ((SEL - CST) / SEL) * 100,
+};
+
+// ── Percent change / compound (Δ%): NEW = OLD·(1 + %CH/100)^#PD ───────────────
+const deltaPct = {
+  OLD: ({ NEW, CH, PD }) => NEW / Math.pow(1 + CH / 100, PD),
+  NEW: ({ OLD, CH, PD }) => OLD * Math.pow(1 + CH / 100, PD),
+  CH: ({ OLD, NEW, PD }) => (Math.pow(NEW / OLD, 1 / PD) - 1) * 100,
+  PD: ({ OLD, NEW, CH }) => Math.log(NEW / OLD) / Math.log(1 + CH / 100),
+};
+
+return Object.freeze({ nomToEff: nomToEff, effToNom: effToNom, breakeven: breakeven, profit: profit, deltaPct: deltaPct });
+})();
+__m['engine/statistics.js'] = (function () {
+'use strict';
+// statistics.js — one-variable statistics (BA II Plus STAT worksheet).
+//
+// Data points may be weighted by a frequency, matching the worksheet's X/Frq
+// entry. Reports n, ΣX, ΣX², mean, and both the sample (Sx, n−1) and
+// population (σx, n) standard deviations.
+
+/**
+ * @param {Array<number | {x:number, freq?:number}>} points
+ * @returns {{n:number, sumX:number, sumX2:number, mean:number, sampleStdDev:number, popStdDev:number}}
+ */
+function oneVarStats(points) {
+  let n = 0;
+  let sumX = 0;
+  let sumX2 = 0;
+  for (const p of points) {
+    const x = typeof p === 'number' ? p : p.x;
+    const freq = typeof p === 'number' ? 1 : p.freq ?? 1;
+    n += freq;
+    sumX += x * freq;
+    sumX2 += x * x * freq;
+  }
+
+  // Degenerate data (no points, or all frequencies 0) reports zeros rather
+  // than NaN so the worksheet stays usable.
+  const mean = n > 0 ? sumX / n : 0;
+  const variancePop = n > 0 ? sumX2 / n - mean * mean : 0;
+  const popStdDev = Math.sqrt(Math.max(0, variancePop));
+  const sampleStdDev =
+    n > 1 ? Math.sqrt(Math.max(0, (sumX2 - n * mean * mean) / (n - 1))) : 0;
+
+  return { n, sumX, sumX2, mean, sampleStdDev, popStdDev };
+}
+
+// ── Two-variable statistics & regression (STAT worksheet models) ─────────────
+// Models: LIN (y=a+bx), Ln (y=a+b·ln x), EXP (y=a·e^{bx}), PWR (y=a·x^b).
+// Each is fitted as a linear regression on transformed data.
+const TRANSFORMS = {
+  LIN: { fx: (x) => x, fy: (y) => y },
+  Ln: { fx: (x) => Math.log(x), fy: (y) => y },
+  EXP: { fx: (x) => x, fy: (y) => Math.log(y) },
+  PWR: { fx: (x) => Math.log(x), fy: (y) => Math.log(y) },
+};
+
+/**
+ * @param {{x:number,y:number}[]} points
+ * @param {'LIN'|'Ln'|'EXP'|'PWR'} model
+ */
+function twoVarStats(points, model = 'LIN') {
+  const n = points.length;
+  const stat = (vals) => {
+    const s = oneVarStats(vals);
+    return s;
+  };
+  const xs = points.map((p) => p.x);
+  const ys = points.map((p) => p.y);
+  const sx = stat(xs);
+  const sy = stat(ys);
+
+  const tf = TRANSFORMS[model] ?? TRANSFORMS.LIN;
+  let sumTx = 0, sumTy = 0, sumTx2 = 0, sumTy2 = 0, sumTxy = 0;
+  for (const p of points) {
+    const tx = tf.fx(p.x);
+    const ty = tf.fy(p.y);
+    sumTx += tx; sumTy += ty; sumTx2 += tx * tx; sumTy2 += ty * ty; sumTxy += tx * ty;
+  }
+  // Linear fit ty = aLin + bLin·tx.
+  const denom = n * sumTx2 - sumTx * sumTx;
+  const bLin = denom === 0 ? NaN : (n * sumTxy - sumTx * sumTy) / denom;
+  const aLin = (sumTy - bLin * sumTx) / n;
+  const rDen = Math.sqrt((n * sumTx2 - sumTx * sumTx) * (n * sumTy2 - sumTy * sumTy));
+  const r = rDen === 0 ? NaN : (n * sumTxy - sumTx * sumTy) / rDen;
+
+  // Convert intercept/slope back to the model's natural parameters.
+  let a = aLin;
+  let b = bLin;
+  if (model === 'EXP' || model === 'PWR') a = Math.exp(aLin);
+
+  const predictY = (x) => {
+    switch (model) {
+      case 'Ln': return a + b * Math.log(x);
+      case 'EXP': return a * Math.exp(b * x);
+      case 'PWR': return a * Math.pow(x, b);
+      default: return a + b * x;
+    }
+  };
+  const predictX = (y) => {
+    switch (model) {
+      case 'Ln': return Math.exp((y - a) / b);
+      case 'EXP': return Math.log(y / a) / b;
+      case 'PWR': return Math.pow(y / a, 1 / b);
+      default: return (y - a) / b;
+    }
+  };
+
+  return {
+    n,
+    meanX: sx.mean, sampleStdDevX: sx.sampleStdDev, popStdDevX: sx.popStdDev,
+    meanY: sy.mean, sampleStdDevY: sy.sampleStdDev, popStdDevY: sy.popStdDev,
+    sumX: sx.sumX, sumX2: sx.sumX2, sumY: sy.sumX, sumY2: sy.sumX2, sumXY: sumProductXY(points),
+    a, b, r, predictY, predictX,
+  };
+}
+
+function sumProductXY(points) {
+  let s = 0;
+  for (const p of points) s += p.x * p.y;
+  return s;
+}
+
+return Object.freeze({ oneVarStats: oneVarStats, twoVarStats: twoVarStats });
+})();
+__m['worksheets.js'] = (function () {
+'use strict';
+// worksheets.js — definitions of every on-device worksheet as an ordered list
+// of prompt "fields". No DOM here: a worksheet is data + closures over the
+// calculator's shared state (calc.data / calc settings). The controller
+// (state.js) drives navigation, entry, SET and CPT against these fields.
+//
+// Field shape:
+//   { label, kind: 'num'|'date'|'setting'|'output',
+//     editable, computable, options?,
+//     get(), set(v), compute?(), cycle?() }
+
+const { flatten, npv, irr, nfv } = __m['engine/cashflow.js'];
+const { amortRange } = __m['engine/amort.js'];
+const { bondPriceDated, bondYieldDated, accruedInterest } = __m['engine/bond.js'];
+const { depreciationYear } = __m['engine/depreciation.js'];
+const { nomToEff, effToNom, breakeven, profit, deltaPct } = __m['engine/worksheet-math.js'];
+const { oneVarStats, twoVarStats } = __m['engine/statistics.js'];
+const { daysBetween, addDays } = __m['engine/dates.js'];
+
+const pad2 = (n) => String(n).padStart(2, '0');
+
+// ── field factories ──────────────────────────────────────────────────────────
+const numF = (label, get, set, opts = {}) => ({
+  label, kind: 'num', editable: opts.editable !== false, computable: !!opts.compute,
+  get, set, compute: opts.compute, format: opts.format,
+});
+const outF = (label, get, compute, opts = {}) => ({
+  label, kind: 'output', editable: false, computable: true, get, compute, format: opts.format,
+});
+const dateF = (label, get, set, opts = {}) => ({
+  label, kind: 'date', editable: true, computable: !!opts.compute, get, set, compute: opts.compute,
+});
+const setF = (label, options, get, set) => ({
+  label, kind: 'setting', editable: false, computable: false, options, get, set,
+  cycle() { set(options[(options.indexOf(get()) + 1) % options.length]); },
+});
+const confirmF = (label, onEnter) => ({
+  label, kind: 'confirm', editable: false, computable: false, onEnter,
+});
+
+// ── the worksheet registry ───────────────────────────────────────────────────
+function getWorksheet(id, calc) {
+  const d = calc.data;
+  switch (id) {
+    // Cash-flow entry (CF key)
+    case 'CF':
+      return {
+        id, title: 'CF',
+        fields() {
+          const cf = d.cf;
+          const arr = [numF('CF0', () => cf.cf0, (v) => { cf.cf0 = v; })];
+          cf.groups.forEach((g, i) => {
+            arr.push(numF('C' + pad2(i + 1), () => g.amount, (v) => { g.amount = v; }));
+            arr.push(numF('F' + pad2(i + 1), () => g.count,
+              (v) => { g.count = Math.max(1, Math.round(v)); }));
+          });
+          const n = cf.groups.length;
+          // Entering this trailing prompt (even with 0) creates the cash flow so
+          // its frequency F0n becomes reachable — a 0 cash flow is a real entry.
+          arr.push(numF('C' + pad2(n + 1), () => 0, (v) => {
+            cf.groups.push({ amount: v, count: 1 });
+          }));
+          return arr;
+        },
+      };
+
+    // NPV (NPV key): discount rate then NPV/NFV outputs, over the CF data
+    case 'NPV':
+      return {
+        id, title: 'NPV',
+        fields() {
+          const flows = flatten(d.cf.cf0, d.cf.groups);
+          return [
+            numF('I', () => d.cf.rate, (v) => { d.cf.rate = v; }),
+            outF('NPV', () => d.cf.npv, () => (d.cf.npv = npv(d.cf.rate, flows))),
+            outF('NFV', () => d.cf.nfv, () => (d.cf.nfv = nfv(d.cf.rate, flows))),
+          ];
+        },
+      };
+
+    // IRR (IRR key)
+    case 'IRR':
+      return {
+        id, title: 'IRR',
+        fields() {
+          const flows = flatten(d.cf.cf0, d.cf.groups);
+          return [outF('IRR', () => d.cf.irr, () => (d.cf.irr = irr(flows)))];
+        },
+      };
+
+    // Amortization (2nd AMORT) — reads the live TVM registers
+    case 'AMORT':
+      return {
+        id, title: 'AMORT',
+        fields() {
+          const a = d.amort;
+          const run = () => {
+            const loan = Math.abs(calc.tvm.PV);
+            const pmt = Math.abs(calc.tvm.PMT);
+            const r = amortRange({
+              loan, pmt, iy: calc.tvm.IY, py: calc.py, cy: calc.cy,
+              p1: Math.round(a.p1), p2: Math.round(a.p2), begin: calc.begin,
+            });
+            const sign = calc.tvm.PMT < 0 ? -1 : 1;
+            a.bal = r.balance * (calc.tvm.PV < 0 ? -1 : 1);
+            a.prn = r.principal * sign;
+            a.int = r.interest * sign;
+          };
+          // BAL/PRN/INT auto-compute when displayed (getter runs the schedule),
+          // matching the device — no need to press CPT on each.
+          return [
+            numF('P1', () => a.p1, (v) => {
+              a.p1 = Math.max(1, Math.round(v));
+              if (a.p2 < a.p1) a.p2 = a.p1;
+            }),
+            numF('P2', () => a.p2, (v) => { a.p2 = Math.max(a.p1, Math.round(v)); }),
+            outF('BAL', () => { run(); return a.bal; }, () => { run(); return a.bal; }),
+            outF('PRN', () => { run(); return a.prn; }, () => { run(); return a.prn; }),
+            outF('INT', () => { run(); return a.int; }, () => { run(); return a.int; }),
+          ];
+        },
+      };
+
+    // Bond (2nd BOND) — full date fidelity
+    case 'BOND':
+      return {
+        id, title: 'BOND',
+        fields() {
+          const b = d.bond;
+          const args = () => ({
+            settlement: b.sdt, redemption: b.rdt, couponRate: b.cpn,
+            redemptionValue: b.rv, freq: b.freq === '1/Y' ? 1 : 2, method: b.method,
+          });
+          return [
+            dateF('SDT', () => b.sdt, (v) => { b.sdt = v; }),
+            numF('CPN', () => b.cpn, (v) => { b.cpn = v; }),
+            dateF('RDT', () => b.rdt, (v) => { b.rdt = v; }),
+            numF('RV', () => b.rv, (v) => { b.rv = v; }),
+            setF('DCM', ['ACT', '360'], () => b.method, (v) => { b.method = v; }),
+            setF('CF', ['2/Y', '1/Y'], () => b.freq, (v) => { b.freq = v; }),
+            numF('YLD', () => b.yld, (v) => { b.yld = v; },
+              { compute: () => (b.yld = bondYieldDated({ ...args(), price: b.pri })) }),
+            numF('PRI', () => b.pri, (v) => { b.pri = v; },
+              { compute: () => (b.pri = bondPriceDated({ ...args(), yieldRate: b.yld }).price) }),
+            outF('AI', () => b.ai, () => (b.ai = accruedInterest(args()))),
+          ];
+        },
+      };
+
+    // Depreciation (2nd DEPR)
+    case 'DEPR':
+      return {
+        id, title: 'DEPR',
+        fields() {
+          const p = d.depr;
+          const argsFor = () => ({
+            method: p.method, cost: p.cst, salvage: p.sal, life: p.lif,
+            factor: p.factor, m01: p.m01,
+          });
+          const year = () => depreciationYear(argsFor(), Math.round(p.yr));
+          const arr = [
+            setF('MTH', ['SL', 'SYD', 'DB', 'DBX', 'SLF'], () => p.method, (v) => { p.method = v; }),
+            numF('LIF', () => p.lif, (v) => {
+              if (v > 0) p.lif = v; else calc.raiseError(4); // life must be positive
+            }),
+            numF('M01', () => p.m01, (v) => { p.m01 = v; }),
+          ];
+          if (p.method === 'DB' || p.method === 'DBX') {
+            arr.push(numF('DB', () => p.factor, (v) => { p.factor = v; }));
+          }
+          arr.push(
+            numF('CST', () => p.cst, (v) => { p.cst = v; }),
+            numF('SAL', () => p.sal, (v) => { p.sal = v; }),
+            numF('YR', () => p.yr, (v) => { p.yr = Math.max(1, Math.round(v)); }),
+            // DEP/RBV/RDV recompute whenever they are shown (as on the device),
+            // so they never lag behind an edited input.
+            outF('DEP', () => (p.dep = year().depreciation), () => (p.dep = year().depreciation)),
+            outF('RBV', () => (p.rbv = year().rbv), () => (p.rbv = year().rbv)),
+            outF('RDV', () => (p.rdv = year().rdv), () => (p.rdv = year().rdv)),
+          );
+          return arr;
+        },
+      };
+
+    // Interest conversion (2nd ICONV)
+    case 'ICONV':
+      return {
+        id, title: 'ICONV',
+        fields() {
+          const c = d.iconv;
+          return [
+            numF('NOM', () => c.nom, (v) => { c.nom = v; },
+              { compute: () => (c.nom = effToNom(c.eff, c.cy)) }),
+            numF('EFF', () => c.eff, (v) => { c.eff = v; },
+              { compute: () => (c.eff = nomToEff(c.nom, c.cy)) }),
+            numF('C/Y', () => c.cy, (v) => { c.cy = Math.max(1, Math.round(v)); }),
+          ];
+        },
+      };
+
+    // Breakeven (2nd BRKEVN)
+    case 'BRKEVN':
+      return {
+        id, title: 'BRKEVN',
+        fields() {
+          const b = d.brkevn;
+          const solve = (k) => numF(k, () => b[k], (v) => { b[k] = v; },
+            { compute: () => (b[k] = breakeven[k](b)) });
+          return [solve('FC'), solve('VC'), solve('P'), solve('PFT'), solve('Q')];
+        },
+      };
+
+    // Profit margin (2nd PROFIT)
+    case 'PROFIT':
+      return {
+        id, title: 'PROFIT',
+        fields() {
+          const p = d.profit;
+          const solve = (k) => numF(k, () => p[k], (v) => { p[k] = v; },
+            { compute: () => (p[k] = profit[k](p)) });
+          return [solve('CST'), solve('SEL'), solve('MAR')];
+        },
+      };
+
+    // Percent change / compound interest (2nd Δ%)
+    case 'DELTA':
+      return {
+        id, title: 'Δ%',
+        fields() {
+          const p = d.delta;
+          const solve = (k, label) => numF(label, () => p[k], (v) => { p[k] = v; },
+            { compute: () => (p[k] = deltaPct[k](p)) });
+          return [solve('OLD', 'OLD'), solve('NEW', 'NEW'), solve('CH', '%CH'), solve('PD', '#PD')];
+        },
+      };
+
+    // Date (2nd DATE)
+    case 'DATE':
+      return {
+        id, title: 'DATE',
+        fields() {
+          const dt = d.date;
+          return [
+            dateF('DT1', () => dt.dt1, (v) => { dt.dt1 = v; },
+              { compute: () => (dt.dt1 = addDays(dt.dt2, -Math.round(dt.dbd))) }),
+            dateF('DT2', () => dt.dt2, (v) => { dt.dt2 = v; },
+              { compute: () => (dt.dt2 = addDays(dt.dt1, Math.round(dt.dbd))) }),
+            numF('DBD', () => dt.dbd, (v) => { dt.dbd = v; },
+              { compute: () => (dt.dbd = daysBetween(dt.dt1, dt.dt2, dt.method)) }),
+            setF('DCM', ['ACT', '360'], () => dt.method, (v) => { dt.method = v; }),
+          ];
+        },
+      };
+
+    // Statistics data entry (2nd DATA)
+    case 'DATA':
+      return {
+        id, title: 'DATA',
+        fields() {
+          const st = d.stat;
+          const arr = [];
+          st.points.forEach((pt, i) => {
+            arr.push(numF('X' + pad2(i + 1), () => pt.x, (v) => { pt.x = v; }));
+            arr.push(numF('Y' + pad2(i + 1), () => pt.y, (v) => { pt.y = v; }));
+          });
+          const n = st.points.length;
+          arr.push(numF('X' + pad2(n + 1), () => 0, (v) => {
+            st.points.push({ x: v, y: 1 });
+          }));
+          return arr;
+        },
+      };
+
+    // Statistics results (2nd STAT)
+    case 'STAT':
+      return {
+        id, title: 'STAT',
+        fields() {
+          const st = d.stat;
+          const model = st.model;
+          const modelField = setF('MOD', ['1-V', 'LIN', 'Ln', 'EXP', 'PWR'],
+            () => st.model, (v) => { st.model = v; });
+          if (model === '1-V') {
+            const s = oneVarStats(st.points.map((p) => ({ x: p.x, freq: p.y })));
+            return [
+              modelField,
+              outF('n', () => s.n, () => s.n),
+              outF('x̄', () => s.mean, () => s.mean),
+              outF('Sx', () => s.sampleStdDev, () => s.sampleStdDev),
+              outF('σx', () => s.popStdDev, () => s.popStdDev),
+              outF('ΣX', () => s.sumX, () => s.sumX),
+              outF('ΣX²', () => s.sumX2, () => s.sumX2),
+            ];
+          }
+          const s = twoVarStats(st.points, model);
+          return [
+            modelField,
+            outF('n', () => s.n, () => s.n),
+            outF('x̄', () => s.meanX, () => s.meanX),
+            outF('Sx', () => s.sampleStdDevX, () => s.sampleStdDevX),
+            outF('σx', () => s.popStdDevX, () => s.popStdDevX),
+            outF('ȳ', () => s.meanY, () => s.meanY),
+            outF('Sy', () => s.sampleStdDevY, () => s.sampleStdDevY),
+            outF('σy', () => s.popStdDevY, () => s.popStdDevY),
+            outF('ΣX', () => s.sumX, () => s.sumX),
+            outF('ΣX²', () => s.sumX2, () => s.sumX2),
+            outF('ΣY', () => s.sumY, () => s.sumY),
+            outF('ΣY²', () => s.sumY2, () => s.sumY2),
+            outF('ΣXY', () => s.sumXY, () => s.sumXY),
+            outF('a', () => s.a, () => s.a),
+            outF('b', () => s.b, () => s.b),
+            outF('r', () => s.r, () => s.r),
+            numF("X'", () => st.xp, (v) => { st.xp = v; },
+              { compute: () => (st.xp = s.predictX(st.yp)) }),
+            numF("Y'", () => st.yp, (v) => { st.yp = v; },
+              { compute: () => (st.yp = s.predictY(st.xp)) }),
+          ];
+        },
+      };
+
+    // ── settings worksheets ──────────────────────────────────────────────────
+    case 'FORMAT':
+      return {
+        id, title: 'FORMAT',
+        fields() {
+          return [
+            numF('DEC', () => calc.decimals, (v) => calc.setDecimals(v)),
+            setF('MTH', ['Chn', 'AOS'], () => calc.calcMode, (v) => { calc.calcMode = v; }),
+            setF('ANG', ['DEG', 'RAD'], () => calc.angleMode, (v) => { calc.angleMode = v; }),
+          ];
+        },
+      };
+
+    case 'PY':
+      return {
+        id, title: 'P/Y',
+        fields() {
+          return [
+            numF('P/Y', () => calc.py, (v) => calc.setPY(v)),
+            numF('C/Y', () => calc.cy, (v) => calc.setCY(v)),
+          ];
+        },
+      };
+
+    case 'BGN':
+      return {
+        id, title: 'BGN',
+        fields() {
+          return [setF('MODE', ['END', 'BGN'], () => (calc.begin ? 'BGN' : 'END'),
+            (v) => calc.setBegin(v === 'BGN'))];
+        },
+      };
+
+    case 'MEM':
+      return {
+        id, title: 'MEM',
+        fields() {
+          return calc.mem.map((_, i) =>
+            numF('M' + i, () => calc.mem[i], (v) => { calc.mem[i] = v; }));
+        },
+      };
+
+    // Reset-all confirmation (2ND RESET): shows "RST ?", ENTER confirms.
+    case 'RESET':
+      return {
+        id, title: 'RST',
+        fields() { return [confirmF('RST', () => calc.reset())]; },
+      };
+
+    default:
+      return null;
+  }
+}
+
+/** Fresh default data for all worksheets (used by reset and CLR WORK). */
+function defaultData() {
+  return {
+    cf: { cf0: 0, groups: [], rate: 0, npv: 0, nfv: 0, irr: 0 },
+    amort: { p1: 1, p2: 1, bal: 0, prn: 0, int: 0 },
+    bond: {
+      sdt: { m: 1, d: 1, y: 2020 }, cpn: 0, rdt: { m: 1, d: 1, y: 2030 },
+      rv: 100, method: 'ACT', freq: '2/Y', yld: 0, pri: 0, ai: 0,
+    },
+    depr: {
+      method: 'SL', lif: 1, m01: 1, factor: 200, cst: 0, sal: 0, yr: 1,
+      dep: 0, rbv: 0, rdv: 0,
+    },
+    iconv: { nom: 0, eff: 0, cy: 1 },
+    brkevn: { FC: 0, VC: 0, P: 0, PFT: 0, Q: 0 },
+    profit: { CST: 0, SEL: 0, MAR: 0 },
+    delta: { OLD: 0, NEW: 0, CH: 0, PD: 0 },
+    date: { dt1: { m: 1, d: 1, y: 2020 }, dt2: { m: 1, d: 1, y: 2020 }, dbd: 0, method: 'ACT' },
+    stat: { points: [], model: '1-V', xp: 0, yp: 0 },
+  };
+}
+
+/** Which data key a worksheet's CLR WORK resets (null = don't reset settings). */
+const WORKSHEET_DATA_KEY = {
+  CF: 'cf', NPV: 'cf', IRR: 'cf', AMORT: 'amort', BOND: 'bond', DEPR: 'depr',
+  ICONV: 'iconv', BRKEVN: 'brkevn', PROFIT: 'profit', DELTA: 'delta', DATE: 'date',
+  DATA: 'stat', STAT: 'stat',
+};
+
+return Object.freeze({ getWorksheet: getWorksheet, defaultData: defaultData, WORKSHEET_DATA_KEY: WORKSHEET_DATA_KEY });
+})();
+__m['state.js'] = (function () {
+'use strict';
+// state.js — the calculator controller. Two operating contexts:
+//
+//   • STD  — the standard calculator: number entry, arithmetic, scientific
+//            functions, memory, and the direct TVM keys (N/I/Y/PV/PMT/FV/CPT).
+//   • Worksheet — a prompt-driven mode where the LCD shows one labelled field at
+//            a time (e.g. "CF0", "SDT", "DEC"); ↓/↑ move between fields, digits +
+//            ENTER store, SET cycles options, CPT computes. Field definitions
+//            live in ./worksheets.js; the pure math lives in ./engine.
+//
+// No DOM here. The UI subscribes with onChange() and reads getDisplay().
+
+const { computeTVM } = __m['engine/tvm.js'];
+const { trig, factorial, nPr, nCr, DEG, RAD } = __m['engine/sci.js'];
+const { parseDeviceDate, formatDate } = __m['engine/dates.js'];
+const { formatDisplay, formatEntry, parseEntry } = __m['format.js'];
+const { flatten, hasSignChange } = __m['engine/cashflow.js'];
+const { getWorksheet, defaultData, WORKSHEET_DATA_KEY } = __m['worksheets.js'];
+
+const TVM_KEYS = ['N', 'IY', 'PV', 'PMT', 'FV'];
+
+class Calculator {
+  constructor() {
+    this.listeners = [];
+    this.reset();
+  }
+
+  reset() {
+    this.x = 0;
+    this.entryStr = null;
+    // Arithmetic evaluator (supports both Chn chain and AOS order-of-operations,
+    // plus parentheses) via an operand stack + operator stack.
+    this.valStack = [];
+    this.opStack = []; // operators; '(' marks a parenthesis
+    this.awaitingOperand = false; // an operator/'(' was just pressed, no operand yet
+    this.operandPushed = false;   // this.x is already represented on valStack
+    this.justEvaluated = false;   // last action was '=' (enables repeated "=")
+    this.lastOp = null;           // for repeated "="
+    this.lastOperand = null;
+    this.lastAnswer = 0;
+    this.calcMode = 'Chn';        // 'Chn' (chain) or 'AOS' (algebraic order of ops)
+    // Worksheet arithmetic: true while this.x holds a calculated value (e.g.
+    // "2 + 3 =" typed on C03) that is shown in place of the field's stored
+    // value until ENTER stores it or the user moves on.
+    this.wsCalc = false;
+    this._stdArith = null;        // STD arithmetic state parked while a worksheet is open
+
+    this.second = false;
+    this.inverse = false; // INV prefix for trig
+    this.hyp = false; // HYP prefix for trig
+    this.computeArmed = false;
+    this.storeArmed = false;
+    this.recallArmed = false;
+    this.storeOp = null; // pending memory arithmetic: STO + 3 adds the display to M3
+
+    this.label = '';
+    this.error = false;
+    this.errorCode = 0; // BA II-style error number (see raiseError)
+
+    this.mem = Array(10).fill(0);
+    this.tvm = { N: 0, IY: 0, PV: 0, PMT: 0, FV: 0 };
+    this.py = 1;
+    this.cy = 1;
+    this.begin = false;
+    this.decimals = 4;
+    this.angleMode = DEG;
+
+    this.data = defaultData();
+
+    this.ws = null; // active worksheet object
+    this.wsIndex = 0;
+
+    // Power / easter egg.
+    this.powerOff = false;
+    this.themeIndex = 0;
+    this._powerStreak = 0;
+    this._lastPowerPress = 0;
+
+    this.emit();
+  }
+
+  // ── power button (with a hidden theme-cycle easter egg) ────────────────────
+  static get LCD_THEMES() { return ['green', 'amber', 'blue']; }
+  get lcdTheme() { return Calculator.LCD_THEMES[this.themeIndex]; }
+
+  /** ON/OFF: a single press sleeps/wakes; 7 rapid presses cycle the LCD theme. */
+  powerButton() {
+    const now = Date.now();
+    this._powerStreak = now - this._lastPowerPress < 600 ? this._powerStreak + 1 : 1;
+    this._lastPowerPress = now;
+    if (this._powerStreak >= 7) {
+      this._powerStreak = 0;
+      this.themeIndex = (this.themeIndex + 1) % Calculator.LCD_THEMES.length;
+      this.powerOff = false; // make sure the new theme is visible
+      this.emit();
+      return;
+    }
+    this.powerOff = !this.powerOff;
+    this.emit();
+  }
+
+  /** Wake from sleep on any other key; returns true if it consumed the press. */
+  wake() {
+    if (this.powerOff) { this.powerOff = false; this.emit(); return true; }
+    return false;
+  }
+
+  // ── subscription ────────────────────────────────────────────────────────
+  onChange(fn) { this.listeners.push(fn); return () => { this.listeners = this.listeners.filter((f) => f !== fn); }; }
+  emit() { for (const fn of this.listeners) fn(this); }
+
+  // ── display ──────────────────────────────────────────────────────────────
+  getDisplay() {
+    if (this.error) return { label: '', value: this.errorString(), flags: this.flags() };
+    if (this.ws) {
+      const field = this.currentField();
+      let value;
+      if (this.entryStr !== null) {
+        // Dates are typed as MM.DDYYYY — don't group those; group plain numbers.
+        value = field && field.kind === 'date' ? this.entryStr : formatEntry(this.entryStr);
+      } else if (this.wsCalc) {
+        value = formatDisplay(this.x, this.decimals); // pending calculated value
+      } else {
+        value = this.fieldDisplay(field);
+      }
+      // Settings show their value directly (no label); confirm keeps its label
+      // (e.g. "RST ?"); both suppress the "=" via flags.noEquals.
+      const label = !field ? this.ws.title
+        : field.kind === 'setting' ? '' : field.label;
+      return { label, value, flags: this.flags() };
+    }
+    const value = this.entryStr !== null ? formatEntry(this.entryStr) : formatDisplay(this.x, this.decimals);
+    return { label: this.label, value, flags: this.flags() };
+  }
+
+  flags() {
+    const f = this.ws ? this.currentField() : null;
+    return {
+      second: this.second,
+      inverse: this.inverse,
+      hyp: this.hyp,
+      begin: this.begin,
+      rad: this.angleMode === RAD,
+      compute: this.computeArmed,
+      // ENTER indicator: lit when the current field is one you store with ENTER
+      // (editable inputs, or the RESET confirm) — off for outputs/settings/STD.
+      enter: !!(f && (f.editable || f.kind === 'confirm')),
+      worksheet: this.ws ? this.ws.title : '',
+      nav: !!this.ws,
+      set: !!(f && f.kind === 'setting'),
+      noEquals: !!(f && (f.kind === 'setting' || f.kind === 'confirm')),
+    };
+  }
+
+  fieldDisplay(field) {
+    if (!field) return '';
+    if (field.kind === 'confirm') return '?';
+    if (field.kind === 'date') return formatDate(field.get());
+    if (field.kind === 'setting') return field.get();
+    const v = field.get();
+    if (v === null || v === undefined) return formatDisplay(0, this.decimals);
+    // An undefined result (e.g. a regression slope from one data point) is an
+    // error, not zero.
+    if (typeof v === 'number' && !isFinite(v)) return 'Error';
+    return formatDisplay(v, this.decimals);
+  }
+
+  currentField() {
+    if (!this.ws) return null;
+    const fields = this.ws.fields();
+    if (this.wsIndex >= fields.length) this.wsIndex = fields.length - 1;
+    if (this.wsIndex < 0) this.wsIndex = 0;
+    return fields[this.wsIndex];
+  }
+
+  currentValue() {
+    return this.entryStr !== null ? parseEntry(this.entryStr) : this.x;
+  }
+
+  // ── number entry ─────────────────────────────────────────────────────────
+  inputDigit(d) {
+    if (this.error) {
+      // A digit clears the error and starts fresh — the calculation that
+      // failed is dropped rather than carried on.
+      this.clearError();
+      this._resetArith();
+      this.entryStr = null;
+      if (!this.ws) this.x = 0;
+    }
+    if (this.ws && !(this.currentField() && this.currentField().editable)) return;
+    if (this.entryStr === null || this.entryStr === '0') {
+      this.entryStr = d === '.' ? '0.' : d;
+    } else if (this.entryStr === '-0') {
+      this.entryStr = d === '.' ? '-0.' : '-' + d;
+    } else if (d === '.') {
+      if (!this.entryStr.includes('.')) this.entryStr += '.';
+    } else if (this.entryStr.replace(/[-.]/g, '').length < 12) {
+      this.entryStr += d;
+    }
+    if (!this.ws) { this.x = parseEntry(this.entryStr); this.label = ''; this._freshOperand(); }
+    this.emit();
+  }
+
+  /** Mark this.x as a newly-entered operand (not yet folded into the stacks). */
+  _freshOperand() { this.operandPushed = false; this.awaitingOperand = false; this.justEvaluated = false; }
+
+  negate() {
+    if (this.entryStr !== null) {
+      this.entryStr = this.entryStr.startsWith('-') ? this.entryStr.slice(1) : '-' + this.entryStr;
+      if (!this.ws) this.x = parseEntry(this.entryStr);
+    } else if (this.ws && !this.wsCalc) {
+      // Negate the stored value of the current numeric field.
+      const f = this.currentField();
+      if (f && f.editable && f.kind === 'num') f.set(-(f.get() || 0));
+    } else {
+      this.x = -this.x;
+      // If the value is already on the operand stack (after ")" or a result
+      // carried into a chain), negate that copy too so the sign isn't lost.
+      if (this.operandPushed && !this.awaitingOperand && this.valStack.length) {
+        this.valStack[this.valStack.length - 1] = this.x;
+      }
+    }
+    this.emit();
+  }
+
+  backspace() {
+    if (this.entryStr === null) return;
+    this.entryStr = this.entryStr.length > 1 ? this.entryStr.slice(0, -1) : null;
+    if (!this.ws) this.x = this.entryStr === null ? 0 : parseEntry(this.entryStr);
+    this.emit();
+  }
+
+  clearEntry() {
+    // CE|C. In a worksheet, clears the entry; twice quits nothing (CLR WORK handles data).
+    if (this.entryStr !== null) {
+      this.entryStr = null;
+      if (!this.ws) this.x = 0; // clear the displayed number to 0 (device behavior)
+    } else if (!this.ws) {
+      this.x = 0; this.label = '';
+      this._resetArith();
+    } else {
+      this._resetArith(); // abandon a worksheet calculation; the field shows its stored value again
+    }
+    if (this.ws && this.error) this._resetArith();
+    this.clearError();
+    this.emit();
+  }
+
+  commitEntry() {
+    if (this.entryStr !== null && !this.ws) { this.x = parseEntry(this.entryStr); this.entryStr = null; }
+  }
+
+  /** Drop any in-progress arithmetic (operand/operator stacks and flags). */
+  _resetArith() {
+    this.valStack = []; this.opStack = [];
+    this.awaitingOperand = false; this.operandPushed = false; this.justEvaluated = false;
+    this.wsCalc = false;
+  }
+
+  /**
+   * Gate for the math keys. In STD mode it is always ready. In a worksheet,
+   * math is allowed on editable numeric fields: the operand is whatever is on
+   * the display — the typed entry, the running calculation, or the field's
+   * stored value — and the result stays pending (wsCalc) until ENTER stores it.
+   */
+  _mathReady() {
+    if (!this.ws) return true;
+    const f = this.currentField();
+    if (!f || !f.editable || f.kind !== 'num') return false;
+    if (this.entryStr !== null) {
+      this.x = parseEntry(this.entryStr);
+      this.entryStr = null;
+      this._freshOperand();
+    } else if (!this.wsCalc) {
+      const v = f.get();
+      this.x = typeof v === 'number' && isFinite(v) ? v : 0;
+      this._freshOperand();
+    }
+    this.wsCalc = true;
+    return true;
+  }
+
+  // ── arithmetic (Chn chain, or AOS order-of-operations, with parentheses) ────
+  /** Operator precedence. In Chn mode every operator is equal (left-to-right). */
+  _prec(op) {
+    if (this.calcMode === 'Chn') return 1;
+    switch (op) {
+      case '+': case '-': return 1;
+      case '*': case '/': return 2;
+      case '^pow': case 'nPr': case 'nCr': return 3;
+      default: return 0;
+    }
+  }
+
+  _top() { return this.opStack[this.opStack.length - 1]; }
+
+  _reduceTop() {
+    const op = this.opStack.pop();
+    const b = this.valStack.pop();
+    const a = this.valStack.pop();
+    this.lastOp = op; this.lastOperand = b;
+    this.valStack.push(this.applyOp(a, b, op));
+  }
+
+  setOperator(op) {
+    if (this.error || !this._mathReady()) return;
+    this.commitEntry();
+    this.justEvaluated = false;
+    if (this.awaitingOperand) {
+      // Two operators in a row → just replace the pending one.
+      if (this._top() !== undefined && this._top() !== '(') this.opStack[this.opStack.length - 1] = op;
+      else this.opStack.push(op);
+    } else {
+      if (!this.operandPushed) this.valStack.push(this.x);
+      while (this.opStack.length && this._top() !== '(' && this._prec(this._top()) >= this._prec(op)) {
+        this._reduceTop();
+      }
+      this.x = this.valStack[this.valStack.length - 1];
+      this.opStack.push(op);
+      this.operandPushed = true;
+      this.awaitingOperand = true;
+    }
+    this.entryStr = null;
+    this.label = '';
+    this._checkResult();
+    this.emit();
+  }
+
+  openParen() {
+    if (this.error || !this._mathReady()) return;
+    this.commitEntry();
+    this.opStack.push('(');
+    this.awaitingOperand = true;
+    this.operandPushed = false;
+    this.justEvaluated = false;
+    this.entryStr = null;
+    this.emit();
+  }
+
+  closeParen() {
+    if (this.error || !this._mathReady()) return;
+    this.commitEntry();
+    this.justEvaluated = false;
+    // Push the current operand, including when an operator is dangling ("(2+)")
+    // so it repeats rather than folding a missing operand.
+    if (this.awaitingOperand || !this.operandPushed) this.valStack.push(this.x);
+    while (this.opStack.length && this._top() !== '(') this._reduceTop();
+    if (this._top() === '(') this.opStack.pop();
+    if (this.valStack.length) this.x = this.valStack[this.valStack.length - 1];
+    this.awaitingOperand = false;
+    this.operandPushed = true;
+    this.entryStr = null;
+    this._checkResult();
+    this.emit();
+  }
+
+  /** The ENTER key: store in a worksheet, otherwise the same as "=". */
+  enter() {
+    if (this.ws) return this.wsEnter();
+    return this.equals();
+  }
+
+  equals() {
+    // In a worksheet "=" only finishes a pending calculation (2 + 3 = → 5,
+    // shown but not yet stored); storing is ENTER's job, as on the device.
+    if (this.ws && this.opStack.length === 0) return;
+    if (this.error || !this._mathReady()) return;
+    this.commitEntry();
+    if (this.opStack.length === 0 && this.justEvaluated && this.lastOp !== null) {
+      this.x = this.applyOp(this.x, this.lastOperand, this.lastOp); // repeated "="
+    } else {
+      // Push the current operand; when an operator is dangling ("5 + ="), repeat
+      // it as the right operand (→ 10) instead of folding a missing operand.
+      if (this.awaitingOperand || !this.operandPushed) this.valStack.push(this.x);
+      while (this.opStack.length) {
+        if (this._top() === '(') this.opStack.pop();
+        else this._reduceTop();
+      }
+      if (this.valStack.length) this.x = this.valStack.pop();
+    }
+    this.valStack = []; this.opStack = [];
+    this.operandPushed = false; this.awaitingOperand = false; this.justEvaluated = true;
+    this._checkResult();
+    this.lastAnswer = this.x;
+    this.entryStr = null;
+    this.emit();
+  }
+
+  _checkResult() {
+    if (this.error) return;
+    if (Number.isNaN(this.x)) this.raiseError(2);       // e.g. invalid nPr/nCr
+    else if (!isFinite(this.x)) this.raiseError(1);     // overflow / divide by zero
+  }
+
+  applyOp(a, b, op) {
+    switch (op) {
+      case '+': return a + b;
+      case '-': return a - b;
+      case '*': return a * b;
+      case '/': if (b === 0) { this.raiseError(1); return 0; } return a / b;
+      case '^pow': return Math.pow(a, b);
+      case 'nPr': return nPr(a, b);
+      case 'nCr': return nCr(a, b);
+      default: return b;
+    }
+  }
+
+  percent() {
+    if (this.error || !this._mathReady()) return;
+    this.commitEntry();
+    // With a pending + or −, % means "this percent OF the left operand"
+    // (e.g. 200 + 5% = 210). With × / ÷ or nothing pending, % is just ÷100
+    // (e.g. 200 × 5% = 10, 50% = 0.5).
+    const op = this.opStack.length > 0 ? this._top() : null;
+    if ((op === '+' || op === '-') && this.valStack.length > 0) {
+      this.x = (this.x / 100) * this.valStack[this.valStack.length - 1];
+    } else {
+      this.x = this.x / 100;
+    }
+    this._freshOperand();
+    this.entryStr = null;
+    this.emit();
+  }
+
+  unary(fn) {
+    if (this.error || !this._mathReady()) return;
+    this.commitEntry();
+    const v = this.x;
+    let r;
+    switch (fn) {
+      case 'sqrt': r = v < 0 ? NaN : Math.sqrt(v); break;
+      case 'square': r = v * v; break;
+      case 'inv': r = v === 0 ? NaN : 1 / v; break;
+      case 'ln': r = v <= 0 ? NaN : Math.log(v); break;
+      case 'exp': r = Math.exp(v); break;
+      case 'fact': r = factorial(v); break;
+      case 'round': r = Number(formatDisplay(v, this.decimals).replace(/,/g, '')); break;
+      default: r = v;
+    }
+    if (Number.isNaN(r)) this.raiseError(fn === 'inv' ? 1 : 2);
+    else if (!isFinite(r)) this.raiseError(1);
+    else { this.x = r; this.lastAnswer = r; this._freshOperand(); }
+    this.entryStr = null;
+    this.emit();
+  }
+
+  trigFn(fn) {
+    if (this.error || !this._mathReady()) return;
+    this.commitEntry();
+    const r = trig(fn, this.x, { mode: this.angleMode, inverse: this.inverse, hyp: this.hyp });
+    this.inverse = false; this.hyp = false;
+    if (Number.isNaN(r)) this.raiseError(2);
+    else if (!isFinite(r)) this.raiseError(1);
+    else { this.x = r; this.lastAnswer = r; this._freshOperand(); }
+    this.entryStr = null;
+    this.emit();
+  }
+
+  random() {
+    if (this.error || !this._mathReady()) return;
+    this.x = Math.random();
+    this._freshOperand();
+    this.entryStr = null;
+    this.emit();
+  }
+
+  toggleInverse() { this.inverse = !this.inverse; this.emit(); }
+  toggleHyp() { this.hyp = !this.hyp; this.emit(); }
+  recallAnswer() {
+    const ans = this.lastAnswer; // read first: _mathReady may overwrite this.x
+    if (this.error || !this._mathReady()) return;
+    this.x = ans; this._freshOperand(); this.entryStr = null; this.emit();
+  }
+
+  // ── memory ────────────────────────────────────────────────────────────────
+  arm(kind) {
+    this.commitEntry();
+    this.storeArmed = kind === 'store'; this.recallArmed = kind === 'recall';
+    this.storeOp = null;
+    this.emit();
+  }
+
+  /** Cancel a pending STO/RCL (any key other than a digit or a STO operator). */
+  disarmMemory() {
+    if (!this.storeArmed && !this.recallArmed && !this.storeOp) return;
+    this.storeArmed = false; this.recallArmed = false; this.storeOp = null;
+    this.emit();
+  }
+
+  /** STO followed by + − × ÷ yˣ: the next digit applies that to the register. */
+  memoryOp(op) {
+    if (!this.storeArmed) return false;
+    this.storeOp = op;
+    return true;
+  }
+
+  memoryDigit(n) {
+    if (this.storeArmed) {
+      this.storeArmed = false;
+      if (this.ws) {
+        const f = this.currentField();
+        const v = this.entryStr !== null ? parseEntry(this.entryStr)
+          : this.wsCalc ? this.x
+          : f && typeof f.get?.() === 'number' ? f.get() : this.x;
+        this._storeMem(n, v);
+      } else {
+        this._storeMem(n, this.currentValue());
+      }
+      this.emit();
+      return true;
+    }
+    if (this.recallArmed) {
+      this.recallArmed = false;
+      if (this.ws) {
+        // Show the recalled value as a pending calculated value so it can be
+        // used in arithmetic or stored with ENTER (numeric input fields only).
+        const f = this.currentField();
+        if (f && f.editable && f.kind === 'num' && !this.error) {
+          this.x = this.mem[n]; this.entryStr = null; this._freshOperand(); this.wsCalc = true;
+        }
+      } else {
+        this.x = this.mem[n]; this.entryStr = null; this.label = `M${n}`; this._freshOperand();
+      }
+      this.emit();
+      return true;
+    }
+    return false;
+  }
+
+  _storeMem(n, v) {
+    const op = this.storeOp;
+    this.storeOp = null;
+    if (!op) { this.mem[n] = v; return; }
+    const r = this.applyOp(this.mem[n], v, op);
+    if (this.error) return;
+    if (Number.isNaN(r)) this.raiseError(2);
+    else if (!isFinite(r)) this.raiseError(1);
+    else this.mem[n] = r;
+  }
+
+  // ── TVM (STD mode) ─────────────────────────────────────────────────────────
+  /** 2ND xP/Y: multiply the display by P/Y and store it as N. */
+  timesPY() {
+    if (this.ws || this.error) return;
+    this.commitEntry();
+    this.tvm.N = this.x * this.py;
+    this.x = this.tvm.N; this.entryStr = null; this.label = 'N';
+    this._freshOperand();
+    this.emit();
+  }
+
+  /** Cancel a pending CPT (any key other than a TVM key was pressed). */
+  disarmCompute() {
+    if (!this.computeArmed) return;
+    this.computeArmed = false;
+    if (this.label === 'CPT') this.label = '';
+    this.emit();
+  }
+
+  tvmKey(key) {
+    if (this.ws || this.error) return;
+    this.commitEntry();
+    if (this.computeArmed) { this.computeTVMFor(key); this.computeArmed = false; return; }
+    this.tvm[key] = this.currentValue();
+    this.x = this.tvm[key];
+    this.entryStr = null;
+    this.label = labelFor(key);
+    this._freshOperand();
+    this.emit();
+  }
+
+  compute() {
+    if (this.ws) return this.wsCompute();
+    if (this.error) return;
+    this.commitEntry();
+    this.computeArmed = true;
+    this.label = 'CPT';
+    this.emit();
+  }
+
+  computeTVMFor(key) {
+    const { N, IY, PV, PMT, FV } = this.tvm;
+    const args = { n: N, iy: IY, pv: PV, pmt: PMT, fv: FV, py: this.py, cy: this.cy, begin: this.begin };
+    const result = computeTVM(key === 'IY' ? 'IY' : key, args);
+    // No real solution for the given signs of PV/PMT/FV → Error 5, as on the device.
+    if (!isFinite(result) || Number.isNaN(result)) { this.raiseError(5); return; }
+    this.tvm[key] = result;
+    this.x = result;
+    this.lastAnswer = result;
+    this.entryStr = null;
+    this.label = labelFor(key);
+    this.emit();
+  }
+
+  clearTVM() { this.tvm = { N: 0, IY: 0, PV: 0, PMT: 0, FV: 0 }; this.x = 0; this.entryStr = null; this.label = 'TVM CLR'; this.emit(); }
+
+  // ── settings ──────────────────────────────────────────────────────────────
+  setBegin(on) { this.begin = on; this.emit(); }
+  // As on the device, entering P/Y sets C/Y to the same value; change C/Y
+  // afterwards if compounding differs from the payment frequency.
+  setPY(v) { this.py = v > 0 ? v : 1; this.cy = this.py; this.emit(); }
+  setCY(v) { this.cy = v > 0 ? v : 1; this.emit(); }
+  setDecimals(v) { this.decimals = Math.max(0, Math.min(9, Math.round(v))); this.emit(); }
+
+  // ── 2ND prefix ──────────────────────────────────────────────────────────
+  toggleSecond() { this.second = !this.second; this.emit(); }
+  clearSecond() { if (this.second) { this.second = false; this.emit(); } }
+
+  // ── worksheet mode ─────────────────────────────────────────────────────────
+  openWorksheet(id) {
+    const ws = getWorksheet(id, this);
+    if (!ws) return;
+    this.commitEntry();
+    // Park the standard calculator's arithmetic so worksheet math starts clean
+    // and the pending STD calculation is intact after QUIT.
+    if (!this.ws) {
+      this._stdArith = {
+        x: this.x, valStack: this.valStack, opStack: this.opStack,
+        awaitingOperand: this.awaitingOperand, operandPushed: this.operandPushed,
+        justEvaluated: this.justEvaluated,
+      };
+    }
+    this._resetArith();
+    this.ws = ws;
+    this.wsIndex = 0;
+    this.entryStr = null;
+    this.computeArmed = false;
+    this.storeArmed = false;
+    this.recallArmed = false;
+    this.clearError();
+    this.emit();
+  }
+
+  quitWorksheet() {
+    if (!this.ws) return;
+    this.ws = null;
+    this.entryStr = null;
+    this.label = '';
+    this._resetArith();
+    if (this._stdArith) { Object.assign(this, this._stdArith); this._stdArith = null; }
+    this.emit();
+  }
+
+  wsNext() {
+    if (!this.ws) return;
+    const len = this.ws.fields().length;
+    this.wsIndex = (this.wsIndex + 1) % len;
+    this.entryStr = null;
+    this._resetArith();
+    this.emit();
+  }
+
+  wsPrev() {
+    if (!this.ws) return;
+    const len = this.ws.fields().length;
+    this.wsIndex = (this.wsIndex - 1 + len) % len;
+    this.entryStr = null;
+    this._resetArith();
+    this.emit();
+  }
+
+  wsEnter() {
+    if (!this.ws) return;
+    const field = this.currentField();
+    if (field && field.kind === 'confirm') { field.onEnter(); return; } // e.g. RESET
+    if (this.error) return;
+    // ENTER with a calculation still open ("2 + 3 ENTER") finishes it first.
+    if (field && field.editable && field.kind === 'num' && this.opStack.length) {
+      this.equals();
+      if (this.error) return;
+    }
+    const calculated = this.wsCalc && this.entryStr === null;
+    if (!field || !field.editable || (this.entryStr === null && !calculated)) { this.emit(); return; }
+    if (calculated) {
+      field.set(this.x);
+    } else if (field.kind === 'date') {
+      const parsed = parseDeviceDate(this.entryStr);
+      if (!parsed) { this.raiseError(6); return; } // invalid date → Error 6
+      field.set(parsed);
+    } else {
+      field.set(parseEntry(this.entryStr));
+    }
+    this.entryStr = null;
+    this._resetArith();
+    this.emit();
+  }
+
+  wsCompute() {
+    if (!this.ws) return;
+    const field = this.currentField();
+    if (this.error) return;
+    if (!field || !field.computable) { this.emit(); return; }
+    // Snapshot the worksheet data so a failed compute can't leave NaN/Infinity
+    // behind in a register.
+    const before = structuredClone(this.data);
+    let r;
+    try { r = field.compute(); } catch { r = NaN; }
+    this.entryStr = null;
+    this._resetArith();
+    const bad = (typeof r === 'number' && !isFinite(r)) || (r && typeof r === 'object' && !('m' in r && isFinite(r.d)));
+    if (bad) {
+      for (const k of Object.keys(before)) this.data[k] = before[k];
+      // IRR / bond-yield search failures are iteration errors (7); everything
+      // else — including cash flows with no sign change — has no solution (5).
+      const cf = this.data.cf;
+      const iterative = (this.ws.id === 'IRR' && hasSignChange(flatten(cf.cf0, cf.groups)))
+        || (this.ws.id === 'BOND' && field.label === 'YLD');
+      this.raiseError(iterative ? 7 : 5);
+      return;
+    }
+    this.emit();
+  }
+
+  wsSet() {
+    if (!this.ws) return;
+    const field = this.currentField();
+    if (field && field.kind === 'setting' && field.cycle) { this._resetArith(); field.cycle(); this.emit(); }
+  }
+
+  wsDelete() {
+    // 2nd DEL — remove the current item in list worksheets (CF groups, DATA points)
+    if (!this.ws) return;
+    if (this.ws.id === 'CF') {
+      const label = this.currentField()?.label || '';
+      const m = label.match(/^[CF](\d+)$/);
+      if (m) { const i = parseInt(m[1], 10) - 1; if (this.data.cf.groups[i]) this.data.cf.groups.splice(i, 1); }
+    } else if (this.ws.id === 'DATA') {
+      const label = this.currentField()?.label || '';
+      const m = label.match(/^[XY](\d+)$/);
+      if (m) { const i = parseInt(m[1], 10) - 1; if (this.data.stat.points[i]) this.data.stat.points.splice(i, 1); }
+    }
+    this.entryStr = null;
+    this._resetArith();
+    this.emit();
+  }
+
+  wsInsert() {
+    // 2nd INS — open a blank item above the current one (CF groups, DATA points).
+    if (!this.ws || this.error) return;
+    const label = this.currentField()?.label || '';
+    if (this.ws.id === 'CF') {
+      const m = label.match(/^[CF](\d+)$/);
+      const groups = this.data.cf.groups;
+      if (m && parseInt(m[1], 10) - 1 < groups.length) {
+        groups.splice(parseInt(m[1], 10) - 1, 0, { amount: 0, count: 1 });
+        if (label[0] === 'F') this.wsIndex -= 1; // land on the new cash flow
+      }
+    } else if (this.ws.id === 'DATA') {
+      const m = label.match(/^[XY](\d+)$/);
+      const points = this.data.stat.points;
+      if (m && parseInt(m[1], 10) - 1 < points.length) {
+        points.splice(parseInt(m[1], 10) - 1, 0, { x: 0, y: 1 });
+        if (label[0] === 'Y') this.wsIndex -= 1;
+      }
+    }
+    this.entryStr = null;
+    this._resetArith();
+    this.emit();
+  }
+
+  clearWork() {
+    if (!this.ws) return;
+    const key = WORKSHEET_DATA_KEY[this.ws.id];
+    if (key) {
+      const fresh = defaultData();
+      this.data[key] = fresh[key];
+    }
+    this.wsIndex = 0;
+    this.entryStr = null;
+    this._resetArith();
+    this.emit();
+  }
+
+  // ── errors ────────────────────────────────────────────────────────────────
+  // Error codes mirror the reference device:
+  //   1 Overflow / divide by zero      2 Invalid argument (domain error)
+  //   4 Value out of range             5 No solution exists (TVM)
+  //   6 Invalid date                   7 Iteration limit exceeded (IRR / yield)
+  raiseError(code = 0) { this.error = true; this.errorCode = code; this.emit(); }
+  clearError() { if (this.error) { this.error = false; this.errorCode = 0; } }
+  errorString() { return this.errorCode ? `Error ${this.errorCode}` : 'Error'; }
+}
+
+function labelFor(key) {
+  return { N: 'N', IY: 'I/Y', PV: 'PV', PMT: 'PMT', FV: 'FV' }[key] || key;
+}
+
+
+
+return Object.freeze({ Calculator: Calculator, TVM_KEYS: TVM_KEYS });
+})();
+__m['dispatch.js'] = (function () {
+'use strict';
+// dispatch.js — key dispatch: routes each key code through the controller,
+// handles the 2ND-function layer and worksheet navigation.
+//
+// PracCalc Financial change (0.1.0): moved here unchanged from imrenhe's main.js
+// (ba-ii-plus-emu @ 26d7391, MIT) so the desktop page and the tests can press keys
+// without a DOM. main.js now imports createDispatcher() from this module.
+
+const TVM_CODES = ['N', 'IY', 'PV', 'PMT', 'FV'];
+const MEMORY_OPS = { add: '+', sub: '-', mul: '*', div: '/', pow: '^pow' };
+
+/** Return press(code) for a Calculator. */
+function createDispatcher(calc) {
+  function handlePress(code) {
+    // While "off", ON/OFF handles power; any other key just wakes the screen.
+    if (calc.powerOff) {
+      if (code === 'onoff') calc.powerButton();
+      else calc.wake();
+      return;
+    }
+    const wasSecond = calc.second;
+    if (wasSecond) {
+      calc.clearSecond();
+      if (code === '2nd') return; // 2ND pressed twice cancels it
+    }
+
+    // A pending STO/RCL only survives the keys that complete it: a digit, or
+    // (for STO) an operator for memory arithmetic such as STO + 3.
+    if (!wasSecond && (calc.storeArmed || calc.recallArmed) && code !== '2nd') {
+      const isDigit = code.length === 1 && code >= '0' && code <= '9';
+      if (!isDigit) {
+        if (calc.storeArmed && MEMORY_OPS[code]) { calc.memoryOp(MEMORY_OPS[code]); return; }
+        if (code !== 'sto' && code !== 'rcl') calc.disarmMemory();
+      }
+    } else if (wasSecond) {
+      calc.disarmMemory();
+    }
+
+    // Likewise a pending CPT is cancelled by anything that isn't a TVM key.
+    const cptPending = calc.computeArmed;
+    if (!(wasSecond && routeSecond(code))) routePrimary(code);
+    const completesCpt = !wasSecond && (TVM_CODES.includes(code) || code === 'cpt' || code === '2nd');
+    if (cptPending && !completesCpt) calc.disarmCompute();
+  }
+
+  // ── 2ND-function layer (the small labels printed above each key) ───────────
+  function routeSecond(code) {
+    switch (code) {
+      case 'cpt': calc.quitWorksheet(); return true;                 // QUIT
+      case 'enter': calc.wsSet(); return true;                       // SET
+      case 'up': calc.wsDelete(); return true;                       // DEL
+      case 'down': calc.wsInsert(); return true;                     // INS
+      case 'onc': calc.clearWork(); return true;                     // CLR WORK
+
+      case 'N': calc.timesPY(); return true;                         // xP/Y
+      case 'IY': calc.openWorksheet('PY'); return true;              // P/Y
+      case 'PV': calc.openWorksheet('AMORT'); return true;           // AMORT
+      case 'PMT': calc.openWorksheet('BGN'); return true;            // BGN
+      case 'FV': calc.clearTVM(); return true;                       // CLR TVM
+
+      case 'pct': return true;                                       // K (constant) — reserved
+      case 'div': calc.random(); return true;                        // RAND
+      case 'INV': calc.toggleHyp(); return true;                     // HYP
+      case 'lparen': calc.trigFn('sin'); return true;                // SIN
+      case 'rparen': calc.trigFn('cos'); return true;                // COS
+      case 'pow': calc.trigFn('tan'); return true;                   // TAN
+      case 'mul': calc.unary('fact'); return true;                   // x!
+      case 'ln': calc.unary('exp'); return true;                     // eˣ
+      case '7': calc.openWorksheet('DATA'); return true;             // DATA
+      case '8': calc.openWorksheet('STAT'); return true;             // STAT
+      case '9': calc.openWorksheet('BOND'); return true;             // BOND
+      case 'sub': calc.setOperator('nPr'); return true;              // nPr
+      case 'sto': calc.unary('round'); return true;                  // ROUND
+      case '4': calc.openWorksheet('DEPR'); return true;             // DEPR
+      case '5': calc.openWorksheet('DELTA'); return true;            // Δ%
+      case '6': calc.openWorksheet('BRKEVN'); return true;           // BRKEVN
+      case 'add': calc.setOperator('nCr'); return true;              // nCr
+      case '1': calc.openWorksheet('DATE'); return true;             // DATE
+      case '2': calc.openWorksheet('ICONV'); return true;            // ICONV
+      case '3': calc.openWorksheet('PROFIT'); return true;           // PROFIT
+      case 'eq': calc.recallAnswer(); return true;                   // ANS
+      case '0': calc.openWorksheet('MEM'); return true;              // MEM
+      case 'dot': calc.openWorksheet('FORMAT'); return true;         // FORMAT
+      case 'neg': calc.openWorksheet('RESET'); return true;          // RESET (confirm)
+      default: return false;
+    }
+  }
+
+  // ── primary key layer ──────────────────────────────────────────────────────
+  function routePrimary(code) {
+    switch (code) {
+      case '2nd': calc.toggleSecond(); return;
+      case 'cpt': calc.compute(); return;
+      case 'enter': calc.enter(); return;          // stores in a worksheet, "=" otherwise
+      case 'up': calc.ws ? calc.wsPrev() : null; return;
+      case 'down': calc.ws ? calc.wsNext() : null; return;
+      case 'onoff': calc.powerButton(); return;
+      case 'right': calc.backspace(); return;
+      case 'onc':
+        // CE|C: in a worksheet, clear a pending entry or calculation, else exit to the standard
+        // calculator (like the device). In standard mode, clear as usual.
+        if (calc.ws && calc.entryStr === null && !calc.error && !calc.wsCalc) calc.quitWorksheet();
+        else calc.clearEntry();
+        return;
+
+      case 'CF': calc.openWorksheet('CF'); return;
+      case 'NPV': calc.openWorksheet('NPV'); return;
+      case 'IRR': calc.openWorksheet('IRR'); return;
+
+      case 'N': calc.tvmKey('N'); return;
+      case 'IY': calc.tvmKey('IY'); return;
+      case 'PV': calc.tvmKey('PV'); return;
+      case 'PMT': calc.tvmKey('PMT'); return;
+      case 'FV': calc.tvmKey('FV'); return;
+
+      case 'pct': calc.percent(); return;
+      case 'sqrt': calc.unary('sqrt'); return;
+      case 'square': calc.unary('square'); return;
+      case 'inv': calc.unary('inv'); return;
+      case 'div': calc.setOperator('/'); return;
+
+      case 'INV': calc.toggleInverse(); return;
+      case 'lparen': calc.openParen(); return;
+      case 'rparen': calc.closeParen(); return;
+      case 'pow': calc.setOperator('^pow'); return;
+      case 'mul': calc.setOperator('*'); return;
+
+      case 'ln': calc.unary('ln'); return;
+      case 'sub': calc.setOperator('-'); return;
+      case 'sto': calc.arm('store'); return;
+      case 'add': calc.setOperator('+'); return;
+      case 'rcl': calc.arm('recall'); return;
+      case 'eq': calc.equals(); return;
+      case 'neg': calc.negate(); return;
+
+      case 'dot': digitOrMemory('.'); return;
+      default:
+        if (code >= '0' && code <= '9') digitOrMemory(code);
+    }
+  }
+
+  function digitOrMemory(ch) {
+    if ((calc.storeArmed || calc.recallArmed) && ch >= '0' && ch <= '9') {
+      calc.memoryDigit(Number(ch));
+    } else {
+      calc.inputDigit(ch);
+    }
+  }
+
+  return handlePress;
+}
+
+return Object.freeze({ TVM_CODES: TVM_CODES, createDispatcher: createDispatcher });
+})();
+__m['persist.js'] = (function () {
+'use strict';
+// persist.js — save and restore the calculator's memory (PracCalc Financial, new in 0.1.0).
+//
+// What the device keeps while it is off (Constant Memory): the ten memories, the TVM
+// registers and their settings, the FORMAT settings, every worksheet's data and the last
+// answer. snapshot() turns that into plain JSON; restore() reads it back FIELD BY FIELD
+// against the defaults, so a damaged or hand-edited file can never inject code, change a
+// type, or grow without limit. Anything not valid keeps its default value.
+// Pure module: no DOM, files or network (the host stores the JSON).
+
+const { defaultData } = __m['worksheets.js'];
+const { DEG, RAD } = __m['engine/sci.js'];
+
+const SCHEMA = 1;
+const MAX_ROWS = 999;          // CF groups / STAT points kept at most
+
+const CHOICES = {
+  'bond.method': ['ACT', '360'],
+  'bond.freq': ['2/Y', '1/Y'],
+  'depr.method': ['SL', 'SYD', 'DB', 'DBX', 'SLF'],
+  'date.method': ['ACT', '360'],
+  'stat.model': ['1-V', 'LIN', 'Ln', 'EXP', 'PWR'],
+};
+
+const num = (v) => typeof v === 'number' && Number.isFinite(v);
+const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+
+function isDateObj(o) {
+  return o && typeof o === 'object' && !Array.isArray(o) &&
+    Object.keys(o).length === 3 && 'm' in o && 'd' in o && 'y' in o;
+}
+function validDate(v) {
+  return isDateObj(v) && int(v.m, 1, 12) && int(v.d, 1, 31) && int(v.y, 1900, 2099);
+}
+
+function rows(path, v) {
+  if (!Array.isArray(v)) return null;
+  const out = [];
+  for (const r of v.slice(0, MAX_ROWS)) {
+    if (!r || typeof r !== 'object') return null;
+    if (path === 'cf.groups') {
+      if (!num(r.amount) || !int(r.count, 0, 9999)) return null;
+      out.push({ amount: r.amount, count: r.count });
+    } else if (path === 'stat.points') {
+      if (!num(r.x) || !num(r.y)) return null;
+      out.push({ x: r.x, y: r.y });
+    } else {
+      return null;
+    }
+  }
+  return out;
+}
+
+/** Copy `saved` onto a copy of `def`, keeping only values of the right kind. */
+function merge(def, saved, path) {
+  const out = Array.isArray(def) ? [] : {};
+  for (const key of Object.keys(def)) {
+    const p = path ? `${path}.${key}` : key;
+    const d = def[key];
+    const s = saved && typeof saved === 'object' ? saved[key] : undefined;
+    if (Array.isArray(d)) {
+      const r = rows(p, s);
+      out[key] = r === null ? d.slice() : r;
+    } else if (isDateObj(d)) {
+      out[key] = validDate(s) ? { m: s.m, d: s.d, y: s.y } : { ...d };
+    } else if (d && typeof d === 'object') {
+      out[key] = merge(d, s, p);
+    } else if (typeof d === 'number') {
+      out[key] = num(s) ? s : d;
+    } else if (typeof d === 'string') {
+      const allowed = CHOICES[p];
+      out[key] = allowed && allowed.includes(s) ? s : d;
+    } else if (typeof d === 'boolean') {
+      out[key] = typeof s === 'boolean' ? s : d;
+    } else {
+      out[key] = d;
+    }
+  }
+  return out;
+}
+
+/** The calculator's memory as plain JSON (schema 1). */
+function snapshot(calc) {
+  return JSON.parse(JSON.stringify({
+    schema: SCHEMA,
+    mem: calc.mem,
+    tvm: calc.tvm,
+    py: calc.py,
+    cy: calc.cy,
+    begin: calc.begin,
+    decimals: calc.decimals,
+    calcMode: calc.calcMode,
+    angleMode: calc.angleMode,
+    lastAnswer: calc.lastAnswer,
+    data: calc.data,
+  }));
+}
+
+/**
+ * Load a snapshot into calc (after calc.reset()). Returns true when the snapshot had
+ * the right schema; invalid fields keep their defaults either way.
+ */
+function restore(calc, raw) {
+  calc.reset();
+  if (!raw || typeof raw !== 'object' || raw.schema !== SCHEMA) return false;
+  if (Array.isArray(raw.mem) && raw.mem.length === 10) {
+    calc.mem = raw.mem.map((v) => (num(v) ? v : 0));
+  }
+  if (raw.tvm && typeof raw.tvm === 'object') {
+    for (const k of ['N', 'IY', 'PV', 'PMT', 'FV']) if (num(raw.tvm[k])) calc.tvm[k] = raw.tvm[k];
+  }
+  if (num(raw.py) && raw.py > 0) calc.py = raw.py;
+  if (num(raw.cy) && raw.cy > 0) calc.cy = raw.cy;
+  if (typeof raw.begin === 'boolean') calc.begin = raw.begin;
+  if (int(raw.decimals, 0, 9)) calc.decimals = raw.decimals;
+  if (raw.calcMode === 'Chn' || raw.calcMode === 'AOS') calc.calcMode = raw.calcMode;
+  if (raw.angleMode === DEG || raw.angleMode === RAD) calc.angleMode = raw.angleMode;
+  if (num(raw.lastAnswer)) calc.lastAnswer = raw.lastAnswer;
+  calc.data = merge(defaultData(), raw.data, '');
+  calc.emit();
+  return true;
+}
+
+return Object.freeze({ SCHEMA: SCHEMA, MAX_ROWS: MAX_ROWS, snapshot: snapshot, restore: restore });
+})();
+__m['display.js'] = (function () {
+'use strict';
+// display.js — renders the LCD: an indicator strip plus the main line showing
+// the active field label (left) and its value (right), mirroring the device.
+
+function createDisplay(root, calc) {
+  root.innerHTML = `
+    <div class="lcd">
+      <div class="lcd-flags">
+        <span class="flag" data-f="second">2ND</span>
+        <span class="flag" data-f="inverse">INV</span>
+        <span class="flag" data-f="hyp">HYP</span>
+        <span class="flag" data-f="compute">CPT</span>
+        <span class="flag flag-ws" data-f="ws"></span>
+        <span class="flag flag-spacer"></span>
+        <span class="flag" data-f="enter">ENTER</span>
+        <span class="flag" data-f="nav">↓↑</span>
+        <span class="flag" data-f="set">SET</span>
+        <span class="flag" data-f="begin">BGN</span>
+        <span class="flag" data-f="rad">RAD</span>
+      </div>
+      <div class="lcd-line">
+        <span class="lcd-label"></span>
+        <span class="lcd-value" role="status" aria-live="polite"></span>
+      </div>
+    </div>`;
+
+  const lcdEl = root.querySelector('.lcd');
+  const labelEl = root.querySelector('.lcd-label');
+  const valueEl = root.querySelector('.lcd-value');
+  const flagEls = [...root.querySelectorAll('.flag[data-f]')];
+
+  function render() {
+    // Apply the (easter-egg) LCD theme.
+    document.documentElement.dataset.lcd = calc.lcdTheme;
+
+    // Powered off: keep the content (so the screen keeps its size) but let CSS
+    // fade it to black. It wakes on the next key press.
+    lcdEl.classList.toggle('lcd-off', calc.powerOff);
+
+    const d = calc.getDisplay();
+    labelEl.textContent = d.label ? d.label + (isSetting(d) ? '' : ' =') : '';
+    valueEl.textContent = d.value;
+    valueEl.classList.toggle('is-error', /^Error/.test(d.value));
+    for (const el of flagEls) {
+      const f = el.dataset.f;
+      if (f === 'ws') { el.textContent = d.flags.worksheet || ''; el.classList.toggle('on', !!d.flags.worksheet); }
+      else el.classList.toggle('on', !!d.flags[f]);
+    }
+  }
+
+  // Settings and confirm prompts show their value directly (no "LABEL =").
+  function isSetting(d) {
+    return d.flags.noEquals;
+  }
+
+  calc.onChange(render);
+  render();
+  return render;
+}
+
+return Object.freeze({ createDisplay: createDisplay });
+})();
+__m['keypad.js'] = (function () {
+'use strict';
+// keypad.js — the exact BA II-style key matrix (9 rows × 5 columns), read left
+// to right, top to bottom, from the reference device. Each key carries its
+// primary legend, its 2ND-function legend (printed above), a style group, and
+// optional physical-keyboard bindings. Visual design/colors are original.
+
+const LAYOUT = [
+  // Row A — control
+  { code: 'cpt', label: 'CPT', second: 'QUIT', group: 'control', keys: ['c'] },
+  { code: 'enter', label: 'ENTER', second: 'SET', group: 'control', keys: ['Enter'] },
+  { code: 'up', label: '↑', second: 'DEL', group: 'control', keys: ['ArrowUp'] },
+  { code: 'down', label: '↓', second: 'INS', group: 'control', keys: ['ArrowDown'] },
+  { code: 'onoff', label: 'ON/OFF', group: 'control' },
+
+  // Row B — 2ND + cash-flow worksheet keys + right arrow
+  { code: '2nd', label: '2ND', group: 'second', keys: ['s'] },
+  { code: 'CF', label: 'CF', group: 'ws' },
+  { code: 'NPV', label: 'NPV', group: 'ws' },
+  { code: 'IRR', label: 'IRR', group: 'ws' },
+  { code: 'right', label: '→', group: 'control', keys: ['Backspace', 'ArrowRight'] },
+
+  // Row C — TVM
+  { code: 'N', label: 'N', second: 'xP/Y', group: 'tvm' },
+  { code: 'IY', label: 'I/Y', second: 'P/Y', group: 'tvm' },
+  { code: 'PV', label: 'PV', second: 'AMORT', group: 'tvm' },
+  { code: 'PMT', label: 'PMT', second: 'BGN', group: 'tvm' },
+  { code: 'FV', label: 'FV', second: 'CLR TVM', group: 'tvm' },
+
+  // Row D — % √ x² 1/x ÷
+  { code: 'pct', label: '%', second: 'K', group: 'fn', keys: ['%'] },
+  { code: 'sqrt', label: '√x', group: 'fn' },
+  { code: 'square', label: 'x²', group: 'fn' },
+  { code: 'inv', label: '1/x', group: 'fn' },
+  { code: 'div', label: '÷', group: 'op', keys: ['/'] },
+
+  // Row E — INV ( ) yˣ ×
+  { code: 'INV', label: 'INV', second: 'HYP', group: 'fn' },
+  { code: 'lparen', label: '(', second: 'SIN', group: 'fn', keys: ['('] },
+  { code: 'rparen', label: ')', second: 'COS', group: 'fn', keys: [')'] },
+  { code: 'pow', label: 'yˣ', second: 'TAN', group: 'fn', keys: ['^'] },
+  { code: 'mul', label: '×', second: 'x!', group: 'op', keys: ['*'] },
+
+  // Row F — LN 7 8 9 −
+  { code: 'ln', label: 'LN', second: 'eˣ', group: 'fn' },
+  { code: '7', label: '7', second: 'DATA', group: 'num', keys: ['7'] },
+  { code: '8', label: '8', second: 'STAT', group: 'num', keys: ['8'] },
+  { code: '9', label: '9', second: 'BOND', group: 'num', keys: ['9'] },
+  { code: 'sub', label: '−', second: 'nPr', group: 'op', keys: ['-'] },
+
+  // Row G — STO 4 5 6 +
+  { code: 'sto', label: 'STO', second: 'ROUND', group: 'mem' },
+  { code: '4', label: '4', second: 'DEPR', group: 'num', keys: ['4'] },
+  { code: '5', label: '5', second: 'Δ%', group: 'num', keys: ['5'] },
+  { code: '6', label: '6', second: 'BRKEVN', group: 'num', keys: ['6'] },
+  { code: 'add', label: '+', second: 'nCr', group: 'op', keys: ['+'] },
+
+  // Row H — RCL 1 2 3 =
+  { code: 'rcl', label: 'RCL', group: 'mem' },
+  { code: '1', label: '1', second: 'DATE', group: 'num', keys: ['1'] },
+  { code: '2', label: '2', second: 'ICONV', group: 'num', keys: ['2'] },
+  { code: '3', label: '3', second: 'PROFIT', group: 'num', keys: ['3'] },
+  { code: 'eq', label: '=', second: 'ANS', group: 'equals', keys: ['='] },
+
+  // Row I — CE|C 0 . +/−  (last column intentionally empty, as on the device)
+  { code: 'onc', label: 'CE|C', second: 'CLR WORK', group: 'clear', keys: ['Escape'] },
+  { code: '0', label: '0', second: 'MEM', group: 'num', keys: ['0'] },
+  { code: 'dot', label: '.', second: 'FORMAT', group: 'num', keys: ['.'] },
+  { code: 'neg', label: '+/−', second: 'RESET', group: 'num', keys: ['n'] },
+];
+
+function renderKeypad(root, onPress) {
+  root.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'keypad';
+  for (const k of LAYOUT) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = `key key-${k.group}`;
+    btn.dataset.code = k.code;
+    btn.setAttribute('aria-label', k.second ? `${k.label} (2nd: ${k.second})` : k.label);
+    const sec = document.createElement('span');
+    sec.className = 'key-2nd-label';
+    sec.textContent = k.second || '';
+    btn.appendChild(sec);
+    const main = document.createElement('span');
+    main.className = 'key-main';
+    main.textContent = k.label;
+    btn.appendChild(main);
+    btn.addEventListener('click', () => {
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 90);
+      onPress(k.code);
+    });
+    grid.appendChild(btn);
+  }
+  root.appendChild(grid);
+  return grid;
+}
+
+/** Map a physical keyboard event to a key code, or null. */
+function keyEventToCode(e) {
+  if (e.key >= '0' && e.key <= '9') return e.key;
+  for (const k of LAYOUT) if (k.keys && k.keys.includes(e.key)) return k.code;
+  return null;
+}
+
+return Object.freeze({ LAYOUT: LAYOUT, renderKeypad: renderKeypad, keyEventToCode: keyEventToCode });
+})();
+window.__mods = __m;
+})();
+</script>
+<script>/* PracCalc Financial - Click-to-change fields (owner's rule: hylhk23/app-specs, Common/
+ * Click-to-change fields requirements v2, FR-UI-20..25). One document-level mechanism for
+ * every field the page has or will have (today: the Size slider in the right-click menu):
+ *  - the mouse wheel over a field that has not been clicked never changes it; the wheel
+ *    scrolls the nearest scrolling area (the menu) instead;
+ *  - a click arms the field: bold text and a 2 px blue outline (D3: not colour alone);
+ *    only the armed field takes the wheel, one step per notch;
+ *  - a click anywhere that is not a field, Tab / Shift+Tab, or the field going away disarms it;
+ *  - the keyboard is never touched (D1); read-only and disabled fields are not fields (D2).
+ * (c) 2026 Law Sir. */
+(function () {
+  'use strict';
+  var FIELD = 'input, select, textarea, [role=slider], [role=spinbutton]';
+  var armed = null;
+
+  function fieldOf(t) {
+    var f = t && t.closest ? t.closest(FIELD) : null;
+    if (!f || f.disabled || f.readOnly || f.getAttribute('aria-disabled') === 'true') return null;
+    if (f.tagName === 'INPUT' && /^(button|submit|reset|checkbox|radio|hidden|file)$/i.test(f.type)) return null;
+    return f;
+  }
+  function valueLabel(f) {          // the slider's value text beside it shows the bold text
+    var n = f && f.nextElementSibling;
+    return n && n.classList && n.classList.contains('size-val') ? n : null;
+  }
+  function disarm() {
+    if (!armed) return;
+    armed.classList.remove('armed');
+    var v = valueLabel(armed);
+    if (v) v.classList.remove('armed-value');
+    armed = null;
+  }
+  function arm(f) {
+    if (armed === f) return;
+    disarm();
+    armed = f;
+    f.classList.add('armed');
+    var v = valueLabel(f);
+    if (v) v.classList.add('armed-value');
+  }
+
+  document.addEventListener('pointerdown', function (e) {
+    var f = fieldOf(e.target);
+    if (f) arm(f); else { var a = armed; disarm(); if (a && a === document.activeElement) a.blur(); }
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') disarm();              // focus moves by keyboard: disarm (D1: no other key)
+  }, true);
+
+  function stepField(f, dir) {
+    if (f.tagName === 'SELECT') {
+      var i = Math.max(0, Math.min(f.options.length - 1, f.selectedIndex + dir));
+      if (i === f.selectedIndex) return false;
+      f.selectedIndex = i;
+    } else if (f.type === 'range' || f.type === 'number') {
+      var step = Number(f.step) || 1, min = f.min === '' ? -Infinity : Number(f.min),
+          max = f.max === '' ? Infinity : Number(f.max);
+      var v = Math.max(min, Math.min(max, (Number(f.value) || 0) + dir * step));
+      if (v === Number(f.value)) return false;
+      f.value = String(v);
+    } else {
+      return false;                              // text boxes: the wheel scrolls their text natively
+    }
+    f.dispatchEvent(new Event('input', { bubbles: true }));
+    f.dispatchEvent(new Event('change', { bubbles: true }));
+    return true;
+  }
+
+  document.addEventListener('wheel', function (e) {
+    var f = fieldOf(e.target);
+    if (!f) return;                              // not a field: normal scrolling
+    if (f !== armed) {                           // not clicked: leave the value alone, let the page scroll
+      if (document.activeElement === f) f.blur();
+      return;                                    // no preventDefault: the scroll must still happen
+    }
+    if (f.tagName === 'TEXTAREA' || (f.tagName === 'INPUT' && !/^(range|number)$/i.test(f.type))) return;
+    e.preventDefault();                          // armed: the wheel changes the value, not the page
+    stepField(f, e.deltaY < 0 ? 1 : -1);
+  }, { passive: false, capture: true });
+
+  // A field that leaves the page (the menu closes) is disarmed.
+  new MutationObserver(function () {
+    if (armed && !document.contains(armed)) armed = null;
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  window.__fieldGuard = { armed: function () { return armed; }, disarm: disarm };
+})();
+
+/* PracCalc Financial - the page: builds the faceplate from the calculator modules (window.__mods,
+ * joined by assemble.py), sends every key through one function (FR-ARC-02), saves the
+ * calculator's memory, applies themes, and handles the PC keyboard, copy and paste.
+ * Structure reused from the owner's Sci-991CWUK 0.5.3 app.js. (c) 2026 Law Sir. */
+(function () {
+  'use strict';
+  var M = window.__mods;
+  var THEMES = window.__themes || { order: ['original'], themes: {} };
+  var INFO = window.__appInfo || { face: [390, 760] };
+  var FACE_W = INFO.face[0], FACE_H = INFO.face[1];
+  var hostSettings = Object.assign({ scale: 1, sound: false, onTop: false, pckeys: false, theme: 'original' },
+                                   window.__hostSettings || {});
+
+  // ---- calculator -------------------------------------------------------------------------------
+  var calc = new M['state.js'].Calculator();
+  var restored = false;
+  try { restored = M['persist.js'].restore(calc, window.__savedState); } catch (e) { calc.reset(); }
+  var dispatch = M['dispatch.js'].createDispatcher(calc);
+  M['display.js'].createDisplay(document.getElementById('display'), calc);
+  M['keypad.js'].renderKeypad(document.getElementById('keypad'), function (code) { press(code); });
+
+  /** FR-ARC-02: every key, from the mouse, the PC keyboard or a paste, goes through here. */
+  function press(code) {
+    click();
+    try {
+      dispatch(code);
+    } catch (e) {
+      log('key ' + code + ': ' + (e && e.stack || e));
+      toast('Internal error; the key was ignored.');
+    }
+    saveSoon(500);
+  }
+
+  // ---- PC keyboard (FR-KEY-01..05): every faceplate key has a PC key -----------------------------
+  var PC_KEYS = {
+    cpt: 'c', enter: 'Enter', up: '↑', down: '↓', onoff: 'F12',
+    '2nd': 's', CF: 'F2', NPV: 'F3', IRR: 'F4', right: 'Bksp',
+    N: 'F5', IY: 'F6', PV: 'F7', PMT: 'F8', FV: 'F9',
+    pct: '%', sqrt: 'r', square: 't', inv: 'i', div: '/',
+    INV: 'v', lparen: '(', rparen: ')', pow: '^', mul: '*',
+    ln: 'l', '7': '7', '8': '8', '9': '9', sub: '-',
+    sto: 'm', '4': '4', '5': '5', '6': '6', add: '+',
+    rcl: 'k', '1': '1', '2': '2', '3': '3', eq: '=',
+    onc: 'Esc', '0': '0', dot: '.', neg: 'n'
+  };
+  var KEY_TO_CODE = {
+    c: 'cpt', Enter: 'enter', ArrowUp: 'up', ArrowDown: 'down', F12: 'onoff',
+    s: '2nd', F2: 'CF', F3: 'NPV', F4: 'IRR', Backspace: 'right', ArrowRight: 'right',
+    F5: 'N', F6: 'IY', F7: 'PV', F8: 'PMT', F9: 'FV',
+    '%': 'pct', r: 'sqrt', t: 'square', i: 'inv', '/': 'div',
+    v: 'INV', '(': 'lparen', ')': 'rparen', '^': 'pow', '*': 'mul',
+    l: 'ln', '-': 'sub', m: 'sto', '+': 'add', k: 'rcl', '=': 'eq',
+    Escape: 'onc', '.': 'dot', n: 'neg', o: 'onoff'          // o: ON/OFF where the browser keeps F12
+  };
+  for (var d = 0; d <= 9; d++) KEY_TO_CODE[String(d)] = String(d);
+
+  function keyCode(e) {
+    var k = e.key;
+    if (k && k.length === 1 && /[A-Z]/.test(k) && !e.shiftKey) k = k.toLowerCase();   // Caps Lock
+    return Object.prototype.hasOwnProperty.call(KEY_TO_CODE, k) ? KEY_TO_CODE[k] : null;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (document.getElementById('sci-menu')) return;      // the menu has the keyboard
+    if (e.target && e.target.matches && e.target.matches('input, textarea, select')) return;
+    if (e.ctrlKey && !e.altKey && !e.metaKey) {
+      var lk = (e.key || '').toLowerCase();
+      if (lk === 'c') { e.preventDefault(); copyResult(); }
+      return;                                              // Ctrl+V arrives as a paste event
+    }
+    if (e.altKey || e.metaKey) return;                     // leave Alt+F4 and the like alone
+    if (e.key === 'F1') { e.preventDefault(); window.hostWindow.help(); return; }
+    if (e.key === 'q') { e.preventDefault(); press('2nd'); press('cpt'); flash('cpt'); return; }   // 2ND QUIT
+    var code = keyCode(e);
+    if (!code) return;
+    e.preventDefault();
+    press(code);
+    flash(code);
+  });
+
+  // Small punctuation and arrows drawn as shapes (22 x 22 box), not font text.
+  var GLYPHS = {
+    div: '<line x1="5" y1="11" x2="17" y2="11"/><circle class="fill" cx="11" cy="5.5" r="1.8"/><circle class="fill" cx="11" cy="16.5" r="1.8"/>',
+    mul: '<line x1="6" y1="6" x2="16" y2="16"/><line x1="16" y1="6" x2="6" y2="16"/>',
+    sub: '<line x1="5" y1="11" x2="17" y2="11"/>',
+    add: '<line x1="5" y1="11" x2="17" y2="11"/><line x1="11" y1="5" x2="11" y2="17"/>',
+    eq: '<line x1="5" y1="8" x2="17" y2="8"/><line x1="5" y1="14" x2="17" y2="14"/>',
+    dot: '<circle class="fill" cx="11" cy="15" r="2.4"/>',
+    lparen: '<path d="M13.5 3 Q7 11 13.5 19"/>',
+    rparen: '<path d="M8.5 3 Q15 11 8.5 19"/>',
+    up: '<line x1="11" y1="18" x2="11" y2="4"/><path d="M5.5 9.5 L11 4 L16.5 9.5"/>',
+    down: '<line x1="11" y1="4" x2="11" y2="18"/><path d="M5.5 12.5 L11 18 L16.5 12.5"/>',
+    right: '<line x1="4" y1="11" x2="18" y2="11"/><path d="M12.5 5.5 L18 11 L12.5 16.5"/>'
+  };
+  var keyEls = {};
+  Array.prototype.forEach.call(document.querySelectorAll('.key'), function (b) {
+    var code = b.dataset.code;
+    keyEls[code] = b;
+    if (GLYPHS[code]) {
+      var main = b.querySelector('.key-main');
+      main.innerHTML = '<svg class="glyph" viewBox="0 0 22 22" aria-hidden="true">' + GLYPHS[code] + '</svg>';
+      main.dataset.glyph = code;
+    }
+    var pk = document.createElement('span');
+    pk.className = 'pckey';
+    pk.textContent = PC_KEYS[code] || '';
+    b.appendChild(pk);
+    b.title = 'PC key: ' + (PC_KEYS[code] || '');
+    b.tabIndex = -1;                                       // the calculator keys are not Tab stops
+  });
+  function flash(code) {
+    var b = keyEls[code];
+    if (!b) return;
+    b.classList.add('pressed');
+    setTimeout(function () { b.classList.remove('pressed'); }, 90);
+  }
+
+  // ---- copy and paste (FR-CLP-01..05) --------------------------------------------------------
+  function resultText() {
+    var d = calc.getDisplay();
+    if (calc.powerOff || calc.error || !d.value) return '';
+    var t = String(d.value).replace(/,/g, '').trim();
+    return /^-?\d+(\.\d+)?(E-?\d+)?$/.test(t) ? t : '';
+  }
+  function copyResult() {
+    var t = resultText();
+    if (!t) { toast('Nothing to copy.'); return false; }
+    var ta = document.createElement('textarea');
+    ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.left = '-1000px';
+    document.body.appendChild(ta); ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    ta.remove();
+    toast(ok ? 'Copied ' + t : 'Could not copy.');
+    return ok;
+  }
+  var MAX_DIGITS = 10;
+  /** Type a pasted number as key presses. Returns '' when done, else the reason it was refused. */
+  function pasteText(text) {
+    if (calc.powerOff) return 'The calculator is off.';
+    var t = String(text || '').replace(/[\s,]/g, '').replace(/[−–]/g, '-');
+    if (!t) return 'The clipboard is empty.';
+    var m = /^([+-]?)(\d*)(\.?)(\d*)$/.exec(t);
+    if (!m || (m[2] + m[4]) === '') return 'Paste accepts one plain number, such as -1234.56.';
+    var digits = (m[2] + m[4]).replace(/^0+(?=\d)/, '');
+    if (digits.length > MAX_DIGITS) return 'The number has more than ' + MAX_DIGITS + ' digits.';
+    var s = (m[2].replace(/^0+(?=\d)/, '') || (m[4] ? '0' : '')) + m[3] + m[4];
+    for (var i = 0; i < s.length; i++) press(s[i] === '.' ? 'dot' : s[i]);
+    if (m[1] === '-') press('neg');
+    return '';
+  }
+  document.addEventListener('paste', function (e) {
+    if (document.getElementById('sci-menu')) return;
+    var text = e.clipboardData ? e.clipboardData.getData('text') : '';
+    e.preventDefault();
+    var why = pasteText(text);
+    toast(why || 'Pasted.');
+  });
+  function pasteFromMenu() {
+    if (!navigator.clipboard || !navigator.clipboard.readText) { toast('Press Ctrl+V to paste.'); return; }
+    navigator.clipboard.readText().then(function (t) { var why = pasteText(t); toast(why || 'Pasted.'); },
+                                        function () { toast('Press Ctrl+V to paste.'); });
+  }
+
+  // ---- themes (FR-UI-05) -----------------------------------------------------------------------
+  var GROUPS = ['control', 'second', 'ws', 'tvm', 'fn', 'op', 'mem', 'equals', 'num', 'clear'];
+  function applyTheme(id) {
+    var t = THEMES.themes[id] || THEMES.themes[THEMES.order[0]];
+    if (!t) return;
+    var r = document.documentElement.style;
+    var map = { case: '--case', rim: '--rim', brand: '--brand', brand2: '--brand2', bezel: '--bezel',
+                lcdBg: '--lcd-bg', lcdInk: '--lcd-ink', lcdLabel: '--lcd-label', lcdOff: '--lcd-off' };
+    Object.keys(map).forEach(function (k) { r.setProperty(map[k], t[k]); });
+    GROUPS.forEach(function (g) {
+      var k = t.keys[g];
+      r.setProperty('--' + g + '-bg', k.bg); r.setProperty('--' + g + '-fg', k.fg); r.setProperty('--' + g + '-lg', k.lg);
+    });
+    document.documentElement.dataset.theme = id;
+  }
+
+  // ---- sound, toast, saving, log ---------------------------------------------------------------
+  var audio = null;
+  function click() {
+    if (!hostSettings.sound) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = 'square'; o.frequency.value = 1800; g.gain.value = 0.04;
+      o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + 0.012);
+    } catch (e) { /* no audio */ }
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1600);
+  }
+  var saveTimer = null;
+  function saveNow() {
+    try { window.hostWindow.setState(M['persist.js'].snapshot(calc)); } catch (e) { /* host absent */ }
+  }
+  function saveSoon(ms) { clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, ms); }
+  window.addEventListener('beforeunload', saveNow);
+  function log(msg) { try { window.pywebview.api.log(String(msg)); } catch (e) { /* no host */ } }
+
+  // ---- scale -------------------------------------------------------------------------------------
+  function fitZoom() {
+    var z = Math.min(window.innerWidth / FACE_W, window.innerHeight / FACE_H) || 1;
+    if (window.__web) z = Math.min(z * 0.97, 1.6);           // web: a small margin, not huge on big screens
+    document.getElementById('scale-root').style.zoom = z;
+  }
+  window.addEventListener('resize', fitZoom);
+  fitZoom();
+
+  if (window.__web) {                                       // web: a menu button for touch screens
+    var mb = document.createElement('button');
+    mb.id = 'web-menu-btn';
+    mb.type = 'button';
+    mb.title = 'Menu';
+    mb.setAttribute('aria-label', 'Menu');
+    mb.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="4.5" r="2.2"/><circle cx="11" cy="11" r="2.2"/><circle cx="11" cy="17.5" r="2.2"/></svg>';
+    mb.addEventListener('click', function (e) {
+      var r = mb.getBoundingClientRect();
+      if (window.__openMenu) window.__openMenu(Math.max(8, r.right - 260), r.bottom + 4);
+      e.stopPropagation();
+    });
+    document.getElementById('case').appendChild(mb);
+  }
+  applyTheme(hostSettings.theme);
+  document.body.classList.toggle('showpc', !!hostSettings.pckeys);
+
+  // API used by bridge.js (right-click menu) and the tests
+  window.__calc = {
+    settings: function () { return Object.assign({}, hostSettings); },
+    set: function (k, v) {
+      hostSettings[k] = v;
+      if (k === 'pckeys') document.body.classList.toggle('showpc', !!v);
+      try { window.hostWindow.setSettings(hostSettings); } catch (e) { /* */ }
+    },
+    setTheme: function (id) {
+      if (!THEMES.themes[id]) return;
+      applyTheme(id);
+      this.set('theme', id);
+    },
+    applyScale: function (s) {
+      hostSettings.scale = s;
+      try {
+        window.hostWindow.setScale(s).then(function (r) {
+          if (r && r.scale) { hostSettings.scale = r.scale; window.hostWindow.setSettings(hostSettings); }
+        });
+      } catch (e) { /* */ }
+    },
+    click: click, copyResult: copyResult, pasteText: pasteText, pasteFromMenu: pasteFromMenu,
+    resultText: resultText, press: press, calc: calc, restored: restored, PC_KEYS: PC_KEYS,
+    KEY_TO_CODE: KEY_TO_CODE, toast: toast, saveNow: saveNow
+  };
+})();
+
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
+</body>
+</html>

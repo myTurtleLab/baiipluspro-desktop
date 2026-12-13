@@ -6,6 +6,8 @@
 - **Made for practice:** every key has a PC-keyboard shortcut, results copy with Ctrl+C, the memory and worksheet values are kept between sessions, and five colour themes are easy on the eyes.
 - **Private and simple:** works offline, no account, no ads, no installer and no admin rights. Unzip and run.
 
+**Try it now in your browser: https://myturtlelab.github.io/baplusii-desktop/** (computer, tablet or phone; installable, works offline after the first visit). Or download the Windows desktop app from [`release/`](release/).
+
 PracCalc is a brand of Neo Time Consulting, used under licence.
 
 <p align="center"><img src="docs/images/praccalc-financial-original.png" alt="PracCalc Financial showing a monthly mortgage payment of -1,199.10" width="300"></p>
@@ -16,10 +18,20 @@ PracCalc is a brand of Neo Time Consulting, used under licence.
 <em>Five themes (right-click &gt; Theme): Original Night, Graphite Teal, Mist Light, Powder Blue, Royal Blue. Every text reaches 4.5:1 contrast.</em></p>
 
 ## Status
-Version 0.1.0 (2026-12-13): first build. 281 automated checks pass (see the test report in docs/). Not yet run on real Windows; see the known limitations in the spec.
+Version 0.1.1 (2026-12-13): desktop app and web version. 289 automated checks pass (see the test report in docs/). Not yet run on real Windows; see the known limitations in the spec.
 
-## Download and run
-1. Download `release/PracCalcFinancial-portable-win64-v0.1.0.zip`; right-click > Properties > Unblock.
+## Web version
+The [`web/`](web/) folder is the browser version, published on GitHub Pages at **https://myturtlelab.github.io/baplusii-desktop/**. It is built by `tools/build_web.py` from the same source as the desktop app, so both have the same calculator and version number.
+
+<p align="center"><img src="docs/images/praccalc-financial-web-phone.png" alt="PracCalc Financial web version on a phone" width="240"></p>
+
+- **Install it:** open the page and choose "Install app" or "Add to Home screen" in the browser's menu. After the first visit it works offline.
+- **Use it with no internet at all:** download [`web/praccalc-financial.html`](web/praccalc-financial.html) (one file) and open it in a browser.
+- **Menu:** on a phone or tablet, tap the menu button (three dots, top right); on a computer, right-click.
+- **Privacy:** settings and the calculator's memory stay in your browser's local storage on your device. GitHub Pages may log visitors' IP addresses.
+
+## Download and run (Windows desktop)
+1. Download `release/PracCalcFinancial-portable-win64-v0.1.1.zip`; right-click > Properties > Unblock.
 2. Unzip, open `PracCalcFinancial`, double-click `run.bat`.
 
 Needs Windows 10/11 64-bit with the Microsoft Edge WebView2 Runtime (built into Windows 11).
@@ -132,7 +144,7 @@ The other worksheets work the same way: the key opens a worksheet in `worksheets
 `python tools/retest.py --coverage` runs every suite and writes a dated report in `build/`:
 - T-UP: FinCalc's 130 tests, unchanged
 - T-FRESH: freshtemp-labs/ba2plus-calculator's 82 tests rewritten as own key sequences
-- T-OWN, T-HOST, T-UI: own engine, host and headless-page tests
+- T-OWN, T-HOST, T-UI, T-WEB: own engine, host, headless-page and web-version tests
 
 Needs Node.js 20+ and `pip install -r requirements-dev.txt` (+ `playwright install chromium`, or Microsoft Edge on Windows).
 

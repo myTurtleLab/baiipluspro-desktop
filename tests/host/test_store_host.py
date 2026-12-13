@@ -138,7 +138,8 @@ def test_api_window_calls(tmp_path):
 def test_user_facing_text_names_no_maker_or_model():
     """IP rule: no calculator maker or model in About, Help, the page or the themes."""
     page = host.build_html(ROOT / "praccalc_fin" / "ui", ROOT / "src", store.DEFAULTS)
-    visible = host.about_text() + host.help_text() + (ROOT / "praccalc_fin" / "ui" / "index.html").read_text(encoding="utf-8")
+    visible = (host.about_text() + host.help_text() + host.about_text(web=True) + host.help_text(web=True)
+               + (ROOT / "praccalc_fin" / "ui" / "index.html").read_text(encoding="utf-8"))
     visible += (ROOT / "praccalc_fin" / "ui" / "themes.json").read_text(encoding="utf-8")
     for word in ("Texas", "TI ", "BA II", "BAII", "BA-II", "BA2", "Instruments"):
         assert word not in visible, word
@@ -149,3 +150,15 @@ def test_startup_size_follows_saved_scale(tmp_path):
     st = store.Store(tmp_path)
     st.set_settings({"scale": 0.5})
     assert host.Api(st, FakeWin()).startup_size() == (195, 380)
+
+
+def test_web_pages_build_and_differ_only_where_they_should():
+    ui, src = ROOT / "praccalc_fin" / "ui", ROOT / "src"
+    hosted = host.build_html(ui, src, store.DEFAULTS, None, web="hosted")
+    single = host.build_html(ui, src, store.DEFAULTS, None, web="download")
+    assert "window.__web=true" in hosted and "window.__web=true" in single
+    assert "manifest-src 'self'; worker-src 'self'" in hosted and "worker-src" not in single
+    assert "localStorage" in hosted and "window.__hostSettings={" not in hosted
+    assert "(web)" in host.about_text(web=True) and "local storage" in host.about_text(web=True)
+    with pytest.raises(ValueError):
+        host.build_html(ui, src, store.DEFAULTS, None, web="other")

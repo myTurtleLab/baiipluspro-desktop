@@ -5,6 +5,9 @@
  * fields rule through fieldguard.js. */
 (function () {
   'use strict';
+  // Web version (0.1.1): window.__web is set by the web build; there the page has no desktop
+  // window, so drag, corner resize, keep on top, size, minimise and exit are left out.
+  var WEB = !!window.__web;
 
   var apiReady = new Promise(function (resolve) {
     if (window.pywebview && window.pywebview.api) { resolve(window.pywebview.api); return; }
@@ -80,7 +83,7 @@
     window.removeEventListener('mousemove', onMove);
     window.removeEventListener('mouseup', onUp);
   }
-  document.addEventListener('mousedown', function (e) {
+  if (!WEB) document.addEventListener('mousedown', function (e) {
     if (e.button !== 0) return;
     if (e.target.closest('.key') || e.target.closest('.sci-grip') || e.target.closest('#sci-menu')) return;
     e.preventDefault();
@@ -123,7 +126,7 @@
   ].join('');
   document.head.appendChild(css);
 
-  ['nw', 'ne', 'sw', 'se'].forEach(function (c) {
+  if (!WEB) ['nw', 'ne', 'sw', 'se'].forEach(function (c) {
     var g = document.createElement('div');
     g.className = 'sci-grip ' + c;
     g.title = 'Drag to change the size';
@@ -199,7 +202,7 @@
       menu.appendChild(item(TH.themes[id].name, function () { if (app()) app().setTheme(id); }, st.theme === id, 'menuitemradio'));
     });
     menu.appendChild(document.createElement('hr'));
-    menu.appendChild(item('Keep on top', function () {
+    if (!WEB) menu.appendChild(item('Keep on top', function () {
       var on = !settings().onTop;
       if (app()) app().set('onTop', on);
       window.hostWindow.setOnTop(on);
@@ -213,6 +216,12 @@
     menu.appendChild(item('Copy display (Ctrl+C)', function () { if (app()) app().copyResult(); }));
     menu.appendChild(item('Paste a number (Ctrl+V)', function () { if (app()) app().pasteFromMenu(); }));
     menu.appendChild(document.createElement('hr'));
+    if (WEB) {
+      if (info.download) menu.appendChild(item('Download for offline use (one HTML file)', function () { window.hostWindow.openLink(info.download); }));
+      if (info.desktop) menu.appendChild(item('Windows desktop app', function () { window.hostWindow.openLink(info.desktop); }));
+      placeMenu(x, y);
+      return;
+    }
     // Size: a horizontal slider (0.1.1). The window changes size when the slider is released
     // (mouse) or at each arrow-key step; the number beside it follows while dragging.
     var cur = Math.round((st.scale || 1) * 100);
@@ -252,6 +261,10 @@
     menu.appendChild(document.createElement('hr'));
     menu.appendChild(item('Minimise', function () { window.hostWindow.minimize(); }));
     menu.appendChild(item('Exit', function () { window.hostWindow.close(); }));
+    placeMenu(x, y);
+  }
+
+  function placeMenu(x, y) {
     document.body.appendChild(menu);
     var w = menu.offsetWidth, h = menu.offsetHeight;
     var vw = window.innerWidth, vh = window.innerHeight;
@@ -307,7 +320,9 @@
     menu.style.top = Math.max(8, Math.min(parseFloat(menu.style.top) || 8, window.innerHeight - h - 8)) + 'px';
   });
 
+  window.__openMenu = openMenu;
   window.addEventListener('load', function () {
+    if (WEB) return;
     requestAnimationFrame(function () {
       requestAnimationFrame(function () { fire('ready'); });
     });
