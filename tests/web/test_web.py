@@ -63,8 +63,9 @@ def test_web_folder_is_built_from_the_current_source():
 def test_files_manifest_and_checksum():
     for name in ("index.html", "praccalc-financial.html", "praccalc-financial.html.sha256", "manifest.webmanifest",
                  "sw.js", ".nojekyll", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
-                 "README.md", "LICENSE.md", "THIRD-PARTY-NOTICES.txt"):
+                 "README.md", "LICENSE.md", "THIRD-PARTY-NOTICES.txt", "images/web-phones.png"):
         assert (WEB / name).is_file(), name
+    assert "images/web-phones.png" in (WEB / "README.md").read_text(encoding="utf-8")
     m = json.loads((WEB / "manifest.webmanifest").read_text(encoding="utf-8"))
     assert m["display"] == "fullscreen" and m["display_override"] == ["fullscreen", "standalone"]  # FR-WEB-13
     assert m["id"] == "./" and {i["sizes"] for i in m["icons"]} == {"192x192", "512x512"}

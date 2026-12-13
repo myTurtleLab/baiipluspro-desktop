@@ -2,6 +2,9 @@
 
 **Practise the financial calculator before exam day.** PracCalc Financial is a free practice calculator for students preparing for professional exams such as the CFA®, FRM® and CMA® exams. Its keys and two-line prompted worksheets work the same way as mainstream financial calculators such as the TI BA II Plus™ Professional, so students can learn the key sequences and get used to the calculator before they sit the exam with the real one.
 
+<p align="center"><img src="images/web-phones.png" alt="PracCalc Financial on a phone in three themes: a monthly mortgage payment of -1,798.65 in Original Night, the menu with Full screen in Mist Light, and an NPV of 227.65 in Royal Blue" width="760"></p>
+<p align="center"><sub>On a phone, full screen. Left: 30-year mortgage of 300,000 at 6 % a year, monthly payment. Middle: the menu (three dots). Right: NPV at 10 % of -1,000 now and 400, 500, 600 over three years.</sub></p>
+
 ## Open it
 **https://myturtlelab.github.io/baiipluspro-html/** - in any modern browser on a computer, tablet or phone. Tap the menu button (three dots, top right), or right-click on a computer; every key also has a PC-keyboard key (F1 lists them). Windows desktop app: https://github.com/myTurtleLab/baiipluspro-desktop/tree/main/release
 

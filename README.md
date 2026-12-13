@@ -23,7 +23,8 @@ Version 0.1.4 (2026-12-13): desktop app and web version. 298 automated checks pa
 ## Web version
 The browser version is published from its own repository, [myTurtleLab/baiipluspro-html](https://github.com/myTurtleLab/baiipluspro-html), at **https://myturtlelab.github.io/baiipluspro-html/**. It is built by `tools/build_web.py` from the same source as the desktop app, so both have the same calculator and version number; the [`web/`](web/) folder here is the same build, kept for the tests.
 
-<p align="center"><img src="docs/images/praccalc-financial-web-phone.png" alt="PracCalc Financial web version on a phone" width="240"></p>
+<p align="center"><img src="docs/images/web-phones.png" alt="PracCalc Financial web version on a phone in three themes: a mortgage payment, the menu with Full screen, and an NPV" width="720"><br>
+<sub>Web version on a phone, full screen (0.1.4). Left: 30-year mortgage of 300,000 at 6 % a year, monthly payment. Middle: the menu. Right: NPV at 10 %. Retake with <code>tools/web_screenshots.py</code>.</sub></p>
 
 - **Menu:** on a phone or tablet, tap the menu button (three dots, top right); on a computer, right-click.
 - **Privacy:** settings and the calculator's memory stay in your browser's local storage on your device. GitHub Pages may log visitors' IP addresses.
