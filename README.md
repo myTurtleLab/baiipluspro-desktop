@@ -18,7 +18,7 @@ PracCalc is a brand of Neo Time Consulting, used under licence.
 <em>Five themes (right-click &gt; Theme): Original Night, Graphite Teal, Mist Light, Powder Blue, Royal Blue. Every text reaches 4.5:1 contrast.</em></p>
 
 ## Status
-Version 0.1.4 (2026-12-13): desktop app and web version. 298 automated checks pass (see the test report in docs/). Not yet run on real Windows; see the known limitations in the spec.
+Version 0.1.4 (2026-12-13): desktop app and web version. 331 automated checks pass (see the test report in docs/). Checked against every worked example of the BA II Plus Professional guidebook: 25 of 35 examples give every printed answer; the 27 differences found are listed in the guidebook test report and the spec. Not yet run on real Windows; see the known limitations in the spec.
 
 ## Web version
 The browser version is published from its own repository, [myTurtleLab/baiipluspro-html](https://github.com/myTurtleLab/baiipluspro-html), at **https://myturtlelab.github.io/baiipluspro-html/**. It is built by `tools/build_web.py` from the same source as the desktop app, so both have the same calculator and version number; the [`web/`](web/) folder here is the same build, kept for the tests.
@@ -176,6 +176,7 @@ The other worksheets work the same way: the key opens a worksheet in `worksheets
 `python tools/retest.py --coverage` runs every suite and writes a dated report in `build/`:
 - T-UP: FinCalc's 130 tests, unchanged
 - T-FRESH: freshtemp-labs/ba2plus-calculator's 82 tests rewritten as own key sequences
+- T-GUIDE: every worked example and described feature of the BA II Plus Professional guidebook, key by key; differences recorded as known defects ([report](docs/PracCalc%20Financial%20guidebook%20test%20report_write%20up_v1.md))
 - T-OWN, T-HOST, T-UI, T-WEB: own engine, host, headless-page and web-version tests
 
 Needs Node.js 20+ and `pip install -r requirements-dev.txt` (+ `playwright install chromium`, or Microsoft Edge on Windows).

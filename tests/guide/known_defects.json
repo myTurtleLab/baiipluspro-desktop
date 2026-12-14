@@ -1,0 +1,212 @@
+{
+  "about": "Differences from the BA II PLUS PROFESSIONAL Guidebook found by T-GUIDE (13 Dec 2026, app 0.1.4). Severity: high = a wrong or missing answer, or lost data; medium = a described feature that does not work as described; low = display or error-message difference. Cases listed here run as 'todo' in tests/guide/guide.test.js.",
+  "defects": {
+    "D-01": {
+      "severity": "medium",
+      "pages": "4, 5",
+      "title": "Default is 4 decimals, not 2; RESET returns to 4",
+      "cause": "state.js sets decimals = 4 (from FinCalc 1.1.0)"
+    },
+    "D-02": {
+      "severity": "low",
+      "pages": "6",
+      "title": "RESET ENTER does not show RST 0.00",
+      "cause": "the reset confirm closes to a plain 0 display"
+    },
+    "D-03": {
+      "severity": "low",
+      "pages": "26-40",
+      "title": "2ND QUIT keeps the last number instead of showing 0.00",
+      "cause": "quitWorksheet keeps the x register"
+    },
+    "D-04": {
+      "severity": "medium",
+      "pages": "4",
+      "title": "FORMAT: order DEC, Chn, DEG instead of DEC, DEG, date, separator, Chn; no US/Eur date or separator setting",
+      "cause": "FORMAT worksheet has three fields only"
+    },
+    "D-05": {
+      "severity": "low",
+      "pages": "5",
+      "title": "2ND CLR WORK in FORMAT does not reset the formats",
+      "cause": "clearWork has no FORMAT case"
+    },
+    "D-06": {
+      "severity": "high",
+      "pages": "24",
+      "title": "RCL then a TVM key stores the displayed value in that variable (data lost) instead of showing it",
+      "cause": "dispatch.js cancels RCL on any non-digit key, so the TVM key then stores"
+    },
+    "D-07": {
+      "severity": "medium",
+      "pages": "12, 82",
+      "title": "2ND CLR WORK in the Memory worksheet does not clear the 10 memories",
+      "cause": "clearWork has no MEM case"
+    },
+    "D-08": {
+      "severity": "medium",
+      "pages": "13-14",
+      "title": "Constant calculations (2ND K) not implemented",
+      "cause": "dispatch.js: 2ND % is reserved and does nothing"
+    },
+    "D-09": {
+      "severity": "low",
+      "pages": "10, 96",
+      "title": "70! gives 1.20e+100 instead of Error 2; results beyond 9.9999999999999E99 are not Error 1",
+      "cause": "no range checks on unary results"
+    },
+    "D-10": {
+      "severity": "low",
+      "pages": "11",
+      "title": "Scientific notation shown as 1.00e+11 instead of mantissa, space, exponent",
+      "cause": "format.js uses toExponential"
+    },
+    "D-11": {
+      "severity": "low",
+      "pages": "10, 96",
+      "title": "No Error 3 above 15 levels of parentheses",
+      "cause": "no depth limit"
+    },
+    "D-12": {
+      "severity": "high",
+      "pages": "24, 87",
+      "title": "AMORT BAL, PRN and INT differ from the calculator by cents (1 cent over 9 payments, 18 cents over 60)",
+      "cause": "engine/amort.js does not round PMT and each period's interest to the display decimals as the guidebook's algorithm does (p.87)"
+    },
+    "D-13": {
+      "severity": "medium",
+      "pages": "40",
+      "title": "2ND xP/Y does not work inside a worksheet (P2 = 5 xP/Y stays 5)",
+      "cause": "timesPY acts in standard mode only"
+    },
+    "D-14": {
+      "severity": "medium",
+      "pages": "23",
+      "title": "2ND CLR WORK does not reset P/Y and C/Y to 1, or BGN to END",
+      "cause": "clearWork has no PY or BGN case"
+    },
+    "D-15": {
+      "severity": "low",
+      "pages": "96",
+      "title": "Out-of-range entries are clamped or accepted instead of an error: DEC 10 (Error 4), P/Y = 0 (Error 4), P2 < P1 (Error 2), frequency over 9,999 (Error 4), salvage over cost (Error 2)",
+      "cause": "field setters clamp values"
+    },
+    "D-16": {
+      "severity": "high",
+      "pages": "41-42, 49",
+      "title": "Cash flow: no PB and DPB (payback, discounted payback), no RI and MOD (modified IRR)",
+      "cause": "not in FinCalc 1.1.0 (phase P2 item)"
+    },
+    "D-17": {
+      "severity": "medium",
+      "pages": "50",
+      "title": "Cash flow: down from an unentered C01 = 0 does not reach F01, so zero flows must be keyed as 0 ENTER",
+      "cause": "a cash-flow group is created only by ENTER"
+    },
+    "D-18": {
+      "severity": "high",
+      "pages": "54, 58",
+      "title": "Bond: AI shows 0.00 until CPT (it should compute when shown); no modified duration (DUR)",
+      "cause": "AI is an output computed on CPT only; DUR not in FinCalc 1.1.0"
+    },
+    "D-19": {
+      "severity": "medium",
+      "pages": "61-62",
+      "title": "Depreciation: down after RDV goes to the method, not YR, and CPT on YR does not add a year",
+      "cause": "worksheet wraps to its first field; YR has no compute"
+    },
+    "D-20": {
+      "severity": "low",
+      "pages": "59",
+      "title": "Depreciation: French declining balance (DBF) not offered",
+      "cause": "not in FinCalc 1.1.0"
+    },
+    "D-21": {
+      "severity": "medium",
+      "pages": "67",
+      "title": "Statistics EXP shows b as the growth exponent (0.07) instead of b in Y = a b^X (1.07)",
+      "cause": "statistics.js reports the slope of ln(Y) for EXP"
+    },
+    "D-22": {
+      "severity": "low",
+      "pages": "66",
+      "title": "Statistics: method after reset is 1-V, not LIN; sums come before a, b, r, X', Y'",
+      "cause": "field order and default from FinCalc 1.1.0"
+    },
+    "D-23": {
+      "severity": "high",
+      "pages": "72-74",
+      "title": "Percent change: #PD starts at 0, not 1, so %CH and NEW give Error 5 or a wrong value",
+      "cause": "worksheets.js delta.PD default 0"
+    },
+    "D-24": {
+      "severity": "low",
+      "pages": "54, 77",
+      "title": "Bond and Date default dates are 01-01-2020, not 12-31-1990",
+      "cause": "defaults from FinCalc 1.1.0"
+    },
+    "D-25": {
+      "severity": "low",
+      "pages": "77",
+      "title": "A computed date shows no day of the week",
+      "cause": "date display has no weekday"
+    },
+    "D-26": {
+      "severity": "low",
+      "pages": "8",
+      "title": "The 2ND RAND legend is not printed on the faceplate (RAND works as 2ND ÷)",
+      "cause": "keypad.js gives ÷ no 2nd label"
+    },
+    "D-27": {
+      "severity": "low (to confirm)",
+      "pages": "9",
+      "title": "INV or 2ND HYP followed by the SIN, COS or TAN key without 2ND (as page 9 prints) gives ( ) yˣ, not the inverse or hyperbolic function; INV 2ND SIN works",
+      "cause": "INV and HYP do not make the next ( ) yˣ key act as SIN COS TAN; to confirm on the physical calculator (O-09)"
+    }
+  },
+  "cases": {
+    "G1-06": "D-04 FORMAT order",
+    "G1-08": "D-15 DEC 10 accepted as 9",
+    "G1-10": "D-04 no separator format",
+    "G1-11": "D-04 no date format",
+    "G1-12": "D-05",
+    "G1-13": "D-02 RST not shown",
+    "G1-14": "D-01 DEC 4 after reset",
+    "G1-17": "D-07",
+    "G1-18": "D-08 no constant K",
+    "G1-19": "D-08 no constant K",
+    "G1-21": "D-09",
+    "G1-22": "D-10",
+    "G1-25": "D-11",
+    "G1-27": "D-27 to confirm on the calculator",
+    "G2-02": "D-03 QUIT keeps last number",
+    "G2-03": "D-02 RST not shown",
+    "G2-04": "D-02, D-03",
+    "G2-06": "D-02 RST not shown",
+    "G2-07": "D-02 RST not shown",
+    "G2-08": "D-02 RST not shown",
+    "G2-09": "D-02 RST not shown",
+    "G2-10": "D-02 RST not shown",
+    "G2-11": "D-02 RST not shown",
+    "G2-12": "D-02, D-12 amortization cents",
+    "G2-13": "D-02, D-13 xP/Y in AMORT, D-12",
+    "G2-14": "D-06 RCL N overwrites N",
+    "G2-15": "D-14",
+    "G2-16": "D-15",
+    "G2-17": "D-15",
+    "G3-01": "D-16 no PB DPB RI MOD",
+    "G3-02": "D-02, D-17 zero cash flow",
+    "G3-04": "D-15",
+    "G4-01": "D-24, D-18 AI 0.00 and no DUR",
+    "G5-01": "D-19 YR after RDV",
+    "G5-02": "D-19 CPT on YR",
+    "G5-03": "D-20 no DBF",
+    "G5-04": "D-15",
+    "G6-02": "D-21 EXP b",
+    "G6-05": "D-22",
+    "G7-01": "D-23 #PD default 0",
+    "G7-03": "D-23 #PD default 0",
+    "G7-06": "D-24 default date",
+    "G7-07": "D-25 no weekday"
+  }
+}

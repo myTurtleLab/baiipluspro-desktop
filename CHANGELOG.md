@@ -1,5 +1,12 @@
 # PracCalc Financial - version history
 
+## Tests after 0.1.4 (2026-12-13) - no app change
+- New test suite T-GUIDE: every worked example of the BA II PLUS PROFESSIONAL Guidebook, key by key,
+  and every feature it describes (80 cases). 25 of 35 examples give every printed answer; 75 of 101
+  answers reached. 27 differences recorded (5 high: RCL with a TVM key overwrites it, amortization
+  cents, no PB/DPB/MOD, bond AI and DUR, percent change #PD default). See
+  docs/PracCalc Financial guidebook test report_write up_v1.md.
+
 ## 0.1.4 (2026-12-13) - full screen on phones (web version)
 - Changed: installed from the web page, the app opens full screen, without the phone's status and
   navigation bars (swipe from the edge to show them), as in PracCalc scientific.
