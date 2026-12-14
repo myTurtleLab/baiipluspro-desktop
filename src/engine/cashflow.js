@@ -130,3 +130,21 @@ export function payback(flows, ratePercent = 0) {
   }
   return NaN;
 }
+
+/**
+ * Modified internal rate of return in percent (PracCalc Financial 0.1.5; guidebook p.88):
+ * MOD = (-NPV(positive flows, RI) / NPV(negative flows, I))^(1/N) x (1 + RI) - 1, N = number of
+ * periods after CF0. NaN without both an inflow and an outflow.
+ */
+export function mirr(flows, financePercent, reinvestPercent) {
+  const N = flows.length - 1;
+  if (N < 1 || !hasSignChange(flows)) return NaN;
+  const pos = flows.map((v) => (v > 0 ? v : 0));
+  const neg = flows.map((v) => (v < 0 ? v : 0));
+  const top = npv(reinvestPercent, pos);
+  const bottom = npv(financePercent, neg);
+  if (bottom === 0) return NaN;
+  const ratio = -top / bottom;
+  if (!(ratio > 0)) return NaN;
+  return (Math.pow(ratio, 1 / N) * (1 + reinvestPercent / 100) - 1) * 100;
+}

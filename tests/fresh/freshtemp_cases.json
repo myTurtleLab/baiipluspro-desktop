@@ -7,9 +7,9 @@
  },
  "counts": {
   "calc": 56,
-  "device": 10,
+  "device": 9,
   "na": 13,
-  "replaced": 3
+  "replaced": 4
  },
  "cases": [
   {
@@ -200,7 +200,7 @@
    "source": "Depr2: DB Year 1 (cost=10000, salvage=1000, life=5)",
    "sourceExpected": 4000,
    "tol": 0.01,
-   "keys": "DEPR SET SET DOWN 5 ENTER DOWN DOWN DOWN 10000 ENTER DOWN 1000 ENTER DOWN 1 ENTER DOWN",
+   "keys": "DEPR SET SET DOWN DOWN 5 ENTER DOWN DOWN 10000 ENTER DOWN 1000 ENTER DOWN 1 ENTER DOWN",
    "read": "data.depr.dep",
    "expected": 4000,
    "label": "DEP",
@@ -252,7 +252,7 @@
    "source": "Stat3: Correlation r of (1,2),(2,4),(3,6) = 1.0",
    "sourceExpected": 1.0,
    "tol": 0.001,
-   "keys": "DATA 1 ENTER DOWN 2 ENTER DOWN 2 ENTER DOWN 4 ENTER DOWN 3 ENTER DOWN 6 ENTER DOWN STAT SET DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN",
+   "keys": "DATA 1 ENTER DOWN 2 ENTER DOWN 2 ENTER DOWN 4 ENTER DOWN 3 ENTER DOWN 6 ENTER DOWN STAT SET DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN",
    "read": "display",
    "expected": 1.0,
    "label": "r",
@@ -265,7 +265,7 @@
    "source": "Stat4: Slope of (1,2),(2,4),(3,6) = 2.0",
    "sourceExpected": 2.0,
    "tol": 0.001,
-   "keys": "DATA 1 ENTER DOWN 2 ENTER DOWN 2 ENTER DOWN 4 ENTER DOWN 3 ENTER DOWN 6 ENTER DOWN STAT SET DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN",
+   "keys": "DATA 1 ENTER DOWN 2 ENTER DOWN 2 ENTER DOWN 4 ENTER DOWN 3 ENTER DOWN 6 ENTER DOWN STAT SET DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN",
    "read": "display",
    "expected": 2.0,
    "label": "b",
@@ -551,7 +551,7 @@
    "source": "Depr4: DB Year 2 (cost=10000, salvage=1000, life=5)",
    "sourceExpected": 2400,
    "tol": 0.01,
-   "keys": "DEPR SET SET DOWN 5 ENTER DOWN DOWN DOWN 10000 ENTER DOWN 1000 ENTER DOWN 2 ENTER DOWN",
+   "keys": "DEPR SET SET DOWN DOWN 5 ENTER DOWN DOWN 10000 ENTER DOWN 1000 ENTER DOWN 2 ENTER DOWN",
    "read": "data.depr.dep",
    "expected": 2400,
    "label": "DEP",
@@ -629,7 +629,7 @@
    "source": "Stat8: Intercept of (1,3),(2,5),(3,7) = 1.0",
    "sourceExpected": 1.0,
    "tol": 0.001,
-   "keys": "DATA 1 ENTER DOWN 3 ENTER DOWN 2 ENTER DOWN 5 ENTER DOWN 3 ENTER DOWN 7 ENTER DOWN STAT SET DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN",
+   "keys": "DATA 1 ENTER DOWN 3 ENTER DOWN 2 ENTER DOWN 5 ENTER DOWN 3 ENTER DOWN 7 ENTER DOWN STAT SET DOWN DOWN DOWN DOWN DOWN DOWN DOWN DOWN",
    "read": "display",
    "expected": 1.0,
    "label": "a",
@@ -842,7 +842,7 @@
    "expected": 1e+20,
    "label": null,
    "scale": null,
-   "note": "Device shows 10^20 in scientific notation; the exact look of the exponent is an open item (O-01)."
+   "note": "Device shows 10^20 in scientific notation: mantissa, space, exponent (guidebook p.11; 0.1.5)."
   },
   {
    "id": "F65",
@@ -937,16 +937,16 @@
   },
   {
    "id": "F72",
-   "group": "device",
+   "group": "replaced",
    "source": "Int3: tvm edge case - negative salvage SL",
    "sourceExpected": 1100,
-   "tol": 0.01,
-   "keys": "DEPR DOWN 10 ENTER DOWN DOWN 10000 ENTER DOWN -1000 ENTER DOWN 1 ENTER DOWN",
-   "read": "data.depr.dep",
-   "expected": 1100,
-   "label": "DEP",
+   "tol": null,
+   "keys": "DEPR DOWN 10 ENTER DOWN DOWN 10000 ENTER DOWN -1000 ENTER",
+   "read": "error",
+   "expected": "Error 4",
+   "label": null,
    "scale": null,
-   "note": "SL with SAL = -1000: (10000 + 1000) / 10. Device acceptance of a negative SAL is an open item (O-03)."
+   "note": "Contradicts the device: the guidebook (p.96) gives Error 4 for SAL < 0 (settles open item O-03, 0.1.5)."
   },
   {
    "id": "F73",

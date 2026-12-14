@@ -6,22 +6,40 @@
 // against the defaults, so a damaged or hand-edited file can never inject code, change a
 // type, or grow without limit. Anything not valid keeps its default value.
 // Pure module: no DOM, files or network (the host stores the JSON).
+// 0.1.5: saves the FORMAT date and separator settings; values out of the calculator's range keep
+// their default; memory saved by 0.1.4 or earlier gets #PD 1 and two decimals where it still had
+// the old defaults (#PD 0, DEC 4).
 
 import { defaultData } from './worksheets.js';
 import { DEG, RAD } from './engine/sci.js';
 
 export const SCHEMA = 1;
+export const APP_DATA = 2;            // 2 = saved by 0.1.5 or later
 export const MAX_ROWS = 999;          // CF groups / STAT points kept at most
 
 const CHOICES = {
   'bond.method': ['ACT', '360'],
   'bond.freq': ['2/Y', '1/Y'],
-  'depr.method': ['SL', 'SYD', 'DB', 'DBX', 'SLF'],
+  'depr.method': ['SL', 'SYD', 'DB', 'DBX', 'SLF', 'DBF'],
   'date.method': ['ACT', '360'],
   'stat.model': ['1-V', 'LIN', 'Ln', 'EXP', 'PWR'],
 };
 
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
+// Numbers that must stay in the calculator's range (guidebook p.96); others keep their default.
+const RANGE = {
+  'delta.PD': (v) => v > 0,
+  'depr.lif': (v) => v > 0,
+  'depr.m01': (v) => v >= 1 && v < 13,
+  'depr.yr': (v) => Number.isInteger(v) && v >= 1,
+  'depr.factor': (v) => v > 0,
+  'depr.cst': (v) => v >= 0,
+  'depr.sal': (v) => v >= 0,
+  'iconv.cy': (v) => v > 0,
+  'amort.p1': (v) => Number.isInteger(v) && v >= 1 && v <= 9999,
+  'amort.p2': (v) => Number.isInteger(v) && v >= 1 && v <= 9999,
+  'bond.rv': (v) => v > 0,
+};
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 
 function isDateObj(o) {
@@ -35,10 +53,10 @@ function validDate(v) {
 function rows(path, v) {
   if (!Array.isArray(v)) return null;
   const out = [];
-  for (const r of v.slice(0, MAX_ROWS)) {
+  for (const r of v.slice(0, path === 'cf.groups' ? 32 : MAX_ROWS)) {
     if (!r || typeof r !== 'object') return null;
     if (path === 'cf.groups') {
-      if (!num(r.amount) || !int(r.count, 0, 9999)) return null;
+      if (!num(r.amount) || !int(r.count, 1, 9999)) return null;
       out.push({ amount: r.amount, count: r.count });
     } else if (path === 'stat.points') {
       if (!num(r.x) || !num(r.y)) return null;
@@ -65,7 +83,7 @@ function merge(def, saved, path) {
     } else if (d && typeof d === 'object') {
       out[key] = merge(d, s, p);
     } else if (typeof d === 'number') {
-      out[key] = num(s) ? s : d;
+      out[key] = num(s) && (!RANGE[p] || RANGE[p](s)) ? s : d;
     } else if (typeof d === 'string') {
       const allowed = CHOICES[p];
       out[key] = allowed && allowed.includes(s) ? s : d;
@@ -82,6 +100,7 @@ function merge(def, saved, path) {
 export function snapshot(calc) {
   return JSON.parse(JSON.stringify({
     schema: SCHEMA,
+    appData: APP_DATA,
     mem: calc.mem,
     tvm: calc.tvm,
     py: calc.py,
@@ -90,6 +109,8 @@ export function snapshot(calc) {
     decimals: calc.decimals,
     calcMode: calc.calcMode,
     angleMode: calc.angleMode,
+    dateFormat: calc.dateFormat,
+    sepFormat: calc.sepFormat,
     lastAnswer: calc.lastAnswer,
     data: calc.data,
   }));
@@ -111,11 +132,15 @@ export function restore(calc, raw) {
   if (num(raw.py) && raw.py > 0) calc.py = raw.py;
   if (num(raw.cy) && raw.cy > 0) calc.cy = raw.cy;
   if (typeof raw.begin === 'boolean') calc.begin = raw.begin;
-  if (int(raw.decimals, 0, 9)) calc.decimals = raw.decimals;
+  // 0.1.4 and earlier saved DEC 4 by default; the app's default is now 2 (guidebook p.4).
+  const old = raw.appData !== APP_DATA;
+  if (int(raw.decimals, 0, 9) && !(old && calc.profile === 'pro' && raw.decimals === 4)) calc.decimals = raw.decimals;
+  if (raw.dateFormat === 'US' || raw.dateFormat === 'Eur') calc.dateFormat = raw.dateFormat;
+  if (raw.sepFormat === 'US' || raw.sepFormat === 'Eur') calc.sepFormat = raw.sepFormat;
   if (raw.calcMode === 'Chn' || raw.calcMode === 'AOS') calc.calcMode = raw.calcMode;
   if (raw.angleMode === DEG || raw.angleMode === RAD) calc.angleMode = raw.angleMode;
   if (num(raw.lastAnswer)) calc.lastAnswer = raw.lastAnswer;
-  calc.data = merge(defaultData(), raw.data, '');
+  calc.data = merge(defaultData(calc.profile), raw.data, '');
   calc.emit();
   return true;
 }

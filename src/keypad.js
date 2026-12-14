@@ -30,7 +30,7 @@ export const LAYOUT = [
   { code: 'sqrt', label: '√x', group: 'fn' },
   { code: 'square', label: 'x²', group: 'fn' },
   { code: 'inv', label: '1/x', group: 'fn' },
-  { code: 'div', label: '÷', group: 'op', keys: ['/'] },
+  { code: 'div', label: '÷', second: 'RAND', group: 'op', keys: ['/'] },
 
   // Row E — INV ( ) yˣ ×
   { code: 'INV', label: 'INV', second: 'HYP', group: 'fn' },

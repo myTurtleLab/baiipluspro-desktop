@@ -23,10 +23,9 @@ def bond(sdt, cpn, rdt, yld, annual=False, rv="100"):
 
 
 def depr(sets, life, cost, sal, year, db=False):
-    seq = "DEPR " + "SET " * sets + f"DOWN {life} ENTER DOWN DOWN "
-    if db:
-        seq += "DOWN "                      # DB factor 200 (default)
-    return seq + f"{cost} ENTER DOWN {sal} ENTER DOWN {year} ENTER DOWN"
+    # 0.1.5 field order (guidebook p.59): method, DB % (DB/DBX only), LIF, M01, CST, SAL, YR.
+    seq = "DEPR " + "SET " * sets + ("DOWN " if db else "")   # DB factor 200 (default)
+    return seq + f"DOWN {life} ENTER DOWN DOWN {cost} ENTER DOWN {sal} ENTER DOWN {year} ENTER DOWN"
 
 
 def data1(xs):
@@ -90,9 +89,9 @@ add(17, "calc", "Stat1: Mean of [1,2,3,4,5] = 3", 3, 0.01,
 add(18, "calc", "Stat2: Sample std dev of [1,2,3,4,5] ≈ 1.58", 1.58, 0.01,
     data1([1, 2, 3, 4, 5]) + " STAT DOWN DOWN DOWN", "display", label="Sx")
 add(19, "calc", "Stat3: Correlation r of (1,2),(2,4),(3,6) = 1.0", 1.0, 0.001,
-    data2([(1, 2), (2, 4), (3, 6)]) + " STAT SET" + " DOWN" * 15, "display", label="r")
+    data2([(1, 2), (2, 4), (3, 6)]) + " STAT SET" + " DOWN" * 10, "display", label="r")
 add(20, "calc", "Stat4: Slope of (1,2),(2,4),(3,6) = 2.0", 2.0, 0.001,
-    data2([(1, 2), (2, 4), (3, 6)]) + " STAT SET" + " DOWN" * 14, "display", label="b")
+    data2([(1, 2), (2, 4), (3, 6)]) + " STAT SET" + " DOWN" * 9, "display", label="b")
 add(21, "calc", "Basic1: 100 + 200 = 300", 300, 0.001, "100 + 200 =", "display")
 add(22, "calc", "Basic2: 12 * 12 = 144", 144, 0.001, "12 * 12 =", "display")
 add(23, "calc", "Basic3: 144 / 12 = 12", 12, 0.001, "144 / 12 =", "display")
@@ -148,7 +147,7 @@ add(46, "calc", "Stat6: Sum of squares [1,2,3] = 14", 14, 0.01,
 add(47, "calc", "Stat7: Population std dev of [2,4,6,8] = 2.24", 2.24, 0.01,
     data1([2, 4, 6, 8]) + " STAT" + " DOWN" * 4, "display", label="σx")
 add(48, "calc", "Stat8: Intercept of (1,3),(2,5),(3,7) = 1.0", 1.0, 0.001,
-    data2([(1, 3), (2, 5), (3, 7)]) + " STAT SET" + " DOWN" * 13, "display", label="a")
+    data2([(1, 3), (2, 5), (3, 7)]) + " STAT SET" + " DOWN" * 8, "display", label="a")
 add(49, "calc", "Iconv3: NOM=8%, C/Y=4 quarterly → EFF≈8.24%", 8.24, 0.01,
     "ICONV 8 ENTER DOWN DOWN 4 ENTER UP CPT", "data.iconv.eff", label="EFF")
 add(50, "calc", "Iconv4: NOM=5%, C/Y=1 (annual) → EFF=5%", 5.00, 0.01,
@@ -175,7 +174,7 @@ add(61, "na", "Fmt4: Integer → string", "42", None, note="Tests the source's n
 add(62, "na", "Fmt5: Float rounding", "3.14159265", None, note="Tests the source's formatter at its own precision; device rounding to DEC places is covered by the display cases.")
 add(63, "na", "Fmt6: String passthrough", "hello", None, note="Tests the source's formatter with text; the device has no text values.")
 add(64, "device", "Fmt7: Very large number → exponential", "1.000000e+20", None, "10 ^ 20 =", "display", expected=1e20,
-    note="Device shows 10^20 in scientific notation; the exact look of the exponent is an open item (O-01).")
+    note="Device shows 10^20 in scientific notation: mantissa, space, exponent (guidebook p.11; 0.1.5).")
 add(65, "device", "Fmt8: Very small number → exponential", "1.000000e-10", None, "1 / 10 ^ 10 =", "display", expected=1e-10,
     note="Device shows 10^-10 in scientific notation (see O-01).")
 add(66, "na", "Date7: fmtDate null → '—'", "—", None, note="Tests the source's date formatter with null; device dates are always shown.")
@@ -184,8 +183,9 @@ add(68, "na", "Date9: parseDate compact format", "2024-07-04", None, note="The d
 add(69, "na", "Date10: parseDate invalid → null", None, None, note="Text parsing of the source; an invalid MM.DDYYYY entry on the device is upstream test territory (Error 6).")
 add(70, "na", "Int1: tvmAdj with P/Y=12", 120.006666666, None, note="Internal helper of the source (sum of its periods and rate); no device equivalent.")
 add(71, "na", "Int2: solveTVM default case returns undefined", 1, None, note="Calls the source's solver with an unknown variable name; impossible from the keypad.")
-add(72, "device", "Int3: tvm edge case - negative salvage SL", 1100, 0.01, depr(0, 10, 10000, -1000, 1), "data.depr.dep",
-    label="DEP", note="SL with SAL = -1000: (10000 + 1000) / 10. Device acceptance of a negative SAL is an open item (O-03).")
+add(72, "replaced", "Int3: tvm edge case - negative salvage SL", 1100, None, "DEPR DOWN 10 ENTER DOWN DOWN 10000 ENTER DOWN -1000 ENTER",
+    "error", expected="Error 4",
+    note="Contradicts the device: the guidebook (p.96) gives Error 4 for SAL < 0 (settles open item O-03, 0.1.5).")
 add(73, "device", "Int4: Bond compute with semi-annual = true and face=100", 97.34, 0.01,
     bond("1.012026", 6, "1.012029", 7), "data.bond.pri", label="PRI",
     note="Price per 100 is the device's own unit (RV 100); 3 years, 2/Y.")

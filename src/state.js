@@ -11,16 +11,23 @@
 
 import { computeTVM } from './engine/tvm.js';
 import { trig, factorial, nPr, nCr, DEG, RAD } from './engine/sci.js';
-import { parseDeviceDate, formatDate } from './engine/dates.js';
+import { parseDeviceDate, formatDate, weekday, inDeviceRange } from './engine/dates.js';
+import { profileOf } from './profiles.js';
 import { formatDisplay, formatEntry, parseEntry } from './format.js';
 import { flatten, hasSignChange } from './engine/cashflow.js';
 import { getWorksheet, defaultData, WORKSHEET_DATA_KEY } from './worksheets.js';
 
 const TVM_KEYS = ['N', 'IY', 'PV', 'PMT', 'FV'];
+// Calculator range and limits (guidebook pp. 10, 96).
+const MAX_ABS = 9.9999999999999e99;
+const MAX_PARENS = 15;
+const MAX_PENDING = 8;
 
 export class Calculator {
-  constructor() {
+  /** @param {{profile?: 'fincalc'|'pro'}} [opts] 'pro' = BA II PLUS PROFESSIONAL defaults (the app). */
+  constructor(opts = {}) {
     this.listeners = [];
+    this.profile = opts.profile === 'pro' ? 'pro' : 'fincalc';
     this.reset();
   }
 
@@ -61,10 +68,17 @@ export class Calculator {
     this.py = 1;
     this.cy = 1;
     this.begin = false;
-    this.decimals = 4;
+    this.decimals = profileOf(this.profile).decimals;
     this.angleMode = DEG;
+    this.dateFormat = 'US';       // FORMAT dates: 'US' mm-dd-yyyy or 'Eur' dd-mm-yyyy (guidebook p.4)
+    this.sepFormat = 'US';        // FORMAT separators: 'US' 1,000.00 or 'Eur' 1.000,00
+    // Constant calculations, 2ND K (guidebook pp. 13-14).
+    this.constArmed = false;
+    this.constant = null;         // { op, operand } or { op, pct }
+    this._constPct = null;
+    this._dowField = null;        // DATE field showing a computed date with its day of the week
 
-    this.data = defaultData();
+    this.data = defaultData(this.profile);
 
     this.ws = null; // active worksheet object
     this.wsIndex = 0;
@@ -125,11 +139,18 @@ export class Calculator {
       // Settings show their value directly (no label); confirm keeps its label
       // (e.g. "RST ?"); both suppress the "=" via flags.noEquals.
       const label = !field ? this.ws.title
-        : field.kind === 'setting' ? '' : field.label;
-      return { label, value, flags: this.flags() };
+        : field.kind === 'setting' ? (field.showLabel ? field.label : '') : field.label;
+      const isText = field && (field.kind === 'date' || field.kind === 'setting' || field.kind === 'confirm');
+      return { label, value: isText ? value : this._sep(value), flags: this.flags() };
     }
     const value = this.entryStr !== null ? formatEntry(this.entryStr) : formatDisplay(this.x, this.decimals);
-    return { label: this.label, value, flags: this.flags() };
+    return { label: this.label, value: this._sep(value), flags: this.flags() };
+  }
+
+  /** European separators 1.000,00 (guidebook p.4): swap the comma and the point. */
+  _sep(v) {
+    if (this.sepFormat !== 'Eur' || typeof v !== 'string' || /^Error/.test(v)) return v;
+    return v.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.'));
   }
 
   flags() {
@@ -147,14 +168,18 @@ export class Calculator {
       worksheet: this.ws ? this.ws.title : '',
       nav: !!this.ws,
       set: !!(f && f.kind === 'setting'),
-      noEquals: !!(f && (f.kind === 'setting' || f.kind === 'confirm')),
+      noEquals: !!(f && (f.kind === 'setting' || f.kind === 'confirm')) || (!f && this.label === 'RST'),
     };
   }
 
   fieldDisplay(field) {
     if (!field) return '';
     if (field.kind === 'confirm') return '?';
-    if (field.kind === 'date') return formatDate(field.get());
+    if (field.kind === 'date') {
+      const shown = formatDate(field.get(), this.dateFormat);
+      return this._dowField === field.label && this.ws && this.ws.id === 'DATE'
+        ? `${shown} ${weekday(field.get())}` : shown;
+    }
     if (field.kind === 'setting') return field.get();
     const v = field.get();
     if (v === null || v === undefined) return formatDisplay(0, this.decimals);
@@ -314,6 +339,8 @@ export class Calculator {
       while (this.opStack.length && this._top() !== '(' && this._prec(this._top()) >= this._prec(op)) {
         this._reduceTop();
       }
+      // More than 8 pending operations is Error 3 (guidebook p.96).
+      if (this.opStack.filter((o) => o !== '(').length >= MAX_PENDING) { this.raiseError(3); return; }
       this.x = this.valStack[this.valStack.length - 1];
       this.opStack.push(op);
       this.operandPushed = true;
@@ -328,6 +355,8 @@ export class Calculator {
   openParen() {
     if (this.error || !this._mathReady()) return;
     this.commitEntry();
+    // More than 15 levels of parentheses is Error 3 (guidebook pp. 10, 96).
+    if (this.opStack.filter((o) => o === '(').length >= MAX_PARENS) { this.raiseError(3); return; }
     this.opStack.push('(');
     this.awaitingOperand = true;
     this.operandPushed = false;
@@ -365,7 +394,9 @@ export class Calculator {
     if (this.ws && this.opStack.length === 0) return;
     if (this.error || !this._mathReady()) return;
     this.commitEntry();
-    if (this.opStack.length === 0 && this.justEvaluated && this.lastOp !== null) {
+    if (this.opStack.length === 0 && this.constant && !this.constArmed) {
+      this.x = this._applyConstant(this.x);                     // n = with a stored constant (2ND K)
+    } else if (this.opStack.length === 0 && this.justEvaluated && this.lastOp !== null) {
       this.x = this.applyOp(this.x, this.lastOperand, this.lastOp); // repeated "="
     } else {
       // Push the current operand; when an operator is dangling ("5 + ="), repeat
@@ -379,6 +410,11 @@ export class Calculator {
     }
     this.valStack = []; this.opStack = [];
     this.operandPushed = false; this.awaitingOperand = false; this.justEvaluated = true;
+    if (this.constArmed && this.lastOp) {
+      this.constant = this._constPct !== null && (this.lastOp === '+' || this.lastOp === '-')
+        ? { op: this.lastOp, pct: this._constPct } : { op: this.lastOp, operand: this.lastOperand };
+      this.constArmed = false; this._constPct = null;
+    }
     this._checkResult();
     this.lastAnswer = this.x;
     this.entryStr = null;
@@ -388,7 +424,26 @@ export class Calculator {
   _checkResult() {
     if (this.error) return;
     if (Number.isNaN(this.x)) this.raiseError(2);       // e.g. invalid nPr/nCr
-    else if (!isFinite(this.x)) this.raiseError(1);     // overflow / divide by zero
+    else if (!isFinite(this.x) || Math.abs(this.x) > MAX_ABS) this.raiseError(1); // overflow / divide by zero
+  }
+
+  // ── constant calculations, 2ND K (guidebook pp. 13-14) ─────────────────────
+  /** 2ND K: the operation and value of the calculation now being keyed become the constant. */
+  armConstant() {
+    if (this.ws || this.error) return;
+    this.constArmed = true; this.constant = null; this._constPct = null;
+    this.emit();
+  }
+
+  clearConstant() {
+    if (!this.constant && !this.constArmed) return;
+    this.constant = null; this.constArmed = false; this._constPct = null;
+  }
+
+  _applyConstant(n) {
+    const k = this.constant;
+    if ('pct' in k) return k.op === '+' ? n + (n * k.pct) / 100 : n - (n * k.pct) / 100;
+    return this.applyOp(n, k.operand, k.op);
   }
 
   applyOp(a, b, op) {
@@ -411,6 +466,7 @@ export class Calculator {
     // (e.g. 200 + 5% = 210). With × / ÷ or nothing pending, % is just ÷100
     // (e.g. 200 × 5% = 10, 50% = 0.5).
     const op = this.opStack.length > 0 ? this._top() : null;
+    if (this.constArmed && (op === '+' || op === '-')) this._constPct = this.x; // n + K c % =
     if ((op === '+' || op === '-') && this.valStack.length > 0) {
       this.x = (this.x / 100) * this.valStack[this.valStack.length - 1];
     } else {
@@ -432,12 +488,12 @@ export class Calculator {
       case 'inv': r = v === 0 ? NaN : 1 / v; break;
       case 'ln': r = v <= 0 ? NaN : Math.log(v); break;
       case 'exp': r = Math.exp(v); break;
-      case 'fact': r = factorial(v); break;
+      case 'fact': r = Number.isInteger(v) && v >= 0 && v <= 69 ? factorial(v) : NaN; break; // 0-69 (p.10)
       case 'round': r = Number(formatDisplay(v, this.decimals).replace(/,/g, '')); break;
       default: r = v;
     }
     if (Number.isNaN(r)) this.raiseError(fn === 'inv' ? 1 : 2);
-    else if (!isFinite(r)) this.raiseError(1);
+    else if (!isFinite(r) || Math.abs(r) > MAX_ABS) this.raiseError(1);
     else { this.x = r; this.lastAnswer = r; this._freshOperand(); }
     this.entryStr = null;
     this.emit();
@@ -526,6 +582,21 @@ export class Calculator {
     return false;
   }
 
+  /** RCL and a TVM key: show the stored value without changing it (guidebook p.24). */
+  recallTVM(key) {
+    this.recallArmed = false;
+    if (this.error) { this.emit(); return; }
+    if (this.ws) {
+      const f = this.currentField();
+      if (f && f.editable && f.kind === 'num') {
+        this.x = this.tvm[key]; this.entryStr = null; this._freshOperand(); this.wsCalc = true;
+      }
+    } else {
+      this.x = this.tvm[key]; this.entryStr = null; this.label = labelFor(key); this._freshOperand();
+    }
+    this.emit();
+  }
+
   _storeMem(n, v) {
     const op = this.storeOp;
     this.storeOp = null;
@@ -540,7 +611,15 @@ export class Calculator {
   // ── TVM (STD mode) ─────────────────────────────────────────────────────────
   /** 2ND xP/Y: multiply the display by P/Y and store it as N. */
   timesPY() {
-    if (this.ws || this.error) return;
+    if (this.error) return;
+    if (this.ws) {
+      // In a worksheet: the display times P/Y, ready for ENTER (guidebook p.40: P2 = 5 xP/Y).
+      if (!this._mathReady()) return;
+      this.x *= this.py;
+      this.wsCalc = true;
+      this.emit();
+      return;
+    }
     this.commitEntry();
     this.tvm.N = this.x * this.py;
     this.x = this.tvm.N; this.entryStr = null; this.label = 'N';
@@ -626,6 +705,8 @@ export class Calculator {
     this.computeArmed = false;
     this.storeArmed = false;
     this.recallArmed = false;
+    this._dowField = null;
+    this.clearConstant();
     this.clearError();
     this.emit();
   }
@@ -640,21 +721,42 @@ export class Calculator {
     this.emit();
   }
 
+  /** 2ND QUIT: back to the standard calculator, display 0, pending operations cleared (guidebook p.7). */
+  quit() {
+    if (this.ws) this.quitWorksheet();
+    this._resetArith();
+    this.x = 0; this.entryStr = null; this.label = '';
+    this.computeArmed = false;
+    this.clearConstant();
+    this.clearError();
+    this.emit();
+  }
+
   wsNext() {
     if (!this.ws) return;
-    const len = this.ws.fields().length;
-    this.wsIndex = (this.wsIndex + 1) % len;
-    this.entryStr = null;
-    this._resetArith();
-    this.emit();
+    const fields = this.ws.fields();
+    const len = fields.length;
+    // A worksheet can wrap to a field other than the first (DEPR: RDV → YR, guidebook p.61).
+    const wrap = this.ws.wrapTo ? fields.findIndex((f) => f.label === this.ws.wrapTo) : -1;
+    this.wsIndex = this.wsIndex + 1 >= len && wrap >= 0 ? wrap : (this.wsIndex + 1) % len;
+    this._afterMove();
   }
 
   wsPrev() {
     if (!this.ws) return;
     const len = this.ws.fields().length;
     this.wsIndex = (this.wsIndex - 1 + len) % len;
+    this._afterMove();
+  }
+
+  _afterMove() {
     this.entryStr = null;
+    this._dowField = null;
     this._resetArith();
+    // Results that cannot be shown raise their error when reached (e.g. AMORT P2 < P1: Error 2).
+    const f = this.currentField();
+    const code = f && typeof f.check === 'function' ? f.check() : 0;
+    if (code) { this.raiseError(code); return; }
     this.emit();
   }
 
@@ -673,13 +775,15 @@ export class Calculator {
     if (calculated) {
       field.set(this.x);
     } else if (field.kind === 'date') {
-      const parsed = parseDeviceDate(this.entryStr);
-      if (!parsed) { this.raiseError(6); return; } // invalid date → Error 6
+      const parsed = parseDeviceDate(this.entryStr, this.dateFormat);
+      // Invalid, or outside Jan 1, 1950 - Dec 31, 2049 (guidebook p.55) → Error 6.
+      if (!parsed || (this.profile === 'pro' && !inDeviceRange(parsed))) { this.raiseError(6); return; }
       field.set(parsed);
     } else {
       field.set(parseEntry(this.entryStr));
     }
     this.entryStr = null;
+    this._dowField = null;
     this._resetArith();
     this.emit();
   }
@@ -702,11 +806,13 @@ export class Calculator {
       // IRR / bond-yield search failures are iteration errors (7); everything
       // else — including cash flows with no sign change — has no solution (5).
       const cf = this.data.cf;
-      const iterative = (this.ws.id === 'IRR' && hasSignChange(flatten(cf.cf0, cf.groups)))
+      const iterative = (this.ws.id === 'IRR' && field.label === 'IRR' && hasSignChange(flatten(cf.cf0, cf.groups)))
         || (this.ws.id === 'BOND' && field.label === 'YLD');
-      this.raiseError(iterative ? 7 : 5);
+      const bondDates = this.ws.id === 'BOND' && daysBetweenSafe(this.data.bond) <= 0;
+      this.raiseError(bondDates ? 6 : field.errCode || (iterative ? 7 : 5));
       return;
     }
+    this._dowField = field.kind === 'date' ? field.label : null;
     this.emit();
   }
 
@@ -740,7 +846,7 @@ export class Calculator {
     if (this.ws.id === 'CF') {
       const m = label.match(/^[CF](\d+)$/);
       const groups = this.data.cf.groups;
-      if (m && parseInt(m[1], 10) - 1 < groups.length) {
+      if (m && parseInt(m[1], 10) - 1 < groups.length && groups.length < 32) {
         groups.splice(parseInt(m[1], 10) - 1, 0, { amount: 0, count: 1 });
         if (label[0] === 'F') this.wsIndex -= 1; // land on the new cash flow
       }
@@ -759,10 +865,40 @@ export class Calculator {
 
   clearWork() {
     if (!this.ws) return;
-    const key = WORKSHEET_DATA_KEY[this.ws.id];
-    if (key) {
-      const fresh = defaultData();
-      this.data[key] = fresh[key];
+    const id = this.ws.id;
+    const fresh = defaultData(this.profile);
+    const cf = this.data.cf;
+    const keepDates = (k, names) => { for (const n of names) fresh[k][n] = this.data[k][n]; };
+    // What 2ND CLR WORK clears in each worksheet (guidebook pp. 5, 12, 23, 42, 54, 60, 66, 75, 77).
+    if (id === 'FORMAT') {
+      this.decimals = profileOf(this.profile).decimals; this.angleMode = DEG;
+      this.dateFormat = 'US'; this.sepFormat = 'US'; this.calcMode = 'Chn';
+    } else if (id === 'MEM') {
+      this.mem = Array(10).fill(0);
+    } else if (id === 'PY') {
+      this.py = 1; this.cy = 1;
+    } else if (id === 'BGN') {
+      this.begin = false;
+    } else if (id === 'CF') {
+      cf.cf0 = 0; cf.groups = [];
+    } else if (id === 'NPV') {
+      cf.npv = 0; cf.nfv = 0; cf.pb = 0; cf.dpb = 0;
+    } else if (id === 'IRR') {
+      cf.irr = 0; cf.ri = 0; cf.mod = 0;
+    } else if (id === 'DATA') {
+      this.data.stat = { ...fresh.stat, model: this.data.stat.model };
+    } else if (id === 'STAT') {
+      this.data.stat = { ...fresh.stat, points: this.data.stat.points };
+    } else if (id === 'BOND' || id === 'DATE' || id === 'DEPR') {
+      // Dates are not changed when a worksheet is cleared (guidebook pp. 57, 61).
+      // DEPR keeps its method and DATE its day-count method (guidebook pp. 60, 77).
+      keepDates(WORKSHEET_DATA_KEY[id], { BOND: ['sdt', 'rdt'], DATE: ['dt1', 'dt2', 'method'], DEPR: ['dt1', 'method'] }[id]);
+      this.data[WORKSHEET_DATA_KEY[id]] = fresh[WORKSHEET_DATA_KEY[id]];
+    } else if (id === 'ICONV') {
+      this.data.iconv = { ...fresh.iconv, cy: this.data.iconv.cy };   // C/Y kept (guidebook p.75)
+    } else {
+      const key = WORKSHEET_DATA_KEY[id];
+      if (key) this.data[key] = fresh[key];
     }
     this.wsIndex = 0;
     this.entryStr = null;
@@ -778,6 +914,10 @@ export class Calculator {
   raiseError(code = 0) { this.error = true; this.errorCode = code; this.emit(); }
   clearError() { if (this.error) { this.error = false; this.errorCode = 0; } }
   errorString() { return this.errorCode ? `Error ${this.errorCode}` : 'Error'; }
+}
+
+function daysBetweenSafe(b) {
+  try { return (Date.UTC(b.rdt.y, b.rdt.m - 1, b.rdt.d) - Date.UTC(b.sdt.y, b.sdt.m - 1, b.sdt.d)) / 864e5; } catch { return 1; }
 }
 
 function labelFor(key) {

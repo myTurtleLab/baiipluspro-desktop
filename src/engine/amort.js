@@ -69,3 +69,33 @@ export function amortRange({ loan, pmt, iy, py = 1, cy = py, p1, p2, begin = fal
   }
   return { p1, p2, principal, interest, balance: bal };
 }
+
+/**
+ * The AMORT worksheet as the calculator computes it (guidebook p.87, PracCalc Financial 0.1.5):
+ * the balance starts at RND(PV); each period's interest is RND(RND12(-i x bal)); the payment used is
+ * RND(PMT), where RND rounds to the display decimals. PRN = bal(P2) - bal(P1 - 1) and
+ * INT = (P2 - P1 + 1) x RND(PMT) - PRN. With BGN the first payment carries no interest.
+ * Signs follow the TVM registers (a loan: PV > 0, PMT < 0 gives BAL > 0, PRN < 0, INT < 0).
+ * @returns {{balance:number, principal:number, interest:number}}
+ */
+export function amortDevice({ pv, pmt, iy, py = 1, cy = py, p1, p2, begin = false, decimals = 2 }) {
+  const i = periodicRate(iy, py, cy);
+  const d = Math.max(0, Math.min(9, decimals));
+  const rnd = (x, places = d) => {
+    const f = Math.pow(10, places);
+    if (Math.abs(x) * f > 9e15) return x;               // beyond double precision: already exact
+    const r = Math.round(Math.abs(x) * f + 1e-9) / f; // half away from zero
+    return x < 0 ? -r : r;
+  };
+  const P = rnd(pmt);
+  let bal = rnd(pv);
+  let start = bal;
+  for (let m = 1; m <= p2; m++) {
+    const im = begin && m === 1 ? 0 : rnd(rnd(-i * bal, 12));
+    bal = rnd(bal - im + P, 12);
+    if (m === p1 - 1) start = bal;
+  }
+  const principal = bal - start;
+  const interest = (p2 - p1 + 1) * P - principal;
+  return { balance: bal, principal: rnd(principal, 12), interest: rnd(interest, 12) };
+}

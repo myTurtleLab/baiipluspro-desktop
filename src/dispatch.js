@@ -4,9 +4,12 @@
 // PracCalc Financial change (0.1.0): moved here unchanged from imrenhe's main.js
 // (ba-ii-plus-emu @ 26d7391, MIT) so the desktop page and the tests can press keys
 // without a DOM. main.js now imports createDispatcher() from this module.
+// 0.1.5: RCL with a TVM key, 2ND K, 2ND QUIT clearing, INV/HYP then SIN COS TAN keys as the
+// guidebook prints them (p.9) — see the comments marked "guidebook".
 
 export const TVM_CODES = ['N', 'IY', 'PV', 'PMT', 'FV'];
 const MEMORY_OPS = { add: '+', sub: '-', mul: '*', div: '/', pow: '^pow' };
+const TRIG_KEYS = { lparen: 'sin', rparen: 'cos', pow: 'tan' };
 
 /** Return press(code) for a Calculator. */
 export function createDispatcher(calc) {
@@ -25,6 +28,15 @@ export function createDispatcher(calc) {
 
     // A pending STO/RCL only survives the keys that complete it: a digit, or
     // (for STO) an operator for memory arithmetic such as STO + 3.
+    // RCL and a TVM key shows that value without storing anything (guidebook p.24).
+    if (!wasSecond && calc.recallArmed && TVM_CODES.includes(code)) { calc.recallTVM(code); return; }
+    // A stored constant (2ND K) survives digits and "=" only (guidebook p.13).
+    if (calc.constant && !calc.constArmed && code !== '2nd'
+      && !(!wasSecond && (/^[0-9]$/.test(code) || code === 'dot' || code === 'eq' || code === 'neg' || code === 'right'))) {
+      calc.clearConstant();
+    }
+    // After INV or 2ND HYP, the SIN COS TAN keys work without 2ND, as printed on page 9.
+    if (!wasSecond && (calc.inverse || calc.hyp) && TRIG_KEYS[code]) { calc.trigFn(TRIG_KEYS[code]); return; }
     if (!wasSecond && (calc.storeArmed || calc.recallArmed) && code !== '2nd') {
       const isDigit = code.length === 1 && code >= '0' && code <= '9';
       if (!isDigit) {
@@ -45,7 +57,7 @@ export function createDispatcher(calc) {
   // ── 2ND-function layer (the small labels printed above each key) ───────────
   function routeSecond(code) {
     switch (code) {
-      case 'cpt': calc.quitWorksheet(); return true;                 // QUIT
+      case 'cpt': calc.quit(); return true;                          // QUIT (display 0, pending cleared)
       case 'enter': calc.wsSet(); return true;                       // SET
       case 'up': calc.wsDelete(); return true;                       // DEL
       case 'down': calc.wsInsert(); return true;                     // INS
@@ -57,7 +69,7 @@ export function createDispatcher(calc) {
       case 'PMT': calc.openWorksheet('BGN'); return true;            // BGN
       case 'FV': calc.clearTVM(); return true;                       // CLR TVM
 
-      case 'pct': return true;                                       // K (constant) — reserved
+      case 'pct': calc.armConstant(); return true;                   // K (constant)
       case 'div': calc.random(); return true;                        // RAND
       case 'INV': calc.toggleHyp(); return true;                     // HYP
       case 'lparen': calc.trigFn('sin'); return true;                // SIN

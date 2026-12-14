@@ -24,13 +24,15 @@ function readPath(calc, path) {
 }
 
 function shownNumber(calc) {
-  const v = String(calc.getDisplay().value).replace(/,/g, '');
-  return Number(v);
+  // Scientific notation shows as mantissa, space, exponent ("1.0000 20", guidebook p.11).
+  const v = String(calc.getDisplay().value).replace(/,/g, '').trim();
+  const sci = v.match(/^(-?\d+(?:\.\d+)?) (-?\d+)$/);
+  return sci ? Number(sci[1]) * Math.pow(10, Number(sci[2])) : Number(v);
 }
 
 test('T-FRESH data: 82 cases, groups as documented', () => {
   assert.equal(DATA.cases.length, 82);
-  assert.deepEqual(DATA.counts, { calc: 56, device: 10, na: 13, replaced: 3 });
+  assert.deepEqual(DATA.counts, { calc: 56, device: 9, na: 13, replaced: 4 });
 });
 
 for (const c of DATA.cases) {

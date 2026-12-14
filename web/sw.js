@@ -1,6 +1,6 @@
-// PracCalc Financial 0.1.4 (web) - service worker: caches the app when it is installed,
+// PracCalc Financial 0.1.5 (web) - service worker: caches the app when it is installed,
 // answers from the cache first (works offline), and removes older caches on activation.
-const CACHE = 'praccalc-financial-0.1.4';
+const CACHE = 'praccalc-financial-0.1.5';
 const FILES = ["./", "index.html", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

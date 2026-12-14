@@ -6,13 +6,14 @@
 // Two day-count conventions are supported: ACT (actual days) and 360 (30/360 US).
 
 /** Parse a device-format date. Accepts the raw entry string "MM.DDYYYY". */
-export function parseDeviceDate(str) {
+export function parseDeviceDate(str, order = 'US') {
   if (str === null || str === undefined) return null;
   const s = String(str).trim();
   const m = s.match(/^(\d{1,2})(?:\.(\d{2})(\d{2}|\d{4})?)?$/);
   if (!m) return null;
-  const month = parseInt(m[1], 10);
-  const day = m[2] ? parseInt(m[2], 10) : 1;
+  // European format (PracCalc Financial 0.1.5): DD.MMYY, guidebook p.5.
+  const month = order === 'Eur' ? (m[2] ? parseInt(m[2], 10) : 1) : parseInt(m[1], 10);
+  const day = order === 'Eur' ? parseInt(m[1], 10) : (m[2] ? parseInt(m[2], 10) : 1);
   let year = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
   if (m[3] && m[3].length === 2) year += year < 50 ? 2000 : 1900; // 2-digit year window
   if (month < 1 || month > 12 || day < 1) return null;
@@ -22,11 +23,21 @@ export function parseDeviceDate(str) {
 }
 
 /** Format { m, d, y } as MM-DD-YYYY. */
-export function formatDate(date) {
+export function formatDate(date, order = 'US') {
   if (!date) return '';
   const mm = String(date.m).padStart(2, '0');
   const dd = String(date.d).padStart(2, '0');
-  return `${mm}-${dd}-${date.y}`;
+  return order === 'Eur' ? `${dd}-${mm}-${date.y}` : `${mm}-${dd}-${date.y}`;
+}
+
+/** Three-letter day of the week (guidebook p.77), PracCalc Financial 0.1.5. */
+export function weekday(date) {
+  return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][toJS(date).getUTCDay()];
+}
+
+/** True when the date is in the calculator's range, Jan 1, 1950 to Dec 31, 2049 (guidebook p.55). */
+export function inDeviceRange(date) {
+  return !!date && date.y >= 1950 && date.y <= 2049;
 }
 
 /** Convert to a JS Date at UTC noon (avoids timezone/DST drift). */

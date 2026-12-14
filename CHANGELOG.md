@@ -1,5 +1,27 @@
 # PracCalc Financial - version history
 
+## 0.1.5 (2026-12-13) - follows the BA II Plus Professional guidebook
+All 27 differences found by the guidebook tests (T-GUIDE) are fixed; every worked example in the
+guidebook now gives the printed answer, key by key.
+- Fixed (wrong answers or lost data): RCL with a TVM key overwrote that value, now it shows it;
+  amortization BAL, PRN and INT now round as the calculator does (were cents out); percent change
+  starts with #PD = 1 (gave Error 5); bond accrued interest shows without CPT.
+- New: payback (PB), discounted payback (DPB), reinvestment rate (RI) and modified IRR (MOD) in the
+  cash-flow worksheets; modified duration (DUR) in the bond worksheet; constant calculations (2ND K);
+  European date and number formats; French depreciation methods SLF and DBF (with European formats);
+  the day of the week with a computed date; the 2ND RAND label on the ÷ key.
+- Changed to match the calculator: 2 decimals by default and after RESET (memory saved by 0.1.4 with
+  the old default of 4 moves to 2); RESET shows RST 0.00; 2ND QUIT shows 0.00 and clears pending
+  operations; FORMAT order DEC, angle, dates, separators, method; statistics method LIN by default and
+  results in the guidebook order; EXP regression shows b of Y = a·b^X; scientific notation as
+  mantissa, space, exponent; default dates 12-31-1990; down after RDV goes to YR and CPT on YR adds a
+  year; down from an unentered cash flow reaches its frequency; 2ND xP/Y works inside worksheets;
+  INV or 2ND HYP then the SIN, COS or TAN key works without 2ND; CLR WORK clears what the guidebook
+  says in every worksheet; out-of-range entries give Errors 2, 3, 4 and 6 as listed on page 96;
+  one-period bonds use simple interest; at most 32 cash flows.
+- Checked: T-GUIDE 76 of 76 checks as printed (was 33 with 43 known defects); 22 new regression
+  tests; FinCalc's 130 tests unchanged and passing; full retest.
+
 ## Tests after 0.1.4 (2026-12-13) - no app change
 - New test suite T-GUIDE: every worked example of the BA II PLUS PROFESSIONAL Guidebook, key by key,
   and every feature it describes (80 cases). 25 of 35 examples give every printed answer; 75 of 101

@@ -108,7 +108,7 @@ def main() -> int:
     if args.coverage:
         npx = shutil.which("npx")
         if npx and node:
-            files = expand(["tests/*.test.js", "tests/fresh/*.test.js", "tests/own/*.test.js"])
+            files = expand(["tests/*.test.js", "tests/fresh/*.test.js", "tests/own/*.test.js", "tests/guide/*.test.js"])
             p = subprocess.run([npx, "-y", "c8@10", "--reporter=text", "--reporter=json-summary",
                                 f"--report-dir={out / 'coverage-js'}", "--include=src/**", node, "--test", *files],
                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")

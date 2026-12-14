@@ -64,11 +64,15 @@ test('every field is checked on its own: bad values keep their defaults', () => 
   assert.equal(c.data.evil, undefined);
 });
 
-test('rows are capped at MAX_ROWS and frequencies at 9999', () => {
+test('rows are capped (32 cash flows, MAX_ROWS data points) and frequencies at 9999', () => {
   const groups = Array.from({ length: MAX_ROWS + 50 }, (_, i) => ({ amount: i, count: 1 }));
   const c = new Calculator();
   restore(c, { schema: 1, data: { cf: { groups } } });
-  assert.equal(c.data.cf.groups.length, MAX_ROWS);
+  assert.equal(c.data.cf.groups.length, 32);            // C01-C32 (guidebook p.42, 0.1.5)
+  const points = Array.from({ length: MAX_ROWS + 50 }, (_, i) => ({ x: i, y: 1 }));
+  const s = new Calculator();
+  restore(s, { schema: 1, data: { stat: { points } } });
+  assert.equal(s.data.stat.points.length, MAX_ROWS);
   const d = new Calculator();
   restore(d, { schema: 1, data: { cf: { groups: [{ amount: 1, count: 10000 }] } } });
   assert.deepEqual(d.data.cf.groups, []);

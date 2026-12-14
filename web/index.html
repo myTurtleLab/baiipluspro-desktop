@@ -130,7 +130,7 @@ body { display: flex; align-items: center; justify-content: center; overflow: hi
     <div id="toast" role="status" aria-live="polite"></div>
   </div>
 </div>
-<script>window.__web=true; window.__themes={"_about": "PracCalc Financial colour themes (own designs). One source for the page (CSS variables) and the colour tests (tests/host/test_themes.py). Key groups: bg = key cap, fg = main label, lg = 2ND legend printed on the cap. Every text colour must reach WCAG 4.5:1 on its background; the 2ND legend is told apart from the main label by its place and size, not by colour alone, so its colour only has to echo the 2ND key. 'original' adapts imrenhe/ba-ii-plus-emu's palette (MIT); the other four follow the owner's Sci-82 themes.", "order": ["original", "teal", "mist", "powder", "royal"], "themes": {"original": {"name": "Original Night", "kind": "dark", "case": "#23263A", "rim": "#3A3F64", "brand": "#EEF0F8", "brand2": "#B3B8D3", "bezel": "#121423", "lcdBg": "#0E211D", "lcdInk": "#8FF0C0", "lcdLabel": "#7FD3AD", "lcdOff": "#3E6357", "keys": {"control": {"bg": "#363B58", "fg": "#FFFFFF", "lg": "#F7C04A"}, "second": {"bg": "#F4B740", "fg": "#2A1E05", "lg": "#2A1E05"}, "ws": {"bg": "#1F6F66", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "tvm": {"bg": "#5B40D6", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "fn": {"bg": "#3A3F5F", "fg": "#FFFFFF", "lg": "#F7C04A"}, "op": {"bg": "#F0A22A", "fg": "#1E1504", "lg": "#3A2903"}, "mem": {"bg": "#414765", "fg": "#FFFFFF", "lg": "#F7C04A"}, "equals": {"bg": "#4E37B8", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "num": {"bg": "#2B3049", "fg": "#FFFFFF", "lg": "#F7C04A"}, "clear": {"bg": "#6A3140", "fg": "#FFFFFF", "lg": "#FFE7A6"}}}, "teal": {"name": "Graphite Teal", "kind": "dark", "case": "#24292D", "rim": "#59636A", "brand": "#DDE3E6", "brand2": "#A9B5BC", "bezel": "#0F1214", "lcdBg": "#CAD6CF", "lcdInk": "#132029", "lcdLabel": "#34433C", "lcdOff": "#A4B4AB", "keys": {"control": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "second": {"bg": "#FFDD00", "fg": "#1F2328", "lg": "#1F2328"}, "ws": {"bg": "#13756F", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#0F5F5A", "fg": "#FFFFFF", "lg": "#FFE97A"}, "fn": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "op": {"bg": "#27ADA3", "fg": "#08302D", "lg": "#08302D"}, "mem": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "equals": {"bg": "#27ADA3", "fg": "#08302D", "lg": "#08302D"}, "num": {"bg": "#2E3439", "fg": "#FFFFFF", "lg": "#FFDD00"}, "clear": {"bg": "#59636A", "fg": "#FFFFFF", "lg": "#FFE97A"}}}, "mist": {"name": "Mist Light", "kind": "light", "case": "#EEF1F0", "rim": "#B3BCB8", "brand": "#1F2328", "brand2": "#56616B", "bezel": "#C3CCC8", "lcdBg": "#DCE6E1", "lcdInk": "#132029", "lcdLabel": "#3B4943", "lcdOff": "#B3C2BA", "keys": {"control": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "second": {"bg": "#7A5D00", "fg": "#FFFFFF", "lg": "#FFFFFF"}, "ws": {"bg": "#0C7268", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#1F5F8F", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "fn": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "op": {"bg": "#DDE3E1", "fg": "#1F2328", "lg": "#5E4700"}, "mem": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "equals": {"bg": "#B23A17", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "num": {"bg": "#FFFFFF", "fg": "#111418", "lg": "#7A5D00"}, "clear": {"bg": "#B23A17", "fg": "#FFFFFF", "lg": "#FFF0A0"}}}, "powder": {"name": "Powder Blue", "kind": "light", "case": "#B9CBD9", "rim": "#7F94A6", "brand": "#1B2A37", "brand2": "#2E4254", "bezel": "#8FA4B5", "lcdBg": "#DDE8EE", "lcdInk": "#14222E", "lcdLabel": "#3A4D5E", "lcdOff": "#B4C4CF", "keys": {"control": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "second": {"bg": "#5C4600", "fg": "#FFFFFF", "lg": "#FFFFFF"}, "ws": {"bg": "#176862", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#34495B", "fg": "#FFFFFF", "lg": "#FFE97A"}, "fn": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "op": {"bg": "#4A6073", "fg": "#FFFFFF", "lg": "#FFE97A"}, "mem": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "equals": {"bg": "#176862", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "num": {"bg": "#4A6073", "fg": "#FFFFFF", "lg": "#FFE97A"}, "clear": {"bg": "#34495B", "fg": "#FFFFFF", "lg": "#FFE97A"}}}, "royal": {"name": "Royal Blue", "kind": "dark", "case": "#2F3B96", "rim": "#5A68C8", "brand": "#FFFFFF", "brand2": "#C9CFF2", "bezel": "#151A4A", "lcdBg": "#D3E0D8", "lcdInk": "#132029", "lcdLabel": "#34433C", "lcdOff": "#AFC0B6", "keys": {"control": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "second": {"bg": "#FFD54A", "fg": "#1A2260", "lg": "#1A2260"}, "ws": {"bg": "#232B78", "fg": "#FFFFFF", "lg": "#FFE27A"}, "tvm": {"bg": "#1E2566", "fg": "#FFFFFF", "lg": "#FFE27A"}, "fn": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "op": {"bg": "#A3CF3C", "fg": "#1C2A06", "lg": "#1C2A06"}, "mem": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "equals": {"bg": "#A3CF3C", "fg": "#1C2A06", "lg": "#1C2A06"}, "num": {"bg": "#ECEEF5", "fg": "#1A2260", "lg": "#6A4E00"}, "clear": {"bg": "#1E2566", "fg": "#FFFFFF", "lg": "#FFE27A"}}}}}; window.__appInfo={"name": "PracCalc Financial", "version": "0.1.4 (web)", "face": [390, 760], "website": "https://pwc.hk/", "feedback": "https://github.com/myTurtleLab/baiipluspro-desktop/issues", "download": "https://myturtlelab.github.io/baiipluspro-html/praccalc-financial.html", "desktop": "https://github.com/myTurtleLab/baiipluspro-desktop/tree/main/release"}; window.__webTexts={"help": "PracCalc Financial 0.1.4 (web) - Help\n\nA two-line financial calculator: time value of money, cash flows (NPV, IRR),\namortization, bonds, depreciation, statistics, interest conversion, breakeven,\nprofit margin, percent change and dates. Worksheets are shown on the display:\nup/down arrows move between fields, ENTER stores a value, CPT computes,\n2ND SET changes a setting, 2ND QUIT leaves the worksheet.\n\nMouse or touch\n  Click or tap a key. The menu button (three dots, top right) or a right-click opens\n  Help, About, Website, Report a problem, Theme, key click sound, PC key labels,\n  Copy, Paste, Full screen, Download for offline use and the Windows desktop app.\n  Full screen hides the browser and phone bars; installed on a phone, the app opens\n  full screen by itself (swipe from the edge to show the phone's bars).\n\nPC keyboard (every key has one)\n  0-9 .   + - * /   ( )   ^ (y to the x)   = (equals)   %\n  Enter: ENTER   c: CPT   Up/Down: arrows   Backspace or Right: the right arrow\n  s: 2ND   q: 2ND QUIT   Esc: CE/C   n: +/-   F12 or o: ON/OFF\n  F2 CF   F3 NPV   F4 IRR   F5 N   F6 I/Y   F7 PV   F8 PMT   F9 FV\n  r: square root   t: x squared   i: 1/x   v: INV   l: LN   m: STO   k: RCL\n  Ctrl+C copy the display   Ctrl+V paste a number   F1 this help\n  Shift+F10 or the Menu key: the right-click menu\n\n  Some browsers keep an F-key for themselves (F12 opens developer tools):\n  use o for ON/OFF, or the mouse.\n\nThe calculator's memory is kept in this browser between visits.", "about": "PracCalc Financial  version 0.1.4 (web)\nFinancial calculator for the browser by Law Sir.\nPracCalc is a brand of Neo Time Consulting, used under licence.\n\nWebsite: https://pwc.hk/\nFeedback: GitHub Issues, https://github.com/myTurtleLab/baiipluspro-desktop/issues\n(please put \"PracCalc Financial 0.1.4\" in the title)\n\nProvided \"as is\", without warranty of any kind. Not approved for any\nexamination. Not made by, approved by or affiliated with any calculator maker.\n\nPrivacy: the calculator runs in your browser. It keeps its settings and memory in\nthis browser's local storage on this device and sends nothing anywhere. GitHub\nPages, which hosts this page, may log visitors' IP addresses. Website, Report a\nproblem and Download open a page only when you choose them.\n\n© 2026 Law Sir. All rights reserved.\nCalculator engine adapted from FinCalc by He Ren (MIT licence).\nThird-party: none in the page. Hosted on GitHub Pages.\nSee THIRD-PARTY-NOTICES.txt in the repository."}; window.__webLinks=["https://pwc.hk/", "https://github.com/myTurtleLab/baiipluspro-desktop/issues", "https://myturtlelab.github.io/baiipluspro-html/praccalc-financial.html", "https://github.com/myTurtleLab/baiipluspro-desktop/tree/main/release"];
+<script>window.__web=true; window.__themes={"_about": "PracCalc Financial colour themes (own designs). One source for the page (CSS variables) and the colour tests (tests/host/test_themes.py). Key groups: bg = key cap, fg = main label, lg = 2ND legend printed on the cap. Every text colour must reach WCAG 4.5:1 on its background; the 2ND legend is told apart from the main label by its place and size, not by colour alone, so its colour only has to echo the 2ND key. 'original' adapts imrenhe/ba-ii-plus-emu's palette (MIT); the other four follow the owner's Sci-82 themes.", "order": ["original", "teal", "mist", "powder", "royal"], "themes": {"original": {"name": "Original Night", "kind": "dark", "case": "#23263A", "rim": "#3A3F64", "brand": "#EEF0F8", "brand2": "#B3B8D3", "bezel": "#121423", "lcdBg": "#0E211D", "lcdInk": "#8FF0C0", "lcdLabel": "#7FD3AD", "lcdOff": "#3E6357", "keys": {"control": {"bg": "#363B58", "fg": "#FFFFFF", "lg": "#F7C04A"}, "second": {"bg": "#F4B740", "fg": "#2A1E05", "lg": "#2A1E05"}, "ws": {"bg": "#1F6F66", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "tvm": {"bg": "#5B40D6", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "fn": {"bg": "#3A3F5F", "fg": "#FFFFFF", "lg": "#F7C04A"}, "op": {"bg": "#F0A22A", "fg": "#1E1504", "lg": "#3A2903"}, "mem": {"bg": "#414765", "fg": "#FFFFFF", "lg": "#F7C04A"}, "equals": {"bg": "#4E37B8", "fg": "#FFFFFF", "lg": "#FFE7A6"}, "num": {"bg": "#2B3049", "fg": "#FFFFFF", "lg": "#F7C04A"}, "clear": {"bg": "#6A3140", "fg": "#FFFFFF", "lg": "#FFE7A6"}}}, "teal": {"name": "Graphite Teal", "kind": "dark", "case": "#24292D", "rim": "#59636A", "brand": "#DDE3E6", "brand2": "#A9B5BC", "bezel": "#0F1214", "lcdBg": "#CAD6CF", "lcdInk": "#132029", "lcdLabel": "#34433C", "lcdOff": "#A4B4AB", "keys": {"control": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "second": {"bg": "#FFDD00", "fg": "#1F2328", "lg": "#1F2328"}, "ws": {"bg": "#13756F", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#0F5F5A", "fg": "#FFFFFF", "lg": "#FFE97A"}, "fn": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "op": {"bg": "#27ADA3", "fg": "#08302D", "lg": "#08302D"}, "mem": {"bg": "#3B444B", "fg": "#FFFFFF", "lg": "#FFDD00"}, "equals": {"bg": "#27ADA3", "fg": "#08302D", "lg": "#08302D"}, "num": {"bg": "#2E3439", "fg": "#FFFFFF", "lg": "#FFDD00"}, "clear": {"bg": "#59636A", "fg": "#FFFFFF", "lg": "#FFE97A"}}}, "mist": {"name": "Mist Light", "kind": "light", "case": "#EEF1F0", "rim": "#B3BCB8", "brand": "#1F2328", "brand2": "#56616B", "bezel": "#C3CCC8", "lcdBg": "#DCE6E1", "lcdInk": "#132029", "lcdLabel": "#3B4943", "lcdOff": "#B3C2BA", "keys": {"control": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "second": {"bg": "#7A5D00", "fg": "#FFFFFF", "lg": "#FFFFFF"}, "ws": {"bg": "#0C7268", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#1F5F8F", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "fn": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "op": {"bg": "#DDE3E1", "fg": "#1F2328", "lg": "#5E4700"}, "mem": {"bg": "#FFFFFF", "fg": "#1F2328", "lg": "#7A5D00"}, "equals": {"bg": "#B23A17", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "num": {"bg": "#FFFFFF", "fg": "#111418", "lg": "#7A5D00"}, "clear": {"bg": "#B23A17", "fg": "#FFFFFF", "lg": "#FFF0A0"}}}, "powder": {"name": "Powder Blue", "kind": "light", "case": "#B9CBD9", "rim": "#7F94A6", "brand": "#1B2A37", "brand2": "#2E4254", "bezel": "#8FA4B5", "lcdBg": "#DDE8EE", "lcdInk": "#14222E", "lcdLabel": "#3A4D5E", "lcdOff": "#B4C4CF", "keys": {"control": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "second": {"bg": "#5C4600", "fg": "#FFFFFF", "lg": "#FFFFFF"}, "ws": {"bg": "#176862", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "tvm": {"bg": "#34495B", "fg": "#FFFFFF", "lg": "#FFE97A"}, "fn": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "op": {"bg": "#4A6073", "fg": "#FFFFFF", "lg": "#FFE97A"}, "mem": {"bg": "#E6EEF4", "fg": "#1B2A37", "lg": "#5C4600"}, "equals": {"bg": "#176862", "fg": "#FFFFFF", "lg": "#FFF0A0"}, "num": {"bg": "#4A6073", "fg": "#FFFFFF", "lg": "#FFE97A"}, "clear": {"bg": "#34495B", "fg": "#FFFFFF", "lg": "#FFE97A"}}}, "royal": {"name": "Royal Blue", "kind": "dark", "case": "#2F3B96", "rim": "#5A68C8", "brand": "#FFFFFF", "brand2": "#C9CFF2", "bezel": "#151A4A", "lcdBg": "#D3E0D8", "lcdInk": "#132029", "lcdLabel": "#34433C", "lcdOff": "#AFC0B6", "keys": {"control": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "second": {"bg": "#FFD54A", "fg": "#1A2260", "lg": "#1A2260"}, "ws": {"bg": "#232B78", "fg": "#FFFFFF", "lg": "#FFE27A"}, "tvm": {"bg": "#1E2566", "fg": "#FFFFFF", "lg": "#FFE27A"}, "fn": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "op": {"bg": "#A3CF3C", "fg": "#1C2A06", "lg": "#1C2A06"}, "mem": {"bg": "#4B5CC6", "fg": "#FFFFFF", "lg": "#FFE27A"}, "equals": {"bg": "#A3CF3C", "fg": "#1C2A06", "lg": "#1C2A06"}, "num": {"bg": "#ECEEF5", "fg": "#1A2260", "lg": "#6A4E00"}, "clear": {"bg": "#1E2566", "fg": "#FFFFFF", "lg": "#FFE27A"}}}}}; window.__appInfo={"name": "PracCalc Financial", "version": "0.1.5 (web)", "face": [390, 760], "website": "https://pwc.hk/", "feedback": "https://github.com/myTurtleLab/baiipluspro-desktop/issues", "download": "https://myturtlelab.github.io/baiipluspro-html/praccalc-financial.html", "desktop": "https://github.com/myTurtleLab/baiipluspro-desktop/tree/main/release"}; window.__webTexts={"help": "PracCalc Financial 0.1.5 (web) - Help\n\nA two-line financial calculator: time value of money, cash flows (NPV, IRR),\namortization, bonds, depreciation, statistics, interest conversion, breakeven,\nprofit margin, percent change and dates. Worksheets are shown on the display:\nup/down arrows move between fields, ENTER stores a value, CPT computes,\n2ND SET changes a setting, 2ND QUIT leaves the worksheet.\n\nMouse or touch\n  Click or tap a key. The menu button (three dots, top right) or a right-click opens\n  Help, About, Website, Report a problem, Theme, key click sound, PC key labels,\n  Copy, Paste, Full screen, Download for offline use and the Windows desktop app.\n  Full screen hides the browser and phone bars; installed on a phone, the app opens\n  full screen by itself (swipe from the edge to show the phone's bars).\n\nPC keyboard (every key has one)\n  0-9 .   + - * /   ( )   ^ (y to the x)   = (equals)   %\n  Enter: ENTER   c: CPT   Up/Down: arrows   Backspace or Right: the right arrow\n  s: 2ND   q: 2ND QUIT   Esc: CE/C   n: +/-   F12 or o: ON/OFF\n  F2 CF   F3 NPV   F4 IRR   F5 N   F6 I/Y   F7 PV   F8 PMT   F9 FV\n  r: square root   t: x squared   i: 1/x   v: INV   l: LN   m: STO   k: RCL\n  Ctrl+C copy the display   Ctrl+V paste a number   F1 this help\n  Shift+F10 or the Menu key: the right-click menu\n\n  Some browsers keep an F-key for themselves (F12 opens developer tools):\n  use o for ON/OFF, or the mouse.\n\nThe calculator's memory is kept in this browser between visits.", "about": "PracCalc Financial  version 0.1.5 (web)\nFinancial calculator for the browser by Law Sir.\nPracCalc is a brand of Neo Time Consulting, used under licence.\n\nWebsite: https://pwc.hk/\nFeedback: GitHub Issues, https://github.com/myTurtleLab/baiipluspro-desktop/issues\n(please put \"PracCalc Financial 0.1.5\" in the title)\n\nProvided \"as is\", without warranty of any kind. Not approved for any\nexamination. Not made by, approved by or affiliated with any calculator maker.\n\nPrivacy: the calculator runs in your browser. It keeps its settings and memory in\nthis browser's local storage on this device and sends nothing anywhere. GitHub\nPages, which hosts this page, may log visitors' IP addresses. Website, Report a\nproblem and Download open a page only when you choose them.\n\n© 2026 Law Sir. All rights reserved.\nCalculator engine adapted from FinCalc by He Ren (MIT licence).\nThird-party: none in the page. Hosted on GitHub Pages.\nSee THIRD-PARTY-NOTICES.txt in the repository."}; window.__webLinks=["https://pwc.hk/", "https://github.com/myTurtleLab/baiipluspro-desktop/issues", "https://myturtlelab.github.io/baiipluspro-html/praccalc-financial.html", "https://github.com/myTurtleLab/baiipluspro-desktop/tree/main/release"];
 /* PracCalc Financial - web version host (0.1.1). Stands in for the desktop host in a browser:
  * the same window.pywebview.api calls, answered in the page. Settings and the calculator's
  * memory go to this browser's local storage (validated again on load: settings here, the
@@ -929,13 +929,14 @@ __m['engine/dates.js'] = (function () {
 // Two day-count conventions are supported: ACT (actual days) and 360 (30/360 US).
 
 /** Parse a device-format date. Accepts the raw entry string "MM.DDYYYY". */
-function parseDeviceDate(str) {
+function parseDeviceDate(str, order = 'US') {
   if (str === null || str === undefined) return null;
   const s = String(str).trim();
   const m = s.match(/^(\d{1,2})(?:\.(\d{2})(\d{2}|\d{4})?)?$/);
   if (!m) return null;
-  const month = parseInt(m[1], 10);
-  const day = m[2] ? parseInt(m[2], 10) : 1;
+  // European format (PracCalc Financial 0.1.5): DD.MMYY, guidebook p.5.
+  const month = order === 'Eur' ? (m[2] ? parseInt(m[2], 10) : 1) : parseInt(m[1], 10);
+  const day = order === 'Eur' ? parseInt(m[1], 10) : (m[2] ? parseInt(m[2], 10) : 1);
   let year = m[3] ? parseInt(m[3], 10) : new Date().getFullYear();
   if (m[3] && m[3].length === 2) year += year < 50 ? 2000 : 1900; // 2-digit year window
   if (month < 1 || month > 12 || day < 1) return null;
@@ -945,11 +946,21 @@ function parseDeviceDate(str) {
 }
 
 /** Format { m, d, y } as MM-DD-YYYY. */
-function formatDate(date) {
+function formatDate(date, order = 'US') {
   if (!date) return '';
   const mm = String(date.m).padStart(2, '0');
   const dd = String(date.d).padStart(2, '0');
-  return `${mm}-${dd}-${date.y}`;
+  return order === 'Eur' ? `${dd}-${mm}-${date.y}` : `${mm}-${dd}-${date.y}`;
+}
+
+/** Three-letter day of the week (guidebook p.77), PracCalc Financial 0.1.5. */
+function weekday(date) {
+  return ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][toJS(date).getUTCDay()];
+}
+
+/** True when the date is in the calculator's range, Jan 1, 1950 to Dec 31, 2049 (guidebook p.55). */
+function inDeviceRange(date) {
+  return !!date && date.y >= 1950 && date.y <= 2049;
 }
 
 /** Convert to a JS Date at UTC noon (avoids timezone/DST drift). */
@@ -1002,7 +1013,30 @@ function isLeapYear(y) {
   return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 }
 
-return Object.freeze({ parseDeviceDate: parseDeviceDate, formatDate: formatDate, toJS: toJS, fromJS: fromJS, daysBetweenACT: daysBetweenACT, daysBetween360: daysBetween360, daysBetween: daysBetween, addDays: addDays, addMonths: addMonths, isLeapYear: isLeapYear });
+return Object.freeze({ parseDeviceDate: parseDeviceDate, formatDate: formatDate, weekday: weekday, inDeviceRange: inDeviceRange, toJS: toJS, fromJS: fromJS, daysBetweenACT: daysBetweenACT, daysBetween360: daysBetween360, daysBetween: daysBetween, addDays: addDays, addMonths: addMonths, isLeapYear: isLeapYear });
+})();
+__m['profiles.js'] = (function () {
+'use strict';
+// profiles.js — default settings (PracCalc Financial 0.1.5).
+//
+// 'fincalc' keeps FinCalc 1.1.0's defaults, which its own tests check (4 decimals, dates 01-01-2020,
+// one-variable statistics). 'pro' is what the app uses: the BA II PLUS PROFESSIONAL defaults from its
+// guidebook — 2 decimals (p.4), dates 12-31-1990 (pp. 54, 77), statistics method LIN (p.66).
+
+const PROFILES = {
+  fincalc: {
+    decimals: 4, date: { m: 1, d: 1, y: 2020 }, rdt: { m: 1, d: 1, y: 2030 }, statModel: '1-V',
+  },
+  pro: {
+    decimals: 2, date: { m: 12, d: 31, y: 1990 }, rdt: { m: 12, d: 31, y: 1990 }, statModel: 'LIN',
+  },
+};
+
+function profileOf(name) {
+  return PROFILES[name] || PROFILES.fincalc;
+}
+
+return Object.freeze({ PROFILES: PROFILES, profileOf: profileOf });
 })();
 __m['format.js'] = (function () {
 'use strict';
@@ -1016,7 +1050,9 @@ function formatDisplay(value, decimals = 2) {
   const abs = Math.abs(value);
   // Fall back to scientific notation when the magnitude won't fit an LCD field.
   if (abs !== 0 && (abs >= 1e10 || abs < 1e-9)) {
-    return value.toExponential(Math.min(decimals, 6));
+    // Mantissa, a space, then the exponent, as the calculator shows it (guidebook p.11).
+    const [mant, exp] = value.toExponential(Math.min(decimals, 6)).split('e');
+    return `${mant} ${Number(exp)}`;
   }
 
   // The LCD holds 10 digits: big integer parts leave room for fewer decimals.
@@ -1188,7 +1224,25 @@ function payback(flows, ratePercent = 0) {
   return NaN;
 }
 
-return Object.freeze({ flatten: flatten, npv: npv, nfv: nfv, hasSignChange: hasSignChange, irr: irr, payback: payback });
+/**
+ * Modified internal rate of return in percent (PracCalc Financial 0.1.5; guidebook p.88):
+ * MOD = (-NPV(positive flows, RI) / NPV(negative flows, I))^(1/N) x (1 + RI) - 1, N = number of
+ * periods after CF0. NaN without both an inflow and an outflow.
+ */
+function mirr(flows, financePercent, reinvestPercent) {
+  const N = flows.length - 1;
+  if (N < 1 || !hasSignChange(flows)) return NaN;
+  const pos = flows.map((v) => (v > 0 ? v : 0));
+  const neg = flows.map((v) => (v < 0 ? v : 0));
+  const top = npv(reinvestPercent, pos);
+  const bottom = npv(financePercent, neg);
+  if (bottom === 0) return NaN;
+  const ratio = -top / bottom;
+  if (!(ratio > 0)) return NaN;
+  return (Math.pow(ratio, 1 / N) * (1 + reinvestPercent / 100) - 1) * 100;
+}
+
+return Object.freeze({ flatten: flatten, npv: npv, nfv: nfv, hasSignChange: hasSignChange, irr: irr, payback: payback, mirr: mirr });
 })();
 __m['engine/amort.js'] = (function () {
 'use strict';
@@ -1264,7 +1318,37 @@ function amortRange({ loan, pmt, iy, py = 1, cy = py, p1, p2, begin = false }) {
   return { p1, p2, principal, interest, balance: bal };
 }
 
-return Object.freeze({ balanceAfter: balanceAfter, schedule: schedule, amortRange: amortRange });
+/**
+ * The AMORT worksheet as the calculator computes it (guidebook p.87, PracCalc Financial 0.1.5):
+ * the balance starts at RND(PV); each period's interest is RND(RND12(-i x bal)); the payment used is
+ * RND(PMT), where RND rounds to the display decimals. PRN = bal(P2) - bal(P1 - 1) and
+ * INT = (P2 - P1 + 1) x RND(PMT) - PRN. With BGN the first payment carries no interest.
+ * Signs follow the TVM registers (a loan: PV > 0, PMT < 0 gives BAL > 0, PRN < 0, INT < 0).
+ * @returns {{balance:number, principal:number, interest:number}}
+ */
+function amortDevice({ pv, pmt, iy, py = 1, cy = py, p1, p2, begin = false, decimals = 2 }) {
+  const i = periodicRate(iy, py, cy);
+  const d = Math.max(0, Math.min(9, decimals));
+  const rnd = (x, places = d) => {
+    const f = Math.pow(10, places);
+    if (Math.abs(x) * f > 9e15) return x;               // beyond double precision: already exact
+    const r = Math.round(Math.abs(x) * f + 1e-9) / f; // half away from zero
+    return x < 0 ? -r : r;
+  };
+  const P = rnd(pmt);
+  let bal = rnd(pv);
+  let start = bal;
+  for (let m = 1; m <= p2; m++) {
+    const im = begin && m === 1 ? 0 : rnd(rnd(-i * bal, 12));
+    bal = rnd(bal - im + P, 12);
+    if (m === p1 - 1) start = bal;
+  }
+  const principal = bal - start;
+  const interest = (p2 - p1 + 1) * P - principal;
+  return { balance: bal, principal: rnd(principal, 12), interest: rnd(interest, 12) };
+}
+
+return Object.freeze({ balanceAfter: balanceAfter, schedule: schedule, amortRange: amortRange, amortDevice: amortDevice });
 })();
 __m['engine/bond.js'] = (function () {
 'use strict';
@@ -1357,7 +1441,44 @@ function bondPriceDated({
   dirty += redemptionValue / Math.pow(1 + y, t + (N - 1));
 
   const accrued = c * (E === 0 ? 0 : A / E);
+  // One coupon period or less to redemption: simple interest, as the guidebook's formula (p.89).
+  if (N === 1 && E > 0) {
+    const DSR = daysBetween(settlement, redemption, method);
+    const d1 = (redemptionValue + c) / (1 + (DSR / E) * y);
+    return { price: d1 - accrued, accrued, dirty: d1, n: N };
+  }
   return { price: dirty - accrued, accrued, dirty, n: N };
+}
+
+/**
+ * Modified duration (PracCalc Financial 0.1.5; guidebook pp. 90-91): Duration / (1 + Y/M), where
+ * Duration is the Macaulay duration measured against the quoted price PRI (accrued interest not
+ * added), as in the guidebook's one-period formula. The guidebook example (p.58) gives 1.44.
+ */
+function bondModDuration({
+  settlement, redemption, couponRate, yieldRate, redemptionValue = 100, freq = 2, method = 'ACT',
+}) {
+  const p = bondPriceDated({ settlement, redemption, couponRate, yieldRate, redemptionValue, freq, method });
+  if (!isFinite(p.price) || p.price <= 0) return NaN;
+  const c = couponRate / freq;
+  const y = yieldRate / 100 / freq;
+  const { prevCoupon, nextCoupon, remaining } = periodInfo(settlement, redemption, freq);
+  const E = daysBetween(prevCoupon, nextCoupon, method);
+  if (remaining === 1 && E > 0) {   // the guidebook's one-period formula, as printed
+    const DSR = daysBetween(settlement, redemption, method);
+    const dur = (1 + y) * (DSR * (redemptionValue + c) / Math.pow(1 + (DSR * yieldRate / 100) / (E * freq), 2))
+      / (E * freq * p.price);
+    return dur / (1 + y);
+  }
+  const A = daysBetween(prevCoupon, settlement, method);
+  const t = E === 0 ? 1 : (E - A) / E;
+  let w = 0;
+  for (let k = 0; k < remaining; k++) {
+    const cf = c + (k === remaining - 1 ? redemptionValue : 0);
+    const e = t + k;
+    w += (e * cf) / Math.pow(1 + y, e);
+  }
+  return (w / freq / p.price) / (1 + y);
 }
 
 /** Yield to maturity (annual %) from a clean price, with dates. */
@@ -1395,7 +1516,7 @@ function bisect(f, lo, hi) {
   return (lo + hi) / 2;
 }
 
-return Object.freeze({ bondPrice: bondPrice, bondYield: bondYield, bondPriceDated: bondPriceDated, bondYieldDated: bondYieldDated, accruedInterest: accruedInterest });
+return Object.freeze({ bondPrice: bondPrice, bondYield: bondYield, bondPriceDated: bondPriceDated, bondModDuration: bondModDuration, bondYieldDated: bondYieldDated, accruedInterest: accruedInterest });
 })();
 __m['engine/depreciation.js'] = (function () {
 'use strict';
@@ -1403,7 +1524,8 @@ __m['engine/depreciation.js'] = (function () {
 //
 // Methods: SL (straight line), SYD (sum-of-years'-digits), DB (declining
 // balance), DBX (declining balance with automatic crossover to straight line),
-// SLF (straight line, French — treated as SL here). Supports a partial first
+// SLF (French straight line, from a start date DT1) and DBF (French declining balance), added in
+// PracCalc Financial 0.1.5. Supports a partial first
 // year via M01, the month placed in service (1 = full first year).
 //
 // The per-life-year amounts are computed as if the asset were placed in service
@@ -1460,10 +1582,13 @@ function lifeYearAmounts({ method, cost, salvage, life, factor = 200 }) {
  * Full calendar-year schedule.
  * @returns {{year:number, depreciation:number, rbv:number, rdv:number}[]}
  */
-function depreciate({ method, cost, salvage, life, factor = 200, m01 = 1 }) {
+function depreciate({ method, cost, salvage, life, factor = 200, m01 = 1, dt1 = null }) {
   if (!(life > 0) || !isFinite(life)) return []; // invalid life → no schedule
+  if (method === 'DBF') return frenchDecliningBalance({ cost, salvage, life, factor, m01 });
   const amounts = lifeYearAmounts({ method, cost, salvage, life, factor });
-  const f1 = Math.min(1, Math.max(0, (13 - m01) / 12));
+  // SLF (French straight line) starts on the date DT1, counted in 30/360 days (guidebook p.59).
+  const f1 = method === 'SLF' && dt1 ? slfFirstYear(dt1)
+    : Math.min(1, Math.max(0, (13 - m01) / 12));
 
   // Prorate life-year amounts across calendar years.
   const calYears = f1 >= 1 ? amounts.length : amounts.length + 1;
@@ -1499,6 +1624,38 @@ function depreciationYear(args, year) {
   if (year < 1) return { year, depreciation: 0, rbv: args.cost, rdv: args.cost - args.salvage };
   const last = rows[rows.length - 1];
   return { year, depreciation: 0, rbv: last.rbv, rdv: last.rdv };
+}
+
+// ── French methods (PracCalc Financial 0.1.5) ────────────────────────────────────────────────
+// The guidebook names SLF and DBF (p.59) but gives no formula or example. These follow the French
+// rules the methods are named after: SLF prorates the first year by days from DT1 (30/360);
+// DBF applies the declining-balance rate DB%/LIF, prorates the first year by whole months from the
+// month of M01, switches to straight line over the whole years left when that is larger, and ends
+// in year LIF (no extra year for a short first year).
+// {ASSUMPTION: to be confirmed on the physical calculator, open item O-11}
+
+function slfFirstYear(dt1) {
+  let d = Math.min(dt1.d, 30);
+  const used = (dt1.m - 1) * 30 + (d - 1);           // 30/360 days before DT1 in its year
+  return Math.min(1, Math.max(0, (360 - used) / 360));
+}
+
+function frenchDecliningBalance({ cost, salvage, life, factor = 200, m01 = 1 }) {
+  const rate = factor / 100 / life;
+  const f1 = Math.min(1, Math.max(0, (13 - Math.floor(m01)) / 12));
+  const years = Math.ceil(life - 1e-9);                // the plan ends in year LIF (first year short)
+  const rows = [];
+  let book = cost;
+  for (let y = 1; y <= years; y++) {
+    const left = years - y + 1;                        // whole years left, this one included
+    let dep = book * rate * (y === 1 ? f1 : 1);
+    const sl = (book - salvage) / left;                // straight line over the years left
+    if (y > 1 && sl > dep) dep = sl;
+    if (y === years || book - dep < salvage) dep = book - salvage;
+    book -= dep;
+    rows.push({ year: y, depreciation: dep, rbv: book, rdv: Math.max(0, book - salvage) });
+  }
+  return rows;
 }
 
 return Object.freeze({ depreciate: depreciate, depreciationYear: depreciationYear });
@@ -1579,7 +1736,8 @@ function oneVarStats(points) {
 }
 
 // ── Two-variable statistics & regression (STAT worksheet models) ─────────────
-// Models: LIN (y=a+bx), Ln (y=a+b·ln x), EXP (y=a·e^{bx}), PWR (y=a·x^b).
+// Models: LIN (y=a+bx), Ln (y=a+b·ln x), EXP (y=a·b^x, guidebook p.67; PracCalc Financial 0.1.5),
+// PWR (y=a·x^b).
 // Each is fitted as a linear regression on transformed data.
 const TRANSFORMS = {
   LIN: { fx: (x) => x, fy: (y) => y },
@@ -1621,11 +1779,12 @@ function twoVarStats(points, model = 'LIN') {
   let a = aLin;
   let b = bLin;
   if (model === 'EXP' || model === 'PWR') a = Math.exp(aLin);
+  if (model === 'EXP') b = Math.exp(bLin);
 
   const predictY = (x) => {
     switch (model) {
       case 'Ln': return a + b * Math.log(x);
-      case 'EXP': return a * Math.exp(b * x);
+      case 'EXP': return a * Math.pow(b, x);
       case 'PWR': return a * Math.pow(x, b);
       default: return a + b * x;
     }
@@ -1633,7 +1792,7 @@ function twoVarStats(points, model = 'LIN') {
   const predictX = (y) => {
     switch (model) {
       case 'Ln': return Math.exp((y - a) / b);
-      case 'EXP': return Math.log(y / a) / b;
+      case 'EXP': return Math.log(y / a) / Math.log(b);
       case 'PWR': return Math.pow(y / a, 1 / b);
       default: return (y - a) / b;
     }
@@ -1668,29 +1827,36 @@ __m['worksheets.js'] = (function () {
 //     editable, computable, options?,
 //     get(), set(v), compute?(), cycle?() }
 
-const { flatten, npv, irr, nfv } = __m['engine/cashflow.js'];
-const { amortRange } = __m['engine/amort.js'];
-const { bondPriceDated, bondYieldDated, accruedInterest } = __m['engine/bond.js'];
+const { flatten, npv, irr, nfv, payback, mirr } = __m['engine/cashflow.js'];
+const { amortDevice } = __m['engine/amort.js'];
+const { bondPriceDated, bondYieldDated, accruedInterest, bondModDuration } = __m['engine/bond.js'];
 const { depreciationYear } = __m['engine/depreciation.js'];
 const { nomToEff, effToNom, breakeven, profit, deltaPct } = __m['engine/worksheet-math.js'];
 const { oneVarStats, twoVarStats } = __m['engine/statistics.js'];
-const { daysBetween, addDays } = __m['engine/dates.js'];
+const { daysBetween, addDays, inDeviceRange } = __m['engine/dates.js'];
+const { profileOf } = __m['profiles.js'];
+
+// PracCalc Financial 0.1.5: worksheets follow the BA II PLUS PROFESSIONAL guidebook — field order,
+// range errors (p.96), PB/DPB/RI/MOD, bond DUR, French depreciation, CLR WORK per worksheet.
+const MAX_CF = 32;                     // cash flows C01-C32 (guidebook p.42)
 
 const pad2 = (n) => String(n).padStart(2, '0');
 
 // ── field factories ──────────────────────────────────────────────────────────
 const numF = (label, get, set, opts = {}) => ({
   label, kind: 'num', editable: opts.editable !== false, computable: !!opts.compute,
-  get, set, compute: opts.compute, format: opts.format,
+  get, set, compute: opts.compute, format: opts.format, errCode: opts.errCode,
 });
 const outF = (label, get, compute, opts = {}) => ({
   label, kind: 'output', editable: false, computable: true, get, compute, format: opts.format,
+  errCode: opts.errCode, check: opts.check,
 });
 const dateF = (label, get, set, opts = {}) => ({
   label, kind: 'date', editable: true, computable: !!opts.compute, get, set, compute: opts.compute,
+  errCode: opts.errCode,
 });
-const setF = (label, options, get, set) => ({
-  label, kind: 'setting', editable: false, computable: false, options, get, set,
+const setF = (label, options, get, set, opts = {}) => ({
+  label, kind: 'setting', editable: false, computable: false, options, get, set, showLabel: !!opts.showLabel,
   cycle() { set(options[(options.indexOf(get()) + 1) % options.length]); },
 });
 const confirmF = (label, onEnter) => ({
@@ -1707,18 +1873,27 @@ function getWorksheet(id, calc) {
         id, title: 'CF',
         fields() {
           const cf = d.cf;
+          // Frequencies 1-9,999; outside 0.5-9,999 is Error 4 (guidebook p.96).
+          const freq = (v, apply) => {
+            if (!(v >= 0.5 && v <= 9999)) { calc.raiseError(4); return; }
+            apply(Math.max(1, Math.round(v)));
+          };
           const arr = [numF('CF0', () => cf.cf0, (v) => { cf.cf0 = v; })];
           cf.groups.forEach((g, i) => {
             arr.push(numF('C' + pad2(i + 1), () => g.amount, (v) => { g.amount = v; }));
-            arr.push(numF('F' + pad2(i + 1), () => g.count,
-              (v) => { g.count = Math.max(1, Math.round(v)); }));
+            arr.push(numF('F' + pad2(i + 1), () => g.count, (v) => freq(v, (n) => { g.count = n; })));
           });
           const n = cf.groups.length;
-          // Entering this trailing prompt (even with 0) creates the cash flow so
-          // its frequency F0n becomes reachable — a 0 cash flow is a real entry.
-          arr.push(numF('C' + pad2(n + 1), () => 0, (v) => {
-            cf.groups.push({ amount: v, count: 1 });
-          }));
+          // The next cash flow and its frequency: entering either (even 0) creates it, so a zero
+          // cash flow can be skipped with down to set only its frequency (guidebook p.50).
+          if (n < MAX_CF) {
+            arr.push(numF('C' + pad2(n + 1), () => 0, (v) => {
+              cf.groups.push({ amount: v, count: 1 });
+            }));
+            arr.push(numF('F' + pad2(n + 1), () => 1, (v) => freq(v, (c) => {
+              cf.groups.push({ amount: 0, count: c });
+            })));
+          }
           return arr;
         },
       };
@@ -1729,10 +1904,13 @@ function getWorksheet(id, calc) {
         id, title: 'NPV',
         fields() {
           const flows = flatten(d.cf.cf0, d.cf.groups);
+          // PB and DPB (guidebook pp. 45, 49): no payback is Error 7 (p.97).
           return [
             numF('I', () => d.cf.rate, (v) => { d.cf.rate = v; }),
             outF('NPV', () => d.cf.npv, () => (d.cf.npv = npv(d.cf.rate, flows))),
             outF('NFV', () => d.cf.nfv, () => (d.cf.nfv = nfv(d.cf.rate, flows))),
+            outF('PB', () => d.cf.pb, () => (d.cf.pb = payback(flows, 0)), { errCode: 7 }),
+            outF('DPB', () => d.cf.dpb, () => (d.cf.dpb = payback(flows, d.cf.rate)), { errCode: 7 }),
           ];
         },
       };
@@ -1743,7 +1921,14 @@ function getWorksheet(id, calc) {
         id, title: 'IRR',
         fields() {
           const flows = flatten(d.cf.cf0, d.cf.groups);
-          return [outF('IRR', () => d.cf.irr, () => (d.cf.irr = irr(flows)))];
+          // RI and MOD (guidebook pp. 46, 88): MOD uses I (NPV worksheet) as the finance rate and
+          // RI as the reinvestment rate, and computes when shown.
+          const modNow = () => (d.cf.mod = mirr(flows, d.cf.rate, d.cf.ri));
+          return [
+            outF('IRR', () => d.cf.irr, () => (d.cf.irr = irr(flows))),
+            numF('RI', () => d.cf.ri, (v) => { d.cf.ri = v; }),
+            outF('MOD', () => modNow(), () => modNow(), { errCode: 7 }),
+          ];
         },
       };
 
@@ -1753,29 +1938,29 @@ function getWorksheet(id, calc) {
         id, title: 'AMORT',
         fields() {
           const a = d.amort;
+          // The calculator's algorithm (guidebook p.87): PMT and each period's interest rounded to
+          // the display decimals. P2 < P1 is Error 2 when the results are shown (p.96).
           const run = () => {
-            const loan = Math.abs(calc.tvm.PV);
-            const pmt = Math.abs(calc.tvm.PMT);
-            const r = amortRange({
-              loan, pmt, iy: calc.tvm.IY, py: calc.py, cy: calc.cy,
-              p1: Math.round(a.p1), p2: Math.round(a.p2), begin: calc.begin,
+            if (a.p2 < a.p1) { a.bal = a.prn = a.int = NaN; return; }
+            const r = amortDevice({
+              pv: calc.tvm.PV, pmt: calc.tvm.PMT, iy: calc.tvm.IY, py: calc.py, cy: calc.cy,
+              p1: Math.round(a.p1), p2: Math.round(a.p2), begin: calc.begin, decimals: calc.decimals,
             });
-            const sign = calc.tvm.PMT < 0 ? -1 : 1;
-            a.bal = r.balance * (calc.tvm.PV < 0 ? -1 : 1);
-            a.prn = r.principal * sign;
-            a.int = r.interest * sign;
+            a.bal = r.balance; a.prn = r.principal; a.int = r.interest;
           };
+          const order = () => (a.p2 < a.p1 ? 2 : 0);
+          const range = (v) => (v >= 1 && v <= 9999 ? Math.round(v) : (calc.raiseError(4), null));
           // BAL/PRN/INT auto-compute when displayed (getter runs the schedule),
           // matching the device — no need to press CPT on each.
           return [
-            numF('P1', () => a.p1, (v) => {
-              a.p1 = Math.max(1, Math.round(v));
-              if (a.p2 < a.p1) a.p2 = a.p1;
-            }),
-            numF('P2', () => a.p2, (v) => { a.p2 = Math.max(a.p1, Math.round(v)); }),
-            outF('BAL', () => { run(); return a.bal; }, () => { run(); return a.bal; }),
-            outF('PRN', () => { run(); return a.prn; }, () => { run(); return a.prn; }),
-            outF('INT', () => { run(); return a.int; }, () => { run(); return a.int; }),
+            // CPT on P1 or P2 moves both to the next range of the same length (guidebook p.26).
+            numF('P1', () => a.p1, (v) => { const n = range(v); if (n !== null) a.p1 = n; },
+              { compute: () => { const len = a.p2 - a.p1 + 1; a.p1 = a.p2 + 1; a.p2 = a.p1 + len - 1; return a.p1; } }),
+            numF('P2', () => a.p2, (v) => { const n = range(v); if (n !== null) a.p2 = n; },
+              { compute: () => { const len = a.p2 - a.p1 + 1; a.p1 = a.p2 + 1; a.p2 = a.p1 + len - 1; return a.p2; } }),
+            outF('BAL', () => { run(); return a.bal; }, () => { run(); return a.bal; }, { check: order }),
+            outF('PRN', () => { run(); return a.prn; }, () => { run(); return a.prn; }, { check: order }),
+            outF('INT', () => { run(); return a.int; }, () => { run(); return a.int; }, { check: order }),
           ];
         },
       };
@@ -1790,18 +1975,24 @@ function getWorksheet(id, calc) {
             settlement: b.sdt, redemption: b.rdt, couponRate: b.cpn,
             redemptionValue: b.rv, freq: b.freq === '1/Y' ? 1 : 2, method: b.method,
           });
+          // RDT on or before SDT is Error 6; CPN < 0, RV or PRI <= 0 is Error 4 (guidebook p.96-97).
+          const dates = () => (daysBetween(b.sdt, b.rdt, 'ACT') <= 0 ? 6 : 0);
+          const aiNow = () => (dates() ? NaN : (b.ai = accruedInterest(args())));
+          const durNow = () => (dates() ? NaN : (b.dur = bondModDuration({ ...args(), yieldRate: b.yld })));
           return [
             dateF('SDT', () => b.sdt, (v) => { b.sdt = v; }),
-            numF('CPN', () => b.cpn, (v) => { b.cpn = v; }),
+            numF('CPN', () => b.cpn, (v) => { if (v < 0) calc.raiseError(4); else b.cpn = v; }),
             dateF('RDT', () => b.rdt, (v) => { b.rdt = v; }),
-            numF('RV', () => b.rv, (v) => { b.rv = v; }),
+            numF('RV', () => b.rv, (v) => { if (v <= 0) calc.raiseError(4); else b.rv = v; }),
             setF('DCM', ['ACT', '360'], () => b.method, (v) => { b.method = v; }),
             setF('CF', ['2/Y', '1/Y'], () => b.freq, (v) => { b.freq = v; }),
             numF('YLD', () => b.yld, (v) => { b.yld = v; },
-              { compute: () => (b.yld = bondYieldDated({ ...args(), price: b.pri })) }),
-            numF('PRI', () => b.pri, (v) => { b.pri = v; },
-              { compute: () => (b.pri = bondPriceDated({ ...args(), yieldRate: b.yld }).price) }),
-            outF('AI', () => b.ai, () => (b.ai = accruedInterest(args()))),
+              { compute: () => (dates() ? NaN : (b.yld = bondYieldDated({ ...args(), price: b.pri }))) }),
+            numF('PRI', () => b.pri, (v) => { if (v <= 0) calc.raiseError(4); else b.pri = v; },
+              { compute: () => (dates() ? NaN : (b.pri = bondPriceDated({ ...args(), yieldRate: b.yld }).price)) }),
+            // AI and DUR compute when shown (guidebook p.54).
+            outF('AI', () => aiNow(), () => aiNow(), { check: dates, errCode: 6 }),
+            outF('DUR', () => durNow(), () => durNow(), { check: dates, errCode: 6 }),
           ];
         },
       };
@@ -1809,33 +2000,44 @@ function getWorksheet(id, calc) {
     // Depreciation (2nd DEPR)
     case 'DEPR':
       return {
-        id, title: 'DEPR',
+        id, title: 'DEPR', wrapTo: 'YR',   // down after RDV returns to YR (guidebook p.61)
         fields() {
           const p = d.depr;
           const argsFor = () => ({
             method: p.method, cost: p.cst, salvage: p.sal, life: p.lif,
-            factor: p.factor, m01: p.m01,
+            factor: p.factor, m01: p.m01, dt1: p.dt1,
           });
-          const year = () => depreciationYear(argsFor(), Math.round(p.yr));
+          // SAL > CST is Error 2 when results are shown (guidebook p.96).
+          const year = () => (p.sal > p.cst ? { depreciation: NaN, rbv: NaN, rdv: NaN }
+            : depreciationYear(argsFor(), Math.round(p.yr)));
+          const salCheck = () => (p.sal > p.cst ? 2 : 0);
+          // SLF and DBF only with European dates or separators (guidebook p.60).
+          const methods = calc.dateFormat === 'Eur' || calc.sepFormat === 'Eur'
+            ? ['SL', 'SLF', 'SYD', 'DB', 'DBX', 'DBF'] : ['SL', 'SYD', 'DB', 'DBX'];
+          const whole = p.method !== 'SL' && p.method !== 'SLF';   // LIF must be an integer (p.61)
           const arr = [
-            setF('MTH', ['SL', 'SYD', 'DB', 'DBX', 'SLF'], () => p.method, (v) => { p.method = v; }),
-            numF('LIF', () => p.lif, (v) => {
-              if (v > 0) p.lif = v; else calc.raiseError(4); // life must be positive
-            }),
-            numF('M01', () => p.m01, (v) => { p.m01 = v; }),
+            setF('MTH', methods, () => p.method, (v) => { p.method = v; }),
           ];
-          if (p.method === 'DB' || p.method === 'DBX') {
-            arr.push(numF('DB', () => p.factor, (v) => { p.factor = v; }));
+          if (p.method === 'DB' || p.method === 'DBX' || p.method === 'DBF') {
+            arr.push(numF('DB', () => p.factor, (v) => { if (v > 0) p.factor = v; else calc.raiseError(4); }));
           }
           arr.push(
-            numF('CST', () => p.cst, (v) => { p.cst = v; }),
-            numF('SAL', () => p.sal, (v) => { p.sal = v; }),
-            numF('YR', () => p.yr, (v) => { p.yr = Math.max(1, Math.round(v)); }),
+            numF('LIF', () => p.lif, (v) => {
+              if (v > 0 && (!whole || Number.isInteger(v))) p.lif = v; else calc.raiseError(4);
+            }),
+            p.method === 'SLF'
+              ? dateF('DT1', () => p.dt1, (v) => { p.dt1 = v; })
+              : numF('M01', () => p.m01, (v) => { if (v >= 1 && v < 13) p.m01 = v; else calc.raiseError(4); }),
+            numF('CST', () => p.cst, (v) => { if (v >= 0) p.cst = v; else calc.raiseError(4); }),
+            numF('SAL', () => p.sal, (v) => { if (v >= 0) p.sal = v; else calc.raiseError(4); }),
+            // CPT on YR adds a year (guidebook p.61).
+            numF('YR', () => p.yr, (v) => { if (v >= 1 && Number.isInteger(v)) p.yr = v; else calc.raiseError(4); },
+              { compute: () => (p.yr = Math.round(p.yr) + 1) }),
             // DEP/RBV/RDV recompute whenever they are shown (as on the device),
             // so they never lag behind an edited input.
-            outF('DEP', () => (p.dep = year().depreciation), () => (p.dep = year().depreciation)),
-            outF('RBV', () => (p.rbv = year().rbv), () => (p.rbv = year().rbv)),
-            outF('RDV', () => (p.rdv = year().rdv), () => (p.rdv = year().rdv)),
+            outF('DEP', () => (p.dep = year().depreciation), () => (p.dep = year().depreciation), { check: salCheck }),
+            outF('RBV', () => (p.rbv = year().rbv), () => (p.rbv = year().rbv), { check: salCheck }),
+            outF('RDV', () => (p.rdv = year().rdv), () => (p.rdv = year().rdv), { check: salCheck }),
           );
           return arr;
         },
@@ -1852,7 +2054,7 @@ function getWorksheet(id, calc) {
               { compute: () => (c.nom = effToNom(c.eff, c.cy)) }),
             numF('EFF', () => c.eff, (v) => { c.eff = v; },
               { compute: () => (c.eff = nomToEff(c.nom, c.cy)) }),
-            numF('C/Y', () => c.cy, (v) => { c.cy = Math.max(1, Math.round(v)); }),
+            numF('C/Y', () => c.cy, (v) => { if (v > 0) c.cy = v; else calc.raiseError(4); }),
           ];
         },
       };
@@ -1899,11 +2101,17 @@ function getWorksheet(id, calc) {
         id, title: 'DATE',
         fields() {
           const dt = d.date;
+          const inRange = (r, put) => {
+            if (dt.method === '360' || !inDeviceRange(r)) return NaN;
+            put(r); return r;
+          };
           return [
+            // A computed date outside 1950-2049 is Error 4 (guidebook p.96); 360 cannot compute a
+            // date (p.77). The day of the week shows with a computed date.
             dateF('DT1', () => dt.dt1, (v) => { dt.dt1 = v; },
-              { compute: () => (dt.dt1 = addDays(dt.dt2, -Math.round(dt.dbd))) }),
+              { compute: () => inRange(addDays(dt.dt2, -Math.round(dt.dbd)), (r) => { dt.dt1 = r; }), errCode: 4 }),
             dateF('DT2', () => dt.dt2, (v) => { dt.dt2 = v; },
-              { compute: () => (dt.dt2 = addDays(dt.dt1, Math.round(dt.dbd))) }),
+              { compute: () => inRange(addDays(dt.dt1, Math.round(dt.dbd)), (r) => { dt.dt2 = r; }), errCode: 4 }),
             numF('DBD', () => dt.dbd, (v) => { dt.dbd = v; },
               { compute: () => (dt.dbd = daysBetween(dt.dt1, dt.dt2, dt.method)) }),
             setF('DCM', ['ACT', '360'], () => dt.method, (v) => { dt.method = v; }),
@@ -1937,8 +2145,9 @@ function getWorksheet(id, calc) {
         fields() {
           const st = d.stat;
           const model = st.model;
-          const modelField = setF('MOD', ['1-V', 'LIN', 'Ln', 'EXP', 'PWR'],
-            () => st.model, (v) => { st.model = v; });
+          // Guidebook order of the methods (p.65): LIN, Ln, EXP, PWR, 1-V.
+          const modelField = setF('MOD', calc.profile === 'pro' ? ['LIN', 'Ln', 'EXP', 'PWR', '1-V']
+            : ['1-V', 'LIN', 'Ln', 'EXP', 'PWR'], () => st.model, (v) => { st.model = v; });
           if (model === '1-V') {
             const s = oneVarStats(st.points.map((p) => ({ x: p.x, freq: p.y })));
             return [
@@ -1961,11 +2170,7 @@ function getWorksheet(id, calc) {
             outF('ȳ', () => s.meanY, () => s.meanY),
             outF('Sy', () => s.sampleStdDevY, () => s.sampleStdDevY),
             outF('σy', () => s.popStdDevY, () => s.popStdDevY),
-            outF('ΣX', () => s.sumX, () => s.sumX),
-            outF('ΣX²', () => s.sumX2, () => s.sumX2),
-            outF('ΣY', () => s.sumY, () => s.sumY),
-            outF('ΣY²', () => s.sumY2, () => s.sumY2),
-            outF('ΣXY', () => s.sumXY, () => s.sumXY),
+            // Guidebook order (p.66): a, b, r, X', Y' before the sums.
             outF('a', () => s.a, () => s.a),
             outF('b', () => s.b, () => s.b),
             outF('r', () => s.r, () => s.r),
@@ -1973,6 +2178,11 @@ function getWorksheet(id, calc) {
               { compute: () => (st.xp = s.predictX(st.yp)) }),
             numF("Y'", () => st.yp, (v) => { st.yp = v; },
               { compute: () => (st.yp = s.predictY(st.xp)) }),
+            outF('ΣX', () => s.sumX, () => s.sumX),
+            outF('ΣX²', () => s.sumX2, () => s.sumX2),
+            outF('ΣY', () => s.sumY, () => s.sumY),
+            outF('ΣY²', () => s.sumY2, () => s.sumY2),
+            outF('ΣXY', () => s.sumXY, () => s.sumXY),
           ];
         },
       };
@@ -1982,10 +2192,15 @@ function getWorksheet(id, calc) {
       return {
         id, title: 'FORMAT',
         fields() {
+          // Guidebook order (p.4): DEC, angle, dates, separators, method. DEC outside 0-9 is Error 4.
           return [
-            numF('DEC', () => calc.decimals, (v) => calc.setDecimals(v)),
-            setF('MTH', ['Chn', 'AOS'], () => calc.calcMode, (v) => { calc.calcMode = v; }),
+            numF('DEC', () => calc.decimals, (v) => {
+              if (Number.isInteger(v) && v >= 0 && v <= 9) calc.setDecimals(v); else calc.raiseError(4);
+            }),
             setF('ANG', ['DEG', 'RAD'], () => calc.angleMode, (v) => { calc.angleMode = v; }),
+            setF('DATE', ['US', 'Eur'], () => calc.dateFormat, (v) => { calc.dateFormat = v; }, { showLabel: true }),
+            setF('SEP', ['US', 'Eur'], () => calc.sepFormat, (v) => { calc.sepFormat = v; }, { showLabel: true }),
+            setF('MTH', ['Chn', 'AOS'], () => calc.calcMode, (v) => { calc.calcMode = v; }),
           ];
         },
       };
@@ -1995,8 +2210,9 @@ function getWorksheet(id, calc) {
         id, title: 'P/Y',
         fields() {
           return [
-            numF('P/Y', () => calc.py, (v) => calc.setPY(v)),
-            numF('C/Y', () => calc.cy, (v) => calc.setCY(v)),
+            // P/Y or C/Y <= 0 is Error 4 (guidebook p.96).
+            numF('P/Y', () => calc.py, (v) => (v > 0 ? calc.setPY(v) : calc.raiseError(4))),
+            numF('C/Y', () => calc.cy, (v) => (v > 0 ? calc.setCY(v) : calc.raiseError(4))),
           ];
         },
       };
@@ -2023,7 +2239,8 @@ function getWorksheet(id, calc) {
     case 'RESET':
       return {
         id, title: 'RST',
-        fields() { return [confirmF('RST', () => calc.reset())]; },
+        // After ENTER the display reads RST 0.00 (guidebook p.6).
+        fields() { return [confirmF('RST', () => { calc.reset(); calc.label = 'RST'; calc.emit(); })]; },
       };
 
     default:
@@ -2032,24 +2249,25 @@ function getWorksheet(id, calc) {
 }
 
 /** Fresh default data for all worksheets (used by reset and CLR WORK). */
-function defaultData() {
+function defaultData(profile = 'fincalc') {
+  const pr = profileOf(profile);
   return {
-    cf: { cf0: 0, groups: [], rate: 0, npv: 0, nfv: 0, irr: 0 },
+    cf: { cf0: 0, groups: [], rate: 0, npv: 0, nfv: 0, irr: 0, pb: 0, dpb: 0, ri: 0, mod: 0 },
     amort: { p1: 1, p2: 1, bal: 0, prn: 0, int: 0 },
     bond: {
-      sdt: { m: 1, d: 1, y: 2020 }, cpn: 0, rdt: { m: 1, d: 1, y: 2030 },
-      rv: 100, method: 'ACT', freq: '2/Y', yld: 0, pri: 0, ai: 0,
+      sdt: { ...pr.date }, cpn: 0, rdt: { ...pr.rdt },
+      rv: 100, method: 'ACT', freq: '2/Y', yld: 0, pri: 0, ai: 0, dur: 0,
     },
     depr: {
       method: 'SL', lif: 1, m01: 1, factor: 200, cst: 0, sal: 0, yr: 1,
-      dep: 0, rbv: 0, rdv: 0,
+      dep: 0, rbv: 0, rdv: 0, dt1: { ...pr.date },
     },
     iconv: { nom: 0, eff: 0, cy: 1 },
     brkevn: { FC: 0, VC: 0, P: 0, PFT: 0, Q: 0 },
     profit: { CST: 0, SEL: 0, MAR: 0 },
-    delta: { OLD: 0, NEW: 0, CH: 0, PD: 0 },
-    date: { dt1: { m: 1, d: 1, y: 2020 }, dt2: { m: 1, d: 1, y: 2020 }, dbd: 0, method: 'ACT' },
-    stat: { points: [], model: '1-V', xp: 0, yp: 0 },
+    delta: { OLD: 0, NEW: 0, CH: 0, PD: 1 },              // #PD defaults to 1 (guidebook p.72)
+    date: { dt1: { ...pr.date }, dt2: { ...pr.date }, dbd: 0, method: 'ACT' },
+    stat: { points: [], model: pr.statModel, xp: 0, yp: 0 },
   };
 }
 
@@ -2077,16 +2295,23 @@ __m['state.js'] = (function () {
 
 const { computeTVM } = __m['engine/tvm.js'];
 const { trig, factorial, nPr, nCr, DEG, RAD } = __m['engine/sci.js'];
-const { parseDeviceDate, formatDate } = __m['engine/dates.js'];
+const { parseDeviceDate, formatDate, weekday, inDeviceRange } = __m['engine/dates.js'];
+const { profileOf } = __m['profiles.js'];
 const { formatDisplay, formatEntry, parseEntry } = __m['format.js'];
 const { flatten, hasSignChange } = __m['engine/cashflow.js'];
 const { getWorksheet, defaultData, WORKSHEET_DATA_KEY } = __m['worksheets.js'];
 
 const TVM_KEYS = ['N', 'IY', 'PV', 'PMT', 'FV'];
+// Calculator range and limits (guidebook pp. 10, 96).
+const MAX_ABS = 9.9999999999999e99;
+const MAX_PARENS = 15;
+const MAX_PENDING = 8;
 
 class Calculator {
-  constructor() {
+  /** @param {{profile?: 'fincalc'|'pro'}} [opts] 'pro' = BA II PLUS PROFESSIONAL defaults (the app). */
+  constructor(opts = {}) {
     this.listeners = [];
+    this.profile = opts.profile === 'pro' ? 'pro' : 'fincalc';
     this.reset();
   }
 
@@ -2127,10 +2352,17 @@ class Calculator {
     this.py = 1;
     this.cy = 1;
     this.begin = false;
-    this.decimals = 4;
+    this.decimals = profileOf(this.profile).decimals;
     this.angleMode = DEG;
+    this.dateFormat = 'US';       // FORMAT dates: 'US' mm-dd-yyyy or 'Eur' dd-mm-yyyy (guidebook p.4)
+    this.sepFormat = 'US';        // FORMAT separators: 'US' 1,000.00 or 'Eur' 1.000,00
+    // Constant calculations, 2ND K (guidebook pp. 13-14).
+    this.constArmed = false;
+    this.constant = null;         // { op, operand } or { op, pct }
+    this._constPct = null;
+    this._dowField = null;        // DATE field showing a computed date with its day of the week
 
-    this.data = defaultData();
+    this.data = defaultData(this.profile);
 
     this.ws = null; // active worksheet object
     this.wsIndex = 0;
@@ -2191,11 +2423,18 @@ class Calculator {
       // Settings show their value directly (no label); confirm keeps its label
       // (e.g. "RST ?"); both suppress the "=" via flags.noEquals.
       const label = !field ? this.ws.title
-        : field.kind === 'setting' ? '' : field.label;
-      return { label, value, flags: this.flags() };
+        : field.kind === 'setting' ? (field.showLabel ? field.label : '') : field.label;
+      const isText = field && (field.kind === 'date' || field.kind === 'setting' || field.kind === 'confirm');
+      return { label, value: isText ? value : this._sep(value), flags: this.flags() };
     }
     const value = this.entryStr !== null ? formatEntry(this.entryStr) : formatDisplay(this.x, this.decimals);
-    return { label: this.label, value, flags: this.flags() };
+    return { label: this.label, value: this._sep(value), flags: this.flags() };
+  }
+
+  /** European separators 1.000,00 (guidebook p.4): swap the comma and the point. */
+  _sep(v) {
+    if (this.sepFormat !== 'Eur' || typeof v !== 'string' || /^Error/.test(v)) return v;
+    return v.replace(/[.,]/g, (c) => (c === '.' ? ',' : '.'));
   }
 
   flags() {
@@ -2213,14 +2452,18 @@ class Calculator {
       worksheet: this.ws ? this.ws.title : '',
       nav: !!this.ws,
       set: !!(f && f.kind === 'setting'),
-      noEquals: !!(f && (f.kind === 'setting' || f.kind === 'confirm')),
+      noEquals: !!(f && (f.kind === 'setting' || f.kind === 'confirm')) || (!f && this.label === 'RST'),
     };
   }
 
   fieldDisplay(field) {
     if (!field) return '';
     if (field.kind === 'confirm') return '?';
-    if (field.kind === 'date') return formatDate(field.get());
+    if (field.kind === 'date') {
+      const shown = formatDate(field.get(), this.dateFormat);
+      return this._dowField === field.label && this.ws && this.ws.id === 'DATE'
+        ? `${shown} ${weekday(field.get())}` : shown;
+    }
     if (field.kind === 'setting') return field.get();
     const v = field.get();
     if (v === null || v === undefined) return formatDisplay(0, this.decimals);
@@ -2380,6 +2623,8 @@ class Calculator {
       while (this.opStack.length && this._top() !== '(' && this._prec(this._top()) >= this._prec(op)) {
         this._reduceTop();
       }
+      // More than 8 pending operations is Error 3 (guidebook p.96).
+      if (this.opStack.filter((o) => o !== '(').length >= MAX_PENDING) { this.raiseError(3); return; }
       this.x = this.valStack[this.valStack.length - 1];
       this.opStack.push(op);
       this.operandPushed = true;
@@ -2394,6 +2639,8 @@ class Calculator {
   openParen() {
     if (this.error || !this._mathReady()) return;
     this.commitEntry();
+    // More than 15 levels of parentheses is Error 3 (guidebook pp. 10, 96).
+    if (this.opStack.filter((o) => o === '(').length >= MAX_PARENS) { this.raiseError(3); return; }
     this.opStack.push('(');
     this.awaitingOperand = true;
     this.operandPushed = false;
@@ -2431,7 +2678,9 @@ class Calculator {
     if (this.ws && this.opStack.length === 0) return;
     if (this.error || !this._mathReady()) return;
     this.commitEntry();
-    if (this.opStack.length === 0 && this.justEvaluated && this.lastOp !== null) {
+    if (this.opStack.length === 0 && this.constant && !this.constArmed) {
+      this.x = this._applyConstant(this.x);                     // n = with a stored constant (2ND K)
+    } else if (this.opStack.length === 0 && this.justEvaluated && this.lastOp !== null) {
       this.x = this.applyOp(this.x, this.lastOperand, this.lastOp); // repeated "="
     } else {
       // Push the current operand; when an operator is dangling ("5 + ="), repeat
@@ -2445,6 +2694,11 @@ class Calculator {
     }
     this.valStack = []; this.opStack = [];
     this.operandPushed = false; this.awaitingOperand = false; this.justEvaluated = true;
+    if (this.constArmed && this.lastOp) {
+      this.constant = this._constPct !== null && (this.lastOp === '+' || this.lastOp === '-')
+        ? { op: this.lastOp, pct: this._constPct } : { op: this.lastOp, operand: this.lastOperand };
+      this.constArmed = false; this._constPct = null;
+    }
     this._checkResult();
     this.lastAnswer = this.x;
     this.entryStr = null;
@@ -2454,7 +2708,26 @@ class Calculator {
   _checkResult() {
     if (this.error) return;
     if (Number.isNaN(this.x)) this.raiseError(2);       // e.g. invalid nPr/nCr
-    else if (!isFinite(this.x)) this.raiseError(1);     // overflow / divide by zero
+    else if (!isFinite(this.x) || Math.abs(this.x) > MAX_ABS) this.raiseError(1); // overflow / divide by zero
+  }
+
+  // ── constant calculations, 2ND K (guidebook pp. 13-14) ─────────────────────
+  /** 2ND K: the operation and value of the calculation now being keyed become the constant. */
+  armConstant() {
+    if (this.ws || this.error) return;
+    this.constArmed = true; this.constant = null; this._constPct = null;
+    this.emit();
+  }
+
+  clearConstant() {
+    if (!this.constant && !this.constArmed) return;
+    this.constant = null; this.constArmed = false; this._constPct = null;
+  }
+
+  _applyConstant(n) {
+    const k = this.constant;
+    if ('pct' in k) return k.op === '+' ? n + (n * k.pct) / 100 : n - (n * k.pct) / 100;
+    return this.applyOp(n, k.operand, k.op);
   }
 
   applyOp(a, b, op) {
@@ -2477,6 +2750,7 @@ class Calculator {
     // (e.g. 200 + 5% = 210). With × / ÷ or nothing pending, % is just ÷100
     // (e.g. 200 × 5% = 10, 50% = 0.5).
     const op = this.opStack.length > 0 ? this._top() : null;
+    if (this.constArmed && (op === '+' || op === '-')) this._constPct = this.x; // n + K c % =
     if ((op === '+' || op === '-') && this.valStack.length > 0) {
       this.x = (this.x / 100) * this.valStack[this.valStack.length - 1];
     } else {
@@ -2498,12 +2772,12 @@ class Calculator {
       case 'inv': r = v === 0 ? NaN : 1 / v; break;
       case 'ln': r = v <= 0 ? NaN : Math.log(v); break;
       case 'exp': r = Math.exp(v); break;
-      case 'fact': r = factorial(v); break;
+      case 'fact': r = Number.isInteger(v) && v >= 0 && v <= 69 ? factorial(v) : NaN; break; // 0-69 (p.10)
       case 'round': r = Number(formatDisplay(v, this.decimals).replace(/,/g, '')); break;
       default: r = v;
     }
     if (Number.isNaN(r)) this.raiseError(fn === 'inv' ? 1 : 2);
-    else if (!isFinite(r)) this.raiseError(1);
+    else if (!isFinite(r) || Math.abs(r) > MAX_ABS) this.raiseError(1);
     else { this.x = r; this.lastAnswer = r; this._freshOperand(); }
     this.entryStr = null;
     this.emit();
@@ -2592,6 +2866,21 @@ class Calculator {
     return false;
   }
 
+  /** RCL and a TVM key: show the stored value without changing it (guidebook p.24). */
+  recallTVM(key) {
+    this.recallArmed = false;
+    if (this.error) { this.emit(); return; }
+    if (this.ws) {
+      const f = this.currentField();
+      if (f && f.editable && f.kind === 'num') {
+        this.x = this.tvm[key]; this.entryStr = null; this._freshOperand(); this.wsCalc = true;
+      }
+    } else {
+      this.x = this.tvm[key]; this.entryStr = null; this.label = labelFor(key); this._freshOperand();
+    }
+    this.emit();
+  }
+
   _storeMem(n, v) {
     const op = this.storeOp;
     this.storeOp = null;
@@ -2606,7 +2895,15 @@ class Calculator {
   // ── TVM (STD mode) ─────────────────────────────────────────────────────────
   /** 2ND xP/Y: multiply the display by P/Y and store it as N. */
   timesPY() {
-    if (this.ws || this.error) return;
+    if (this.error) return;
+    if (this.ws) {
+      // In a worksheet: the display times P/Y, ready for ENTER (guidebook p.40: P2 = 5 xP/Y).
+      if (!this._mathReady()) return;
+      this.x *= this.py;
+      this.wsCalc = true;
+      this.emit();
+      return;
+    }
     this.commitEntry();
     this.tvm.N = this.x * this.py;
     this.x = this.tvm.N; this.entryStr = null; this.label = 'N';
@@ -2692,6 +2989,8 @@ class Calculator {
     this.computeArmed = false;
     this.storeArmed = false;
     this.recallArmed = false;
+    this._dowField = null;
+    this.clearConstant();
     this.clearError();
     this.emit();
   }
@@ -2706,21 +3005,42 @@ class Calculator {
     this.emit();
   }
 
+  /** 2ND QUIT: back to the standard calculator, display 0, pending operations cleared (guidebook p.7). */
+  quit() {
+    if (this.ws) this.quitWorksheet();
+    this._resetArith();
+    this.x = 0; this.entryStr = null; this.label = '';
+    this.computeArmed = false;
+    this.clearConstant();
+    this.clearError();
+    this.emit();
+  }
+
   wsNext() {
     if (!this.ws) return;
-    const len = this.ws.fields().length;
-    this.wsIndex = (this.wsIndex + 1) % len;
-    this.entryStr = null;
-    this._resetArith();
-    this.emit();
+    const fields = this.ws.fields();
+    const len = fields.length;
+    // A worksheet can wrap to a field other than the first (DEPR: RDV → YR, guidebook p.61).
+    const wrap = this.ws.wrapTo ? fields.findIndex((f) => f.label === this.ws.wrapTo) : -1;
+    this.wsIndex = this.wsIndex + 1 >= len && wrap >= 0 ? wrap : (this.wsIndex + 1) % len;
+    this._afterMove();
   }
 
   wsPrev() {
     if (!this.ws) return;
     const len = this.ws.fields().length;
     this.wsIndex = (this.wsIndex - 1 + len) % len;
+    this._afterMove();
+  }
+
+  _afterMove() {
     this.entryStr = null;
+    this._dowField = null;
     this._resetArith();
+    // Results that cannot be shown raise their error when reached (e.g. AMORT P2 < P1: Error 2).
+    const f = this.currentField();
+    const code = f && typeof f.check === 'function' ? f.check() : 0;
+    if (code) { this.raiseError(code); return; }
     this.emit();
   }
 
@@ -2739,13 +3059,15 @@ class Calculator {
     if (calculated) {
       field.set(this.x);
     } else if (field.kind === 'date') {
-      const parsed = parseDeviceDate(this.entryStr);
-      if (!parsed) { this.raiseError(6); return; } // invalid date → Error 6
+      const parsed = parseDeviceDate(this.entryStr, this.dateFormat);
+      // Invalid, or outside Jan 1, 1950 - Dec 31, 2049 (guidebook p.55) → Error 6.
+      if (!parsed || (this.profile === 'pro' && !inDeviceRange(parsed))) { this.raiseError(6); return; }
       field.set(parsed);
     } else {
       field.set(parseEntry(this.entryStr));
     }
     this.entryStr = null;
+    this._dowField = null;
     this._resetArith();
     this.emit();
   }
@@ -2768,11 +3090,13 @@ class Calculator {
       // IRR / bond-yield search failures are iteration errors (7); everything
       // else — including cash flows with no sign change — has no solution (5).
       const cf = this.data.cf;
-      const iterative = (this.ws.id === 'IRR' && hasSignChange(flatten(cf.cf0, cf.groups)))
+      const iterative = (this.ws.id === 'IRR' && field.label === 'IRR' && hasSignChange(flatten(cf.cf0, cf.groups)))
         || (this.ws.id === 'BOND' && field.label === 'YLD');
-      this.raiseError(iterative ? 7 : 5);
+      const bondDates = this.ws.id === 'BOND' && daysBetweenSafe(this.data.bond) <= 0;
+      this.raiseError(bondDates ? 6 : field.errCode || (iterative ? 7 : 5));
       return;
     }
+    this._dowField = field.kind === 'date' ? field.label : null;
     this.emit();
   }
 
@@ -2806,7 +3130,7 @@ class Calculator {
     if (this.ws.id === 'CF') {
       const m = label.match(/^[CF](\d+)$/);
       const groups = this.data.cf.groups;
-      if (m && parseInt(m[1], 10) - 1 < groups.length) {
+      if (m && parseInt(m[1], 10) - 1 < groups.length && groups.length < 32) {
         groups.splice(parseInt(m[1], 10) - 1, 0, { amount: 0, count: 1 });
         if (label[0] === 'F') this.wsIndex -= 1; // land on the new cash flow
       }
@@ -2825,10 +3149,40 @@ class Calculator {
 
   clearWork() {
     if (!this.ws) return;
-    const key = WORKSHEET_DATA_KEY[this.ws.id];
-    if (key) {
-      const fresh = defaultData();
-      this.data[key] = fresh[key];
+    const id = this.ws.id;
+    const fresh = defaultData(this.profile);
+    const cf = this.data.cf;
+    const keepDates = (k, names) => { for (const n of names) fresh[k][n] = this.data[k][n]; };
+    // What 2ND CLR WORK clears in each worksheet (guidebook pp. 5, 12, 23, 42, 54, 60, 66, 75, 77).
+    if (id === 'FORMAT') {
+      this.decimals = profileOf(this.profile).decimals; this.angleMode = DEG;
+      this.dateFormat = 'US'; this.sepFormat = 'US'; this.calcMode = 'Chn';
+    } else if (id === 'MEM') {
+      this.mem = Array(10).fill(0);
+    } else if (id === 'PY') {
+      this.py = 1; this.cy = 1;
+    } else if (id === 'BGN') {
+      this.begin = false;
+    } else if (id === 'CF') {
+      cf.cf0 = 0; cf.groups = [];
+    } else if (id === 'NPV') {
+      cf.npv = 0; cf.nfv = 0; cf.pb = 0; cf.dpb = 0;
+    } else if (id === 'IRR') {
+      cf.irr = 0; cf.ri = 0; cf.mod = 0;
+    } else if (id === 'DATA') {
+      this.data.stat = { ...fresh.stat, model: this.data.stat.model };
+    } else if (id === 'STAT') {
+      this.data.stat = { ...fresh.stat, points: this.data.stat.points };
+    } else if (id === 'BOND' || id === 'DATE' || id === 'DEPR') {
+      // Dates are not changed when a worksheet is cleared (guidebook pp. 57, 61).
+      // DEPR keeps its method and DATE its day-count method (guidebook pp. 60, 77).
+      keepDates(WORKSHEET_DATA_KEY[id], { BOND: ['sdt', 'rdt'], DATE: ['dt1', 'dt2', 'method'], DEPR: ['dt1', 'method'] }[id]);
+      this.data[WORKSHEET_DATA_KEY[id]] = fresh[WORKSHEET_DATA_KEY[id]];
+    } else if (id === 'ICONV') {
+      this.data.iconv = { ...fresh.iconv, cy: this.data.iconv.cy };   // C/Y kept (guidebook p.75)
+    } else {
+      const key = WORKSHEET_DATA_KEY[id];
+      if (key) this.data[key] = fresh[key];
     }
     this.wsIndex = 0;
     this.entryStr = null;
@@ -2844,6 +3198,10 @@ class Calculator {
   raiseError(code = 0) { this.error = true; this.errorCode = code; this.emit(); }
   clearError() { if (this.error) { this.error = false; this.errorCode = 0; } }
   errorString() { return this.errorCode ? `Error ${this.errorCode}` : 'Error'; }
+}
+
+function daysBetweenSafe(b) {
+  try { return (Date.UTC(b.rdt.y, b.rdt.m - 1, b.rdt.d) - Date.UTC(b.sdt.y, b.sdt.m - 1, b.sdt.d)) / 864e5; } catch { return 1; }
 }
 
 function labelFor(key) {
@@ -2862,9 +3220,12 @@ __m['dispatch.js'] = (function () {
 // PracCalc Financial change (0.1.0): moved here unchanged from imrenhe's main.js
 // (ba-ii-plus-emu @ 26d7391, MIT) so the desktop page and the tests can press keys
 // without a DOM. main.js now imports createDispatcher() from this module.
+// 0.1.5: RCL with a TVM key, 2ND K, 2ND QUIT clearing, INV/HYP then SIN COS TAN keys as the
+// guidebook prints them (p.9) — see the comments marked "guidebook".
 
 const TVM_CODES = ['N', 'IY', 'PV', 'PMT', 'FV'];
 const MEMORY_OPS = { add: '+', sub: '-', mul: '*', div: '/', pow: '^pow' };
+const TRIG_KEYS = { lparen: 'sin', rparen: 'cos', pow: 'tan' };
 
 /** Return press(code) for a Calculator. */
 function createDispatcher(calc) {
@@ -2883,6 +3244,15 @@ function createDispatcher(calc) {
 
     // A pending STO/RCL only survives the keys that complete it: a digit, or
     // (for STO) an operator for memory arithmetic such as STO + 3.
+    // RCL and a TVM key shows that value without storing anything (guidebook p.24).
+    if (!wasSecond && calc.recallArmed && TVM_CODES.includes(code)) { calc.recallTVM(code); return; }
+    // A stored constant (2ND K) survives digits and "=" only (guidebook p.13).
+    if (calc.constant && !calc.constArmed && code !== '2nd'
+      && !(!wasSecond && (/^[0-9]$/.test(code) || code === 'dot' || code === 'eq' || code === 'neg' || code === 'right'))) {
+      calc.clearConstant();
+    }
+    // After INV or 2ND HYP, the SIN COS TAN keys work without 2ND, as printed on page 9.
+    if (!wasSecond && (calc.inverse || calc.hyp) && TRIG_KEYS[code]) { calc.trigFn(TRIG_KEYS[code]); return; }
     if (!wasSecond && (calc.storeArmed || calc.recallArmed) && code !== '2nd') {
       const isDigit = code.length === 1 && code >= '0' && code <= '9';
       if (!isDigit) {
@@ -2903,7 +3273,7 @@ function createDispatcher(calc) {
   // ── 2ND-function layer (the small labels printed above each key) ───────────
   function routeSecond(code) {
     switch (code) {
-      case 'cpt': calc.quitWorksheet(); return true;                 // QUIT
+      case 'cpt': calc.quit(); return true;                          // QUIT (display 0, pending cleared)
       case 'enter': calc.wsSet(); return true;                       // SET
       case 'up': calc.wsDelete(); return true;                       // DEL
       case 'down': calc.wsInsert(); return true;                     // INS
@@ -2915,7 +3285,7 @@ function createDispatcher(calc) {
       case 'PMT': calc.openWorksheet('BGN'); return true;            // BGN
       case 'FV': calc.clearTVM(); return true;                       // CLR TVM
 
-      case 'pct': return true;                                       // K (constant) — reserved
+      case 'pct': calc.armConstant(); return true;                   // K (constant)
       case 'div': calc.random(); return true;                        // RAND
       case 'INV': calc.toggleHyp(); return true;                     // HYP
       case 'lparen': calc.trigFn('sin'); return true;                // SIN
@@ -3019,22 +3389,40 @@ __m['persist.js'] = (function () {
 // against the defaults, so a damaged or hand-edited file can never inject code, change a
 // type, or grow without limit. Anything not valid keeps its default value.
 // Pure module: no DOM, files or network (the host stores the JSON).
+// 0.1.5: saves the FORMAT date and separator settings; values out of the calculator's range keep
+// their default; memory saved by 0.1.4 or earlier gets #PD 1 and two decimals where it still had
+// the old defaults (#PD 0, DEC 4).
 
 const { defaultData } = __m['worksheets.js'];
 const { DEG, RAD } = __m['engine/sci.js'];
 
 const SCHEMA = 1;
+const APP_DATA = 2;            // 2 = saved by 0.1.5 or later
 const MAX_ROWS = 999;          // CF groups / STAT points kept at most
 
 const CHOICES = {
   'bond.method': ['ACT', '360'],
   'bond.freq': ['2/Y', '1/Y'],
-  'depr.method': ['SL', 'SYD', 'DB', 'DBX', 'SLF'],
+  'depr.method': ['SL', 'SYD', 'DB', 'DBX', 'SLF', 'DBF'],
   'date.method': ['ACT', '360'],
   'stat.model': ['1-V', 'LIN', 'Ln', 'EXP', 'PWR'],
 };
 
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
+// Numbers that must stay in the calculator's range (guidebook p.96); others keep their default.
+const RANGE = {
+  'delta.PD': (v) => v > 0,
+  'depr.lif': (v) => v > 0,
+  'depr.m01': (v) => v >= 1 && v < 13,
+  'depr.yr': (v) => Number.isInteger(v) && v >= 1,
+  'depr.factor': (v) => v > 0,
+  'depr.cst': (v) => v >= 0,
+  'depr.sal': (v) => v >= 0,
+  'iconv.cy': (v) => v > 0,
+  'amort.p1': (v) => Number.isInteger(v) && v >= 1 && v <= 9999,
+  'amort.p2': (v) => Number.isInteger(v) && v >= 1 && v <= 9999,
+  'bond.rv': (v) => v > 0,
+};
 const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 
 function isDateObj(o) {
@@ -3048,10 +3436,10 @@ function validDate(v) {
 function rows(path, v) {
   if (!Array.isArray(v)) return null;
   const out = [];
-  for (const r of v.slice(0, MAX_ROWS)) {
+  for (const r of v.slice(0, path === 'cf.groups' ? 32 : MAX_ROWS)) {
     if (!r || typeof r !== 'object') return null;
     if (path === 'cf.groups') {
-      if (!num(r.amount) || !int(r.count, 0, 9999)) return null;
+      if (!num(r.amount) || !int(r.count, 1, 9999)) return null;
       out.push({ amount: r.amount, count: r.count });
     } else if (path === 'stat.points') {
       if (!num(r.x) || !num(r.y)) return null;
@@ -3078,7 +3466,7 @@ function merge(def, saved, path) {
     } else if (d && typeof d === 'object') {
       out[key] = merge(d, s, p);
     } else if (typeof d === 'number') {
-      out[key] = num(s) ? s : d;
+      out[key] = num(s) && (!RANGE[p] || RANGE[p](s)) ? s : d;
     } else if (typeof d === 'string') {
       const allowed = CHOICES[p];
       out[key] = allowed && allowed.includes(s) ? s : d;
@@ -3095,6 +3483,7 @@ function merge(def, saved, path) {
 function snapshot(calc) {
   return JSON.parse(JSON.stringify({
     schema: SCHEMA,
+    appData: APP_DATA,
     mem: calc.mem,
     tvm: calc.tvm,
     py: calc.py,
@@ -3103,6 +3492,8 @@ function snapshot(calc) {
     decimals: calc.decimals,
     calcMode: calc.calcMode,
     angleMode: calc.angleMode,
+    dateFormat: calc.dateFormat,
+    sepFormat: calc.sepFormat,
     lastAnswer: calc.lastAnswer,
     data: calc.data,
   }));
@@ -3124,16 +3515,20 @@ function restore(calc, raw) {
   if (num(raw.py) && raw.py > 0) calc.py = raw.py;
   if (num(raw.cy) && raw.cy > 0) calc.cy = raw.cy;
   if (typeof raw.begin === 'boolean') calc.begin = raw.begin;
-  if (int(raw.decimals, 0, 9)) calc.decimals = raw.decimals;
+  // 0.1.4 and earlier saved DEC 4 by default; the app's default is now 2 (guidebook p.4).
+  const old = raw.appData !== APP_DATA;
+  if (int(raw.decimals, 0, 9) && !(old && calc.profile === 'pro' && raw.decimals === 4)) calc.decimals = raw.decimals;
+  if (raw.dateFormat === 'US' || raw.dateFormat === 'Eur') calc.dateFormat = raw.dateFormat;
+  if (raw.sepFormat === 'US' || raw.sepFormat === 'Eur') calc.sepFormat = raw.sepFormat;
   if (raw.calcMode === 'Chn' || raw.calcMode === 'AOS') calc.calcMode = raw.calcMode;
   if (raw.angleMode === DEG || raw.angleMode === RAD) calc.angleMode = raw.angleMode;
   if (num(raw.lastAnswer)) calc.lastAnswer = raw.lastAnswer;
-  calc.data = merge(defaultData(), raw.data, '');
+  calc.data = merge(defaultData(calc.profile), raw.data, '');
   calc.emit();
   return true;
 }
 
-return Object.freeze({ SCHEMA: SCHEMA, MAX_ROWS: MAX_ROWS, snapshot: snapshot, restore: restore });
+return Object.freeze({ SCHEMA: SCHEMA, APP_DATA: APP_DATA, MAX_ROWS: MAX_ROWS, snapshot: snapshot, restore: restore });
 })();
 __m['display.js'] = (function () {
 'use strict';
@@ -3232,7 +3627,7 @@ const LAYOUT = [
   { code: 'sqrt', label: '√x', group: 'fn' },
   { code: 'square', label: 'x²', group: 'fn' },
   { code: 'inv', label: '1/x', group: 'fn' },
-  { code: 'div', label: '÷', group: 'op', keys: ['/'] },
+  { code: 'div', label: '÷', second: 'RAND', group: 'op', keys: ['/'] },
 
   // Row E — INV ( ) yˣ ×
   { code: 'INV', label: 'INV', second: 'HYP', group: 'fn' },
@@ -3413,7 +3808,7 @@ window.__mods = __m;
                                    window.__hostSettings || {});
 
   // ---- calculator -------------------------------------------------------------------------------
-  var calc = new M['state.js'].Calculator();
+  var calc = new M['state.js'].Calculator({ profile: 'pro' });   // BA II PLUS PROFESSIONAL defaults (0.1.5)
   var restored = false;
   try { restored = M['persist.js'].restore(calc, window.__savedState); } catch (e) { calc.reset(); }
   var dispatch = M['dispatch.js'].createDispatcher(calc);
@@ -3520,7 +3915,10 @@ window.__mods = __m;
   function resultText() {
     var d = calc.getDisplay();
     if (calc.powerOff || calc.error || !d.value) return '';
-    var t = String(d.value).replace(/,/g, '').trim();
+    var t = String(d.value).trim();
+    // European separators 1.234,5 and scientific notation "1.23 45" copy as plain numbers (0.1.5).
+    t = calc.sepFormat === 'Eur' ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    t = t.replace(/^(-?\d+(?:\.\d+)?) (-?\d+)$/, '$1E$2');
     return /^-?\d+(\.\d+)?(E-?\d+)?$/.test(t) ? t : '';
   }
   function copyResult() {

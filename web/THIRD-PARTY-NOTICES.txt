@@ -7,7 +7,10 @@ reproduced below.
 A. Calculator engine, worksheets, LCD and keypad modules (src/), and the 130 tests in tests/*.test.js:
    FinCalc 1.1.0 by He Ren, https://github.com/imrenhe (commit 26d7391) - MIT License, reproduced below.
    PracCalc Financial's changes: src/dispatch.js (key dispatch moved out of main.js), src/persist.js
-   (new), the desktop page, faceplate, themes and host. Visual design and name are PracCalc Financial's own.
+   and src/profiles.js (new); from 0.1.5, changes to state.js, worksheets.js, keypad.js, format.js and
+   engine/ (amort, bond, cashflow, dates, depreciation, statistics) so the worksheets follow the
+   calculator's guidebook; the desktop page, faceplate, themes and host. FinCalc's own tests are
+   unchanged. Visual design and name are PracCalc Financial's own.
 
 B. Test cases only (not shipped in the app's code): the calculation cases of
    https://github.com/freshtemp-labs (ba2plus-calculator, commit 1c77578) are rewritten as this app's

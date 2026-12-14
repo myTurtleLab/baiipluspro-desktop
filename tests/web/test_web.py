@@ -87,11 +87,11 @@ def test_hosted_page_runs_computes_and_has_no_window_items(browser, server):
     ctx = browser.new_context(viewport={"width": 1280, "height": 900})
     page = open_page(ctx, server)
     assert page.errors == []
-    assert lcd(page) == ["", "0.0000"]
+    assert lcd(page) == ["", "0.00"]
     page.keyboard.type("10")
     for k in ["F5", "5", "F6", "1", "0", "0", "n", "F7", "0", "F8", "c", "F9"]:
         page.keyboard.press(k)
-    assert lcd(page) == ["FV =", "162.8895"]
+    assert lcd(page) == ["FV =", "162.89"]
     page.click("#web-menu-btn")
     items = page.evaluate("[...document.querySelectorAll('#sci-menu button')].map(b => b.textContent)")
     assert any("Download for offline use" in i for i in items) and any("Windows desktop app" in i for i in items)
@@ -148,7 +148,7 @@ def test_phone_screen_fits_and_taps_work(browser, server):
     assert box[0] >= 0 and box[1] >= 0 and box[2] <= 375 and box[3] <= 740, box
     for code in ["7", "mul", "6", "eq"]:
         page.tap(f'.key[data-code="{code}"]')
-    assert lcd(page)[1] == "42.0000"
+    assert lcd(page)[1] == "42.00"
     page.tap("#web-menu-btn")
     assert page.evaluate("!!document.getElementById('sci-menu')")
     ctx.close()
@@ -160,7 +160,7 @@ def test_download_file_is_the_same_calculator(browser):
     assert page.errors == []
     for code in ["1", "2", "add", "3", "eq"]:
         page.click(f'.key[data-code="{code}"]')
-    assert lcd(page)[1] == "15.0000"
+    assert lcd(page)[1] == "15.00"
     ctx.close()
 
 
@@ -254,6 +254,6 @@ def test_tall_screens_give_the_height_to_the_keys(browser, server, w, h):
         assert abs(ratio - 760 / 390) < 0.01, ratio
     for code in ["7", "mul", "6", "eq"]:
         (page.tap if w < 600 else page.click)(f'.key[data-code="{code}"]')
-    assert lcd(page)[1] == "42.0000"
+    assert lcd(page)[1] == "42.00"
     page.screenshot(path=str(ROOT / "build" / f"web-{w}x{h}.png"))
     ctx.close()

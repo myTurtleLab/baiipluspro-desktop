@@ -12,7 +12,7 @@
                                    window.__hostSettings || {});
 
   // ---- calculator -------------------------------------------------------------------------------
-  var calc = new M['state.js'].Calculator();
+  var calc = new M['state.js'].Calculator({ profile: 'pro' });   // BA II PLUS PROFESSIONAL defaults (0.1.5)
   var restored = false;
   try { restored = M['persist.js'].restore(calc, window.__savedState); } catch (e) { calc.reset(); }
   var dispatch = M['dispatch.js'].createDispatcher(calc);
@@ -119,7 +119,10 @@
   function resultText() {
     var d = calc.getDisplay();
     if (calc.powerOff || calc.error || !d.value) return '';
-    var t = String(d.value).replace(/,/g, '').trim();
+    var t = String(d.value).trim();
+    // European separators 1.234,5 and scientific notation "1.23 45" copy as plain numbers (0.1.5).
+    t = calc.sepFormat === 'Eur' ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
+    t = t.replace(/^(-?\d+(?:\.\d+)?) (-?\d+)$/, '$1E$2');
     return /^-?\d+(\.\d+)?(E-?\d+)?$/.test(t) ? t : '';
   }
   function copyResult() {

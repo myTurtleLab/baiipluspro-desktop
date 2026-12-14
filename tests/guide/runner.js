@@ -12,10 +12,10 @@
 // Values compare as numbers when both sides are numbers (commas ignored), as dates when both are
 // m-d-yyyy dates, otherwise as text.
 //
-// The guidebook assumes two decimals (guidebook p.5), so each case first presses
-// 2ND FORMAT 2 ENTER 2ND QUIT. After 2ND RESET ENTER the real calculator is back at two decimals; this
-// app goes back to four (defect D-01), so the runner presses the same keys again after reading the
-// RESET step, and says so in the result (decReapplied).
+// The calculator is created as the app creates it: new Calculator({ profile: 'pro' }) — the BA II PLUS
+// PROFESSIONAL defaults (two decimals, dates 12-31-1990, statistics LIN). The guidebook assumes two
+// decimals (p.5), so each case also presses 2ND FORMAT 2 ENTER 2ND QUIT first. Should RESET ever leave
+// a value other than 2, the runner sets 2 again after the RESET step and reports it (decReapplied).
 // (c) 2026 Law Sir.
 import { Calculator } from '../../src/state.js';
 import { createDispatcher } from '../../src/dispatch.js';
@@ -77,7 +77,7 @@ function check(exp, shown) {
 
 /** Run one case. Returns { id, ok, steps: [{ keys, expect, shown, ok, error }], decReapplied }. */
 export function runCase(c) {
-  const calc = new Calculator();
+  const calc = new Calculator({ profile: 'pro' });
   const press = createDispatcher(calc);
   // SETTO:<option> presses 2ND SET until the setting shows <option> (at most 8 times), as the guidebook
   // says for the statistics and depreciation methods ("press SET repeatedly until ... is displayed").
@@ -86,7 +86,7 @@ export function runCase(c) {
       const g = tok.match(/^GOTO:(.+)$/);
       if (g) {   // press down (then up) until the field label shows, as in "press # until YLD appears"
         const want = normLabel(g[1]);
-        const at = () => normLabel(calc.getDisplay().label) === want;
+        const at = () => calc.error || normLabel(calc.getDisplay().label) === want;   // stop at an error
         for (let i = 0; i < 25 && !at(); i++) press('down');
         for (let i = 0; i < 25 && !at(); i++) press('up');
         if (!at()) throw new Error(`field ${g[1]} not found`);

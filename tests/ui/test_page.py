@@ -60,7 +60,7 @@ def calls(page, name):
 def test_page_starts_without_errors_and_shows_zero(browser, tmp_path):
     page = open_page(browser, tmp_path)
     assert page.errors == []
-    assert lcd(page) == ["", "0.0000"]
+    assert lcd(page) == ["", "0.00"]
     assert page.evaluate("document.querySelectorAll('.key').length") == 44
     assert page.evaluate("document.title") == "PracCalc Financial"
 
@@ -69,7 +69,7 @@ def test_mouse_clicks_on_keys_drive_the_display(browser, tmp_path):
     page = open_page(browser, tmp_path)
     for code in ["1", "2", "add", "3", "eq"]:
         page.click(f'.key[data-code="{code}"]')
-    assert lcd(page) == ["", "15.0000"]
+    assert lcd(page) == ["", "15.00"]
     page.click('.key[data-code="2nd"]')
     flags = page.evaluate("[...document.querySelectorAll('.flag.on')].map(e => e.textContent)")
     assert "2ND" in flags, "the 2ND indicator is drawn"
@@ -84,13 +84,13 @@ def test_fresh_cases_clicked_on_the_faceplate_draw_the_right_answer(browser, tmp
     page = open_page(browser, tmp_path)
     keys = page.evaluate("""(seq) => {
       const S = {CPT:'cpt',ENTER:'enter',UP:'up',DOWN:'down','2ND':'2nd',CF:'CF',NPV:'NPV',IRR:'IRR',N:'N',IY:'IY',PV:'PV',PMT:'PMT',FV:'FV','+':'add','-':'sub','*':'mul','/':'div','^':'pow','=':'eq'};
-      const D = {QUIT:'cpt',SET:'enter',xPY:'N',PY:'IY',BGN:'PMT',CLRTVM:'FV',DATA:'7',STAT:'8',BOND:'9',DEPR:'4',DATE:'1',ICONV:'2'};
+      const D = {QUIT:'cpt',SET:'enter',xPY:'N',PY:'IY',BGN:'PMT',CLRTVM:'FV',DATA:'7',STAT:'8',BOND:'9',DEPR:'4',DATE:'1',ICONV:'2',FORMAT:'dot'};
       const out = [];
       for (const t of seq.trim().split(/\\s+/)) {
         if (/^-?(\\d+\\.?\\d*|\\.\\d+)$/.test(t)) { const n = t.startsWith('-'); for (const ch of (n ? t.slice(1) : t)) out.push(ch === '.' ? 'dot' : ch); if (n) out.push('neg'); }
         else if (S[t]) out.push(S[t]); else if (D[t]) out.push('2nd', D[t]); else throw new Error(t);
       }
-      return out; }""", case["keys"])
+      return out; }""", "FORMAT 4 ENTER QUIT " + case["keys"])   # 4 decimals, as the cases' tolerances need
     for k in keys:
         page.click(f'.key[data-code="{k}"]')
     label, value = lcd(page)
@@ -123,13 +123,13 @@ def test_every_faceplate_key_has_a_pc_key_that_presses_it(browser, tmp_path):
 def test_typing_on_the_pc_keyboard(browser, tmp_path):
     page = open_page(browser, tmp_path)
     page.keyboard.type("12*3=")
-    assert lcd(page)[1] == "36.0000"
+    assert lcd(page)[1] == "36.00"
     for k in ["1", "0", "F5", "5", "F6", "1", "0", "0", "n", "F7", "0", "F8", "c", "F9"]:
         page.keyboard.press(k)
-    assert lcd(page) == ["FV =", "162.8895"]
+    assert lcd(page) == ["FV =", "162.89"]
     page.keyboard.press("q")                                   # 2ND QUIT shortcut
     page.keyboard.press("Escape")
-    assert lcd(page)[1] == "0.0000"
+    assert lcd(page)[1] == "0.00"
 
 
 def test_punctuation_keys_are_drawn_as_shapes(browser, tmp_path):
@@ -225,7 +225,7 @@ def test_size_slider_follows_click_to_change_rule(browser, tmp_path):
 def test_copy_and_paste(browser, tmp_path):
     page = open_page(browser, tmp_path)
     page.keyboard.type("7*6=")
-    assert page.evaluate("window.__calc.resultText()") == "42.0000"
+    assert page.evaluate("window.__calc.resultText()") == "42.00"
     page.keyboard.press("Control+c")
     page.wait_for_timeout(30)
     assert page.evaluate("document.getElementById('toast').textContent").startswith(("Copied 42", "Could not copy"))
@@ -237,7 +237,7 @@ def test_copy_and_paste(browser, tmp_path):
     page.keyboard.press("Escape")
     for bad, why in (("12+3", "one plain number"), ("12345678901", "more than 10 digits"), ("", "empty")):
         assert why in page.evaluate(paste, bad)
-    assert lcd(page)[1] == "0.0000", "a refused paste types nothing"
+    assert lcd(page)[1] == "0.00", "a refused paste types nothing"
 
 
 def test_memory_is_saved_and_restored(browser, tmp_path):
@@ -267,3 +267,23 @@ def test_drag_resize_and_zoom(browser, tmp_path):
     assert calls(page, "beginResize")[-1] == ["se"]
     page.click('.key[data-code="5"]')
     assert len(calls(page, "beginDrag")) == 1, "a key click is not a drag"
+
+
+def test_guidebook_display_details_are_drawn(browser, tmp_path):
+    """0.1.5 (D-02, D-04, D-10, D-26): what the LCD and faceplate draw — RST 0.00 with no "=", the
+    2ND RAND legend on ÷, European separators, scientific notation as mantissa, space, exponent, and
+    Copy turning both back into plain numbers."""
+    page = open_page(browser, tmp_path)
+    div_legend = page.evaluate("document.querySelector('.key[data-code=\"div\"]').textContent")
+    assert "RAND" in div_legend
+    clicks = lambda codes: [page.click(f'.key[data-code="{k}"]') for k in codes]
+    clicks(["5", "2nd", "neg", "enter"])                       # 2ND RESET ENTER
+    assert lcd(page) == ["RST", "0.00"]
+    clicks(["1", "0", "pow", "2", "0", "eq"])                    # 10 ^ 20 =
+    assert lcd(page)[1] == "1.00 20"
+    assert page.evaluate("window.__calc.resultText()") == "1.00E20"
+    clicks(["2nd", "dot", "down", "down", "down", "2nd", "enter", "2nd", "cpt"])  # FORMAT: separators Eur
+    clicks(["1", "2", "3", "4", "dot", "5", "eq"])
+    assert lcd(page)[1] == "1.234,50"
+    assert page.evaluate("window.__calc.resultText()") == "1234.50"
+    assert page.errors == []

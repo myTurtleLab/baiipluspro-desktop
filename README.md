@@ -18,7 +18,7 @@ PracCalc is a brand of Neo Time Consulting, used under licence.
 <em>Five themes (right-click &gt; Theme): Original Night, Graphite Teal, Mist Light, Powder Blue, Royal Blue. Every text reaches 4.5:1 contrast.</em></p>
 
 ## Status
-Version 0.1.4 (2026-12-13): desktop app and web version. 331 automated checks pass (see the test report in docs/). Checked against every worked example of the BA II Plus Professional guidebook: 25 of 35 examples give every printed answer; the 27 differences found are listed in the guidebook test report and the spec. Not yet run on real Windows; see the known limitations in the spec.
+Version 0.1.5 (2026-12-13): desktop app and web version. 397 automated checks pass (see the test report in docs/). Every worked example in the BA II Plus Professional guidebook gives the printed answer, key by key (35 of 35; [guidebook test report](docs/PracCalc%20Financial%20guidebook%20test%20report_write%20up_v2.md)). Not yet run on real Windows; see the known limitations in the spec.
 
 ## Web version
 The browser version is published from its own repository, [myTurtleLab/baiipluspro-html](https://github.com/myTurtleLab/baiipluspro-html), at **https://myturtlelab.github.io/baiipluspro-html/**. It is built by `tools/build_web.py` from the same source as the desktop app, so both have the same calculator and version number; the [`web/`](web/) folder here is the same build, kept for the tests.
@@ -63,7 +63,7 @@ In Safari on iPhone or iPad, the same works: tap **Share**, then **Add to Home S
    - macOS or Linux: `shasum -a 256 praccalc-financial.html`
 
 ## Download and run (Windows desktop)
-1. Download `release/PracCalcFinancial-portable-win64-v0.1.4.zip`; right-click > Properties > Unblock.
+1. Download `release/PracCalcFinancial-portable-win64-v0.1.5.zip`; right-click > Properties > Unblock.
 2. Unzip, open `PracCalcFinancial`, double-click `run.bat`.
 
 Needs Windows 10/11 64-bit with the Microsoft Edge WebView2 Runtime (built into Windows 11).
@@ -161,13 +161,14 @@ The other worksheets work the same way: the key opens a worksheet in `worksheets
 | `src/worksheets.js` | The fields of every worksheet and what ENTER, CPT and SET do on each |
 | `src/dispatch.js` | Turns each key (and its 2ND layer) into a calculator action |
 | `src/persist.js` | Saves and restores the calculator's memory, checking every field |
+| `src/profiles.js` | Default settings: the app uses the BA II Plus Professional defaults (2 decimals, dates 12-31-1990, LIN) |
 | `praccalc_fin/assemble.py` | Joins the `src/` modules into the page (no web server, no bundler) |
 | `praccalc_fin/host.py`, `__main__.py`, `store.py`, `screens.py` | Window, menu actions, files, keeping the window on screen |
 
 ## Where the code comes from
 | Part | Where | Origin |
 |---|---|---|
-| Calculator engine, worksheets, LCD, keypad | `src/` | FinCalc 1.1.0 by He Ren (MIT), commit 26d7391; `dispatch.js`, `persist.js` added |
+| Calculator engine, worksheets, LCD, keypad | `src/` | FinCalc 1.1.0 by He Ren (MIT), commit 26d7391; `dispatch.js`, `persist.js`, `profiles.js` added; worksheets and engine changed in 0.1.5 to follow the guidebook (FinCalc's tests unchanged) |
 | Desktop host (Python + pywebview) | `praccalc_fin/` | owner's Sci-991CWUK 0.5.3 host |
 | Page (faceplate, menu, themes, keyboard) | `praccalc_fin/ui/` | own |
 | Module assembler | `praccalc_fin/assemble.py` | own (joins `src/` ES modules into the page; no server, no bundler) |
@@ -176,7 +177,7 @@ The other worksheets work the same way: the key opens a worksheet in `worksheets
 `python tools/retest.py --coverage` runs every suite and writes a dated report in `build/`:
 - T-UP: FinCalc's 130 tests, unchanged
 - T-FRESH: freshtemp-labs/ba2plus-calculator's 82 tests rewritten as own key sequences
-- T-GUIDE: every worked example and described feature of the BA II Plus Professional guidebook, key by key; differences recorded as known defects ([report](docs/PracCalc%20Financial%20guidebook%20test%20report_write%20up_v1.md))
+- T-GUIDE: every worked example and described feature of the BA II Plus Professional guidebook, key by key; all pass since 0.1.5 ([report](docs/PracCalc%20Financial%20guidebook%20test%20report_write%20up_v2.md))
 - T-OWN, T-HOST, T-UI, T-WEB: own engine, host, headless-page and web-version tests
 
 Needs Node.js 20+ and `pip install -r requirements-dev.txt` (+ `playwright install chromium`, or Microsoft Edge on Windows).

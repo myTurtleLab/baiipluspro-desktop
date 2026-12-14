@@ -29,16 +29,15 @@ test('every 2ND legend on the faceplate opens or does something (no silent key)'
     const c = new Calculator();
     const p = createDispatcher(c);
     p('3'); p('0');
-    const before = JSON.stringify([c.getDisplay(), c.ws && c.ws.id, c.tvm, c.inverse, c.hyp]);
+    const before = JSON.stringify([c.getDisplay(), c.ws && c.ws.id, c.tvm, c.inverse, c.hyp, c.constArmed]);
     p('2nd'); p(k.code);
-    const after = JSON.stringify([c.getDisplay(), c.ws && c.ws.id, c.tvm, c.inverse, c.hyp]);
+    const after = JSON.stringify([c.getDisplay(), c.ws && c.ws.id, c.tvm, c.inverse, c.hyp, c.constArmed]);
     if (before === after) silent.push(`${k.code} (${k.second})`);
   }
   // With 30 on the display in the standard calculator, these leave everything unchanged by
-  // design: QUIT/SET/DEL/INS/CLR WORK act only inside a worksheet. K (constant) is reserved
-  // upstream (known limitation KL-01).
-  assert.deepEqual(silent, ['cpt (QUIT)', 'enter (SET)', 'up (DEL)', 'down (INS)', 'pct (K)',
-    'onc (CLR WORK)']);
+  // design: SET/DEL/INS/CLR WORK act only inside a worksheet. Since 0.1.5 QUIT clears the display
+  // to 0 and K arms a constant (guidebook pp. 7, 13), and ÷ shows its 2ND RAND legend.
+  assert.deepEqual(silent, ['enter (SET)', 'up (DEL)', 'down (INS)', 'onc (CLR WORK)']);
 });
 
 test('TVM keys are the five TVM codes', () => {

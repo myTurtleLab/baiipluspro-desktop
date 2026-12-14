@@ -87,7 +87,44 @@ export function bondPriceDated({
   dirty += redemptionValue / Math.pow(1 + y, t + (N - 1));
 
   const accrued = c * (E === 0 ? 0 : A / E);
+  // One coupon period or less to redemption: simple interest, as the guidebook's formula (p.89).
+  if (N === 1 && E > 0) {
+    const DSR = daysBetween(settlement, redemption, method);
+    const d1 = (redemptionValue + c) / (1 + (DSR / E) * y);
+    return { price: d1 - accrued, accrued, dirty: d1, n: N };
+  }
   return { price: dirty - accrued, accrued, dirty, n: N };
+}
+
+/**
+ * Modified duration (PracCalc Financial 0.1.5; guidebook pp. 90-91): Duration / (1 + Y/M), where
+ * Duration is the Macaulay duration measured against the quoted price PRI (accrued interest not
+ * added), as in the guidebook's one-period formula. The guidebook example (p.58) gives 1.44.
+ */
+export function bondModDuration({
+  settlement, redemption, couponRate, yieldRate, redemptionValue = 100, freq = 2, method = 'ACT',
+}) {
+  const p = bondPriceDated({ settlement, redemption, couponRate, yieldRate, redemptionValue, freq, method });
+  if (!isFinite(p.price) || p.price <= 0) return NaN;
+  const c = couponRate / freq;
+  const y = yieldRate / 100 / freq;
+  const { prevCoupon, nextCoupon, remaining } = periodInfo(settlement, redemption, freq);
+  const E = daysBetween(prevCoupon, nextCoupon, method);
+  if (remaining === 1 && E > 0) {   // the guidebook's one-period formula, as printed
+    const DSR = daysBetween(settlement, redemption, method);
+    const dur = (1 + y) * (DSR * (redemptionValue + c) / Math.pow(1 + (DSR * yieldRate / 100) / (E * freq), 2))
+      / (E * freq * p.price);
+    return dur / (1 + y);
+  }
+  const A = daysBetween(prevCoupon, settlement, method);
+  const t = E === 0 ? 1 : (E - A) / E;
+  let w = 0;
+  for (let k = 0; k < remaining; k++) {
+    const cf = c + (k === remaining - 1 ? redemptionValue : 0);
+    const e = t + k;
+    w += (e * cf) / Math.pow(1 + y, e);
+  }
+  return (w / freq / p.price) / (1 + y);
 }
 
 /** Yield to maturity (annual %) from a clean price, with dates. */

@@ -32,7 +32,8 @@ export function oneVarStats(points) {
 }
 
 // ── Two-variable statistics & regression (STAT worksheet models) ─────────────
-// Models: LIN (y=a+bx), Ln (y=a+b·ln x), EXP (y=a·e^{bx}), PWR (y=a·x^b).
+// Models: LIN (y=a+bx), Ln (y=a+b·ln x), EXP (y=a·b^x, guidebook p.67; PracCalc Financial 0.1.5),
+// PWR (y=a·x^b).
 // Each is fitted as a linear regression on transformed data.
 const TRANSFORMS = {
   LIN: { fx: (x) => x, fy: (y) => y },
@@ -74,11 +75,12 @@ export function twoVarStats(points, model = 'LIN') {
   let a = aLin;
   let b = bLin;
   if (model === 'EXP' || model === 'PWR') a = Math.exp(aLin);
+  if (model === 'EXP') b = Math.exp(bLin);
 
   const predictY = (x) => {
     switch (model) {
       case 'Ln': return a + b * Math.log(x);
-      case 'EXP': return a * Math.exp(b * x);
+      case 'EXP': return a * Math.pow(b, x);
       case 'PWR': return a * Math.pow(x, b);
       default: return a + b * x;
     }
@@ -86,7 +88,7 @@ export function twoVarStats(points, model = 'LIN') {
   const predictX = (y) => {
     switch (model) {
       case 'Ln': return Math.exp((y - a) / b);
-      case 'EXP': return Math.log(y / a) / b;
+      case 'EXP': return Math.log(y / a) / Math.log(b);
       case 'PWR': return Math.pow(y / a, 1 / b);
       default: return (y - a) / b;
     }

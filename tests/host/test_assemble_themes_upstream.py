@@ -121,5 +121,9 @@ def test_changed_upstream_sources_are_the_documented_ones():
                      if hashlib.sha256((ROOT / "src" / rel).read_bytes()).hexdigest() != h)
     new = sorted(p.relative_to(ROOT / "src").as_posix() for p in (ROOT / "src").rglob("*.js")
                  if p.relative_to(ROOT / "src").as_posix() not in man["src"])
-    assert changed == ["main.js"]
-    assert new == ["dispatch.js", "persist.js"]
+    # 0.1.0: main.js imports the dispatcher. 0.1.5: guidebook fidelity (D-01..D-27), each change marked
+    # "PracCalc Financial 0.1.5" or "guidebook" in the file; FinCalc's tests stay unchanged.
+    assert changed == ["engine/amort.js", "engine/bond.js", "engine/cashflow.js", "engine/dates.js",
+                       "engine/depreciation.js", "engine/statistics.js", "format.js", "keypad.js", "main.js",
+                       "state.js", "worksheets.js"]
+    assert new == ["dispatch.js", "persist.js", "profiles.js"]

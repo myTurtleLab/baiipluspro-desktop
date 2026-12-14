@@ -48,7 +48,7 @@ Time value of money (N, I/Y, PV, PMT, FV with CPT), cash flows with NPV, IRR and
 The calculator runs in your browser. Its settings and memory stay in your browser's local storage on your device; nothing is sent anywhere. GitHub Pages, which hosts this page, may log visitors' IP addresses.
 
 ## Version
-0.1.4 (web). These files are built from the source in https://github.com/myTurtleLab/baiipluspro-desktop (`tools/build_web.py`); please do not edit them by hand. Feedback: https://github.com/myTurtleLab/baiipluspro-desktop/issues
+0.1.5 (web). These files are built from the source in https://github.com/myTurtleLab/baiipluspro-desktop (`tools/build_web.py`); please do not edit them by hand. Feedback: https://github.com/myTurtleLab/baiipluspro-desktop/issues
 
 ## Trademarks and disclaimer
 PracCalc Financial is an independent practice tool. It is not made, approved or endorsed by Texas Instruments, CFA Institute, the Global Association of Risk Professionals or the Institute of Certified Management Accountants, and it is not approved for use in any examination: candidates must use an authorised physical calculator in the exam. BA II Plus is a trademark of Texas Instruments Incorporated. CFA® is a trademark of CFA Institute. GARP® and FRM® are trademarks of the Global Association of Risk Professionals, Inc. CMA® is a trademark of the Institute of Certified Management Accountants. The app's faceplate, colours, icon and name are its own design.

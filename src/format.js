@@ -8,7 +8,9 @@ export function formatDisplay(value, decimals = 2) {
   const abs = Math.abs(value);
   // Fall back to scientific notation when the magnitude won't fit an LCD field.
   if (abs !== 0 && (abs >= 1e10 || abs < 1e-9)) {
-    return value.toExponential(Math.min(decimals, 6));
+    // Mantissa, a space, then the exponent, as the calculator shows it (guidebook p.11).
+    const [mant, exp] = value.toExponential(Math.min(decimals, 6)).split('e');
+    return `${mant} ${Number(exp)}`;
   }
 
   // The LCD holds 10 digits: big integer parts leave room for fewer decimals.
